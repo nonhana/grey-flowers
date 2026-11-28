@@ -10,7 +10,6 @@ import { z } from 'zod';
 
 import type { AppDependencies } from '@/bootstrap/dependencies';
 import type { ApiEnvironment } from '@/http/context';
-
 import { createSuccess } from '@/http/errors';
 import { adminGuard } from '@/http/middleware/admin-guard';
 import { requirePrincipal } from '@/http/middleware/require-principal';
@@ -44,17 +43,12 @@ export const createCommentRoutes = (dependencies: AppDependencies) => {
   });
 
   routes.delete('/:id', principal, admin, async (context) => {
-    const data = await dependencies.comments.removeAdmin(
-      parseId(context.req.param('id')),
-    );
+    const data = await dependencies.comments.removeAdmin(parseId(context.req.param('id')));
     return createSuccess(context, data);
   });
 
   routes.delete('/', principal, admin, async (context) => {
-    const input = await parseBody(
-      context.req.raw,
-      commentsBatchDeleteInputSchema,
-    );
+    const input = await parseBody(context.req.raw, commentsBatchDeleteInputSchema);
     const data = await dependencies.comments.removeAdminBatch(input.ids);
     return createSuccess(context, data);
   });
@@ -81,10 +75,7 @@ export const createCommentPublicRoutes = (dependencies: AppDependencies) => {
 
   routes.post('/', principal, async (context) => {
     const input = await parseBody(context.req.raw, commentCreateInputSchema);
-    const data = await dependencies.comments.createPublic(
-      context.get('principal'),
-      input,
-    );
+    const data = await dependencies.comments.createPublic(context.get('principal'), input);
     return createSuccess(context, data, 201);
   });
 
@@ -105,16 +96,12 @@ export const createCommentUserRoutes = (dependencies: AppDependencies) => {
   const principal = requirePrincipal(dependencies.environment);
 
   routes.get('/me/comments', principal, async (context) => {
-    const data = await dependencies.comments.listMyComments(
-      context.get('principal'),
-    );
+    const data = await dependencies.comments.listMyComments(context.get('principal'));
     return createSuccess(context, data);
   });
 
   routes.get('/me/messages', principal, async (context) => {
-    const data = await dependencies.comments.listMyMessages(
-      context.get('principal'),
-    );
+    const data = await dependencies.comments.listMyMessages(context.get('principal'));
     return createSuccess(context, data);
   });
 

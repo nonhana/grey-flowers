@@ -24,11 +24,7 @@ export class InlineImageWidget extends WidgetType {
   }
 
   eq(other: InlineImageWidget) {
-    return (
-      other.src === this.src &&
-      other.alt === this.alt &&
-      other.assetId === this.assetId
-    );
+    return other.src === this.src && other.alt === this.alt && other.assetId === this.assetId;
   }
 
   toDOM() {
@@ -92,10 +88,7 @@ export class UploadGhostWidget extends WidgetType {
 
   eq(other: UploadGhostWidget) {
     // 进度是幽灵图的意义所在：只比 id 会让 updateUpload 的进度更新被判「相等」跳过 DOM 重建，进度永远停在 0%
-    return (
-      other.item.id === this.item.id &&
-      other.item.progress === this.item.progress
-    );
+    return other.item.id === this.item.id && other.item.progress === this.item.progress;
   }
 
   toDOM() {

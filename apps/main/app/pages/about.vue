@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ChevronDown } from '@lucide/vue'
-import { aboutPageData } from '#shared/data/meta'
+import { ChevronDown } from '@lucide/vue';
+
+import { aboutPageData } from '#shared/data/meta';
 
 useHead({
   title: aboutPageData.title,
@@ -10,7 +11,7 @@ useHead({
       content: aboutPageData.description,
     },
   ],
-})
+});
 </script>
 
 <template>

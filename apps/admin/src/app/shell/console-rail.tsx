@@ -1,7 +1,6 @@
-import type { LucideIcon } from 'lucide-react';
-
 import { Link } from '@tanstack/react-router';
 import { cn } from 'cn';
+import type { LucideIcon } from 'lucide-react';
 import {
   FileText,
   Flower2,
@@ -22,15 +21,12 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 
-import type { RailSize } from '@/lib/rail-size';
-import type { FileRouteTypes } from '@/routeTree.gen';
-
 import { ThemeToggle } from '@/app/theme/theme-toggle';
-import {
-  useResizableEdge,
-  type ResizeSource,
-} from '@/hooks/use-resizable-edge';
+import type { ResizeSource } from '@/hooks/use-resizable-edge';
+import { useResizableEdge } from '@/hooks/use-resizable-edge';
+import type { RailSize } from '@/lib/rail-size';
 import { RAIL_SIZE, resolveRailSize } from '@/lib/rail-size';
+import type { FileRouteTypes } from '@/routeTree.gen';
 import { useAuth } from '@/store/auth';
 import { buttonClass, IconButton } from '@/ui/button';
 import { Hint } from '@/ui/hint';
@@ -44,7 +40,7 @@ interface NavItem {
 }
 
 interface NavSection {
-  items: NavItem[];
+  items: Array<NavItem>;
   title: string;
 }
 
@@ -54,7 +50,7 @@ const ARTICLE_FILTERS = [
   { label: '已发布', status: 'published' },
 ] as const;
 
-const SECTIONS: NavSection[] = [
+const SECTIONS: Array<NavSection> = [
   {
     title: '概览',
     items: [{ icon: LayoutDashboard, label: '总览', path: '/' }],
@@ -163,8 +159,8 @@ const NavRow = ({ collapsed, item }: { collapsed: boolean; item: NavItem }) => (
     <span
       className={cn(
         `
-          absolute inset-y-0 right-0 left-9 flex min-w-0 items-center
-          transition-opacity duration-150
+          absolute inset-y-0 right-0 left-9 flex min-w-0 items-center transition-opacity
+          duration-150
         `,
         collapsed ? 'opacity-0' : 'opacity-100 delay-150',
       )}
@@ -179,16 +175,12 @@ const NavSections = ({ collapsed }: { collapsed: boolean }) => (
     {SECTIONS.map((section) => (
       <div className="grid gap-0.5" key={section.title}>
         {collapsed ? null : (
-          <p className="px-2.5 pt-3 pb-1 font-mono text-2xs text-ink-dim">
-            {section.title}
-          </p>
+          <p className="px-2.5 pt-3 pb-1 font-mono text-2xs text-ink-dim">{section.title}</p>
         )}
         {section.items.map((item) => (
           <div className="grid" key={item.path}>
             <NavRow collapsed={collapsed} item={item} />
-            {item.path === '/articles' && !collapsed ? (
-              <ArticleFilterLinks />
-            ) : null}
+            {item.path === '/articles' && !collapsed ? <ArticleFilterLinks /> : null}
           </div>
         ))}
       </div>
@@ -204,8 +196,7 @@ export const AccountBlock = ({
   layout: 'rail' | 'sheet';
 }) => {
   const { isSigningOut, signOut, state } = useAuth();
-  const username =
-    state.status === 'authenticated' ? state.principal.username : '';
+  const username = state.status === 'authenticated' ? state.principal.username : '';
 
   return (
     <div
@@ -216,14 +207,10 @@ export const AccountBlock = ({
       )}
     >
       {collapsed ? null : (
-        <span className="min-w-0 flex-1 truncate font-mono text-xs text-ink-dim">
-          {username}
-        </span>
+        <span className="min-w-0 flex-1 truncate font-mono text-xs text-ink-dim">{username}</span>
       )}
       {/* DEV 守卫放在挂载点：生产不执行组件内 hooks，构建可 tree-shake */}
-      {layout === 'rail' && !collapsed && import.meta.env.DEV ? (
-        <ApiDelayControl />
-      ) : null}
+      {layout === 'rail' && !collapsed && import.meta.env.DEV ? <ApiDelayControl /> : null}
       {collapsed ? null : <ThemeToggle />}
       <Hint label="退出登录" placement="top">
         <IconButton
@@ -285,9 +272,7 @@ export const ConsoleRail = () => {
           relative hidden shrink-0 flex-col border-r border-rule bg-case
           md:flex
         `,
-        isResizing
-          ? 'transition-none'
-          : 'transition-[width] duration-200 ease-out',
+        isResizing ? 'transition-none' : 'transition-[width] duration-200 ease-out',
       )}
       ref={railRef}
       style={{ width }}
@@ -303,16 +288,8 @@ export const ConsoleRail = () => {
           label={collapsed ? '展开侧栏' : '折叠侧栏'}
           placement={collapsed ? 'right' : 'bottom'}
         >
-          <IconButton
-            label={collapsed ? '展开侧栏' : '折叠侧栏'}
-            onPress={toggle}
-            size="sm"
-          >
-            {collapsed ? (
-              <PanelLeftOpen aria-hidden />
-            ) : (
-              <PanelLeftClose aria-hidden />
-            )}
+          <IconButton label={collapsed ? '展开侧栏' : '折叠侧栏'} onPress={toggle} size="sm">
+            {collapsed ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}
           </IconButton>
         </Hint>
       </div>
@@ -327,12 +304,7 @@ export const ConsoleRail = () => {
           {collapsed ? null : '新建文章'}
         </Link>
       </div>
-      <nav
-        className={cn(
-          'min-h-0 flex-1 overflow-y-auto pb-4',
-          collapsed ? 'px-2' : 'px-3',
-        )}
-      >
+      <nav className={cn('min-h-0 flex-1 overflow-y-auto pb-4', collapsed ? 'px-2' : 'px-3')}>
         <NavSections collapsed={collapsed} />
       </nav>
       <div className="border-t border-rule p-3">
@@ -348,8 +320,8 @@ export const ConsoleRail = () => {
         <span
           className={cn(
             `
-              absolute inset-y-0 left-1/2 w-px -translate-x-1/2 rounded-full
-              transition-all duration-150
+              absolute inset-y-0 left-1/2 w-px -translate-x-1/2 rounded-full transition-all
+              duration-150
             `,
             isResizing
               ? 'w-1.5 bg-accent-rule'

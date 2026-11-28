@@ -2,7 +2,7 @@ name: Deploy Admin
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
     paths:
       - 'apps/admin/**'
       - 'packages/contracts/**'

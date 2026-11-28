@@ -1,16 +1,13 @@
 import { FileUp, Upload } from 'lucide-react';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import type { RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ProgressBar } from 'react-aria-components';
 import { toast } from 'sonner';
 
 import { apiClient, isAbortError } from '@/app/api';
 import { invalidateAssetsAfterMutation } from '@/app/server-state/modules/assets';
 import { usePasteFiles } from '@/hooks/use-paste-files';
-import {
-  ANY_ACCEPT_MAP,
-  fileMatchesAccept,
-  mediaTypeOfFile,
-} from '@/lib/media-accept';
+import { ANY_ACCEPT_MAP, fileMatchesAccept, mediaTypeOfFile } from '@/lib/media-accept';
 import { maxUploadMb, uploadSizeError } from '@/lib/upload-limits';
 import { Button } from '@/ui/button';
 import { Alert } from '@/ui/feedback';
@@ -44,18 +41,13 @@ const UploadForm = ({
       // 上传中粘贴闸门：不打断在途上传，也不悄悄换掉正在上传的文件
       if (phase === 'uploading') return;
       setPhase('idle');
-      const accepted = files.filter((item) =>
-        fileMatchesAccept(ANY_ACCEPT_MAP, item),
-      );
+      const accepted = files.filter((item) => fileMatchesAccept(ANY_ACCEPT_MAP, item));
       if (accepted.length === 0) {
         setFile(null);
         setError(`剪贴板里没有可上传的${acceptLabel}文件。`);
         return;
       }
-      const sizeError = uploadSizeError(
-        accepted[0],
-        mediaTypeOfFile(accepted[0]),
-      );
+      const sizeError = uploadSizeError(accepted[0], mediaTypeOfFile(accepted[0]));
       if (sizeError !== null) {
         setFile(null);
         setError(sizeError);
@@ -76,16 +68,9 @@ const UploadForm = ({
     setError('');
 
     try {
-      await apiClient.assets.upload(
-        { file },
-        setProgress,
-        undefined,
-        controller.signal,
-      );
+      await apiClient.assets.upload({ file }, setProgress, undefined, controller.signal);
       await invalidateAssetsAfterMutation();
-      toast.success(
-        mediaTypeOfFile(file) === 'AUDIO' ? '音频已上传。' : '图片已上传。',
-      );
+      toast.success(mediaTypeOfFile(file) === 'AUDIO' ? '音频已上传。' : '图片已上传。');
       onUploaded();
       setOpen(false);
     } catch (cause) {
@@ -131,9 +116,7 @@ const UploadForm = ({
           }}
         >
           <FileUp aria-hidden className="size-4 shrink-0 text-accent-text" />
-          <span className="truncate">
-            {file ? file.name : '选择要上传的文件或直接粘贴'}
-          </span>
+          <span className="truncate">{file ? file.name : '选择要上传的文件或直接粘贴'}</span>
           <span className="ml-auto shrink-0 font-mono text-2xs">
             {file ? `${(file.size / 1024 / 1024).toFixed(1)} MB` : acceptLabel}
           </span>
@@ -144,19 +127,12 @@ const UploadForm = ({
       </div>
 
       {phase === 'uploading' ? (
-        <ProgressBar
-          aria-label="上传进度"
-          className="grid gap-1.5"
-          value={progress * 100}
-        >
+        <ProgressBar aria-label="上传进度" className="grid gap-1.5" value={progress * 100}>
           {({ percentage }) => (
             <>
               <div className="h-1.5 overflow-hidden rounded-full bg-rule">
                 <div
-                  className="
-                    h-full rounded-full bg-accent transition-[width]
-                    duration-150
-                  "
+                  className="h-full rounded-full bg-accent transition-[width] duration-150"
                   style={{ width: `${String(percentage ?? 0)}%` }}
                 />
               </div>
@@ -171,10 +147,7 @@ const UploadForm = ({
       {error ? <Alert>{error}</Alert> : null}
 
       <div className="flex items-center justify-end gap-2">
-        <Button
-          isDisabled={phase === 'uploading'}
-          onPress={() => setOpen(false)}
-        >
+        <Button isDisabled={phase === 'uploading'} onPress={() => setOpen(false)}>
           取消
         </Button>
         <Button
@@ -227,12 +200,7 @@ export const UploadDialog = ({
       size="md"
       title="上传资产"
     >
-      <UploadForm
-        abortRef={abortRef}
-        key={session}
-        onUploaded={onUploaded}
-        setOpen={close}
-      />
+      <UploadForm abortRef={abortRef} key={session} onUploaded={onUploaded} setOpen={close} />
     </AppDialog>
   );
 };

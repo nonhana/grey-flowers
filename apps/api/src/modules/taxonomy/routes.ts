@@ -7,7 +7,6 @@ import { Hono } from 'hono';
 
 import type { AppDependencies } from '@/bootstrap/dependencies';
 import type { ApiEnvironment } from '@/http/context';
-
 import { createSuccess } from '@/http/errors';
 import { adminGuard } from '@/http/middleware/admin-guard';
 import { parseBody, parseId, parseQuery } from '@/lib/parser';
@@ -17,9 +16,9 @@ export const createCategoryRoutes = (dependencies: AppDependencies) => {
   const routes = new Hono<ApiEnvironment>();
   const { admin, principal } = adminGuard(dependencies.environment);
 
-  routes.get('/', principal, admin, async (context) => {
-    return createSuccess(context, await dependencies.taxonomy.listCategories());
-  });
+  routes.get('/', principal, admin, async (context) =>
+    createSuccess(context, await dependencies.taxonomy.listCategories()),
+  );
 
   routes.post('/', principal, admin, async (context) => {
     const input = await parseBody(context.req.raw, categorySaveInputSchema);
@@ -37,9 +36,7 @@ export const createCategoryRoutes = (dependencies: AppDependencies) => {
   });
 
   routes.delete('/:id', principal, admin, async (context) => {
-    const result = await dependencies.taxonomy.deleteCategory(
-      parseId(context.req.param('id')),
-    );
+    const result = await dependencies.taxonomy.deleteCategory(parseId(context.req.param('id')));
     return createSuccess(context, result);
   });
 
@@ -64,9 +61,7 @@ export const createTagRoutes = (dependencies: AppDependencies) => {
   });
 
   routes.delete('/:id', principal, admin, async (context) => {
-    const result = await dependencies.taxonomy.deleteTag(
-      parseId(context.req.param('id')),
-    );
+    const result = await dependencies.taxonomy.deleteTag(parseId(context.req.param('id')));
     return createSuccess(context, result);
   });
 
@@ -77,16 +72,13 @@ export const createTagRoutes = (dependencies: AppDependencies) => {
 export const createPublicTaxonomyRoutes = (dependencies: AppDependencies) => {
   const routes = new Hono<ApiEnvironment>();
 
-  routes.get('/tags', async (context) => {
-    return createSuccess(context, await dependencies.taxonomy.listPublicTags());
-  });
+  routes.get('/tags', async (context) =>
+    createSuccess(context, await dependencies.taxonomy.listPublicTags()),
+  );
 
-  routes.get('/categories', async (context) => {
-    return createSuccess(
-      context,
-      await dependencies.taxonomy.listPublicCategories(),
-    );
-  });
+  routes.get('/categories', async (context) =>
+    createSuccess(context, await dependencies.taxonomy.listPublicCategories()),
+  );
 
   return routes;
 };

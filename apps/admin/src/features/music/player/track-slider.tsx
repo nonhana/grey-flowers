@@ -20,7 +20,7 @@ export const TrackSlider = ({
     className={cn('group/slider min-w-0 touch-none', className)}
     maxValue={Math.max(maxValue, 0)}
     minValue={0}
-    onChange={(next: number | number[]) => {
+    onChange={(next: number | Array<number>) => {
       const resolved = Array.isArray(next) ? (next[0] ?? 0) : next;
       onChange(Math.max(0, Math.min(Math.max(maxValue, 0), resolved)));
     }}
@@ -37,8 +37,8 @@ export const TrackSlider = ({
           />
           <SliderThumb
             className="
-              top-1/2 size-3 rounded-full bg-accent opacity-0 shadow-sm
-              transition-opacity outline-none
+              top-1/2 size-3 rounded-full bg-accent opacity-0 shadow-sm transition-opacity
+              outline-none
               group-hover/slider:opacity-100
               data-dragging:opacity-100
               data-focus-visible:opacity-100

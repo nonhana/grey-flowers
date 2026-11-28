@@ -31,9 +31,7 @@ describe('countArticleWordCount', () => {
   });
 
   it('图片只计 alt 文本', () => {
-    expect(
-      countArticleWordCount('![封面](https://cdn.example.com/a.png)'),
-    ).toBe(2);
+    expect(countArticleWordCount('![封面](https://cdn.example.com/a.png)')).toBe(2);
   });
 
   it('标题井号与强调符号不计入', () => {

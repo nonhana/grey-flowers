@@ -1,5 +1,4 @@
 import type { ArticleAdmin, ArticleSaveInput } from '@grey-flowers/contracts';
-
 import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,36 +6,32 @@ import { ApiNetworkError, ApiRequestError } from '@/app/api/errors';
 import { queryClient } from '@/app/server-state/client';
 import { articlesKeys } from '@/app/server-state/modules/articles';
 
-import {
-  createArticleEditorStore,
-  toDraft,
-  type RestoreCandidate,
-} from './article-editor';
+import type { RestoreCandidate } from './article-editor';
+import { createArticleEditorStore, toDraft } from './article-editor';
 
 const api = vi.hoisted(() => ({
-  detail: vi.fn(),
-  publish: vi.fn(),
-  requestPreviewToken: vi.fn(),
-  save: vi.fn(),
-  snapshots: vi.fn(),
-  unpublish: vi.fn(),
+  detail: vi.fn<(...args: Array<unknown>) => Promise<unknown>>(),
+  publish: vi.fn<(...args: Array<unknown>) => Promise<unknown>>(),
+  requestPreviewToken: vi.fn<(...args: Array<unknown>) => Promise<unknown>>(),
+  save: vi.fn<(...args: Array<unknown>) => Promise<unknown>>(),
+  snapshots: vi.fn<(...args: Array<unknown>) => Promise<unknown>>(),
+  unpublish: vi.fn<(...args: Array<unknown>) => Promise<unknown>>(),
 }));
 
 const idb = vi.hoisted(() => ({
   del: vi.fn<(key: string) => Promise<void>>(() => Promise.resolve()),
-  get: vi.fn<(key: string) => Promise<unknown>>(() =>
-    Promise.resolve(undefined),
-  ),
-  set: vi.fn<(key: string, value: unknown) => Promise<void>>(() =>
-    Promise.resolve(),
-  ),
+  get: vi.fn<(key: string) => Promise<unknown>>(() => Promise.resolve(undefined)),
+  set: vi.fn<(key: string, value: unknown) => Promise<void>>(() => Promise.resolve()),
 }));
 
 vi.mock('idb-keyval', () => idb);
 vi.mock('sonner', () => ({
-  toast: { error: vi.fn(), success: vi.fn() },
+  toast: {
+    error: vi.fn<(...args: Array<unknown>) => void>(),
+    success: vi.fn<(...args: Array<unknown>) => void>(),
+  },
 }));
-vi.mock('@/lib/toast', () => ({ toastError: vi.fn() }));
+vi.mock('@/lib/toast', () => ({ toastError: vi.fn<(...args: Array<unknown>) => void>() }));
 // 只替换 apiClient，错误判定仍走真实实现：isApiRequestError/isApiNetworkError 依赖 instanceof，桩掉就测假了
 vi.mock('@/app/api/index', async () => {
   const errors = await import('@/app/api/errors');
@@ -312,18 +307,14 @@ describe('article-editor · 缓存一致性', () => {
   it('保存落盘后文章列表缓存被标记失效', async () => {
     const listQuery = { page: 1, pageSize: 20, q: '', status: 'all' } as const;
     queryClient.setQueryData(articlesKeys.list(listQuery), []);
-    expect(
-      queryClient.getQueryState(articlesKeys.list(listQuery))?.isInvalidated,
-    ).toBe(false);
+    expect(queryClient.getQueryState(articlesKeys.list(listQuery))?.isInvalidated).toBe(false);
 
     api.save.mockResolvedValue(articleAt(2, 'v1'));
     const store = await createLoadedStore();
     store.getState().updateDraft({ content: 'v1' });
     await expect(store.getState().flushNow()).resolves.toBe(true);
 
-    expect(
-      queryClient.getQueryState(articlesKeys.list(listQuery))?.isInvalidated,
-    ).toBe(true);
+    expect(queryClient.getQueryState(articlesKeys.list(listQuery))?.isInvalidated).toBe(true);
   });
 });
 

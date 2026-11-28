@@ -37,9 +37,7 @@ describe('assetsSearchSchema', () => {
   });
 
   it('status 限可选两值，DELETED 降级', () => {
-    expect(
-      assetsSearchSchema.parse({ status: 'DELETED' }).status,
-    ).toBeUndefined();
+    expect(assetsSearchSchema.parse({ status: 'DELETED' }).status).toBeUndefined();
   });
 
   it('page 必须是正整数，0、负数与小数降级', () => {
@@ -49,9 +47,7 @@ describe('assetsSearchSchema', () => {
   });
 
   it('未声明的键被剥离，不进 URL 状态', () => {
-    expect(
-      assetsSearchSchema.parse({ intruder: 'x', mediaType: 'AUDIO' }),
-    ).toEqual({
+    expect(assetsSearchSchema.parse({ intruder: 'x', mediaType: 'AUDIO' })).toEqual({
       status: undefined,
       mediaType: 'AUDIO',
       page: undefined,

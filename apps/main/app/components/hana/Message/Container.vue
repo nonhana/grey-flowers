@@ -1,29 +1,29 @@
 <script setup lang="ts">
-import Message from './Item.vue'
+import Message from './Item.vue';
 
 interface MessageItem extends MessageOptions {
-  key: number
+  key: number;
 }
 
-const messages = ref<MessageItem[]>([])
-let keyCounter = 0
+const messages = ref<Array<MessageItem>>([]);
+let keyCounter = 0;
 
-function addMessage(options: MessageOptions) {
-  const key = keyCounter++
-  messages.value.push({ ...options, key })
+const removeMessage = (key: number) => {
+  messages.value = messages.value.filter((msg) => msg.key !== key);
+};
+
+const addMessage = (options: MessageOptions) => {
+  const key = keyCounter++;
+  messages.value.push({ ...options, key });
 
   setTimeout(() => {
-    removeMessage(key)
-  }, options.timeout || 3000)
-}
-
-function removeMessage(key: number) {
-  messages.value = messages.value.filter(msg => msg.key !== key)
-}
+    removeMessage(key);
+  }, options.timeout ?? 3000);
+};
 
 defineExpose({
   addMessage,
-})
+});
 </script>
 
 <template>

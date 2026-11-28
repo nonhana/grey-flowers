@@ -52,15 +52,9 @@ describe('commentsSearchSchema', () => {
   });
 
   it('authorId 必须是正整数，0、负数与小数降级', () => {
-    expect(
-      commentsSearchSchema.parse({ authorId: '0' }).authorId,
-    ).toBeUndefined();
-    expect(
-      commentsSearchSchema.parse({ authorId: '-3' }).authorId,
-    ).toBeUndefined();
-    expect(
-      commentsSearchSchema.parse({ authorId: '2.5' }).authorId,
-    ).toBeUndefined();
+    expect(commentsSearchSchema.parse({ authorId: '0' }).authorId).toBeUndefined();
+    expect(commentsSearchSchema.parse({ authorId: '-3' }).authorId).toBeUndefined();
+    expect(commentsSearchSchema.parse({ authorId: '2.5' }).authorId).toBeUndefined();
   });
 
   it('page 必须是正整数，0、负数与小数降级', () => {
@@ -70,18 +64,12 @@ describe('commentsSearchSchema', () => {
   });
 
   it('日期必须是合法 ISO date，越界日期降级', () => {
-    expect(
-      commentsSearchSchema.parse({ startDate: '2026-02-30' }).startDate,
-    ).toBeUndefined();
-    expect(
-      commentsSearchSchema.parse({ endDate: '20260101' }).endDate,
-    ).toBeUndefined();
+    expect(commentsSearchSchema.parse({ startDate: '2026-02-30' }).startDate).toBeUndefined();
+    expect(commentsSearchSchema.parse({ endDate: '20260101' }).endDate).toBeUndefined();
   });
 
   it('未声明的键被剥离，不进 URL 状态', () => {
-    expect(
-      commentsSearchSchema.parse({ intruder: 'x', search: '花园' }),
-    ).toEqual({
+    expect(commentsSearchSchema.parse({ intruder: 'x', search: '花园' })).toEqual({
       search: '花园',
       path: undefined,
       authorId: undefined,

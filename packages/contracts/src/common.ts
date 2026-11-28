@@ -77,20 +77,14 @@ export interface ApiSuccess<TData> {
 
 export type ApiEnvelope<TData> = ApiSuccess<TData> | ApiFailure;
 
-export const apiSuccessSchema = <TData extends z.ZodType>(
-  dataSchema: TData,
-) => {
-  return z
+export const apiSuccessSchema = <TData extends z.ZodType>(dataSchema: TData) =>
+  z
     .object({
       success: z.literal(true),
       data: dataSchema,
       requestId: z.uuid(),
     })
     .strict();
-};
 
-export const apiEnvelopeSchema = <TData extends z.ZodType>(
-  dataSchema: TData,
-) => {
-  return z.union([apiSuccessSchema(dataSchema), apiFailureSchema]);
-};
+export const apiEnvelopeSchema = <TData extends z.ZodType>(dataSchema: TData) =>
+  z.union([apiSuccessSchema(dataSchema), apiFailureSchema]);

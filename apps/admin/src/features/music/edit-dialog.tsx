@@ -1,9 +1,4 @@
-import type {
-  AssetDto,
-  MusicAdmin,
-  MusicUpdateInput,
-} from '@grey-flowers/contracts';
-
+import type { AssetDto, MusicAdmin, MusicUpdateInput } from '@grey-flowers/contracts';
 import { musicUpdateInputSchema } from '@grey-flowers/contracts';
 import { useMutation } from '@tanstack/react-query';
 import { ImagePlus } from 'lucide-react';
@@ -32,13 +27,7 @@ interface EditForm {
 }
 
 /** 单次打开会话内的表单：挂载时以当前 music 初始化，重开由 session key 重建 */
-const EditForm = ({
-  music,
-  onClose,
-}: {
-  music: MusicAdmin;
-  onClose: () => void;
-}) => {
+const EditForm = ({ music, onClose }: { music: MusicAdmin; onClose: () => void }) => {
   const [form, setForm] = useState<EditForm>({
     album: music.album,
     artist: music.artist,
@@ -50,8 +39,7 @@ const EditForm = ({
   const [error, setError] = useState<string | null>(null);
 
   const saveMutation = useMutation({
-    mutationFn: (input: MusicUpdateInput) =>
-      apiClient.music.update(music.id, input),
+    mutationFn: (input: MusicUpdateInput) => apiClient.music.update(music.id, input),
     onSuccess: async () => {
       onClose();
       toast.success('已保存修改。');
@@ -87,38 +75,30 @@ const EditForm = ({
         className="grid gap-5"
         onSubmit={(event) => {
           event.preventDefault();
-          void save();
+          save();
         }}
       >
         <div
           className="
-            grid grid-cols-[3.5rem_1fr] items-center gap-3 rounded-control
-            border border-rule bg-well p-2.5
+            grid grid-cols-[3.5rem_1fr] items-center gap-3 rounded-control border border-rule
+            bg-well p-2.5
           "
         >
           <span
             className="
-              grid size-14 shrink-0 place-items-center overflow-hidden
-              rounded-control bg-case-raised
+              grid size-14 shrink-0 place-items-center overflow-hidden rounded-control
+              bg-case-raised
             "
           >
             {music.cover ? (
-              <AssetImage
-                alt=""
-                className="size-full object-cover"
-                src={music.cover}
-              />
+              <AssetImage alt="" className="size-full object-cover" src={music.cover} />
             ) : null}
           </span>
           <span className="grid min-w-0 gap-1">
-            <span className="truncate text-md text-ink-strong">
-              {music.title}
-            </span>
+            <span className="truncate text-md text-ink-strong">{music.title}</span>
             <MetaLine>
               <span>{formatDuration(music.seconds)}</span>
-              <span className="truncate">
-                {music.sourceAsset?.storageKey ?? music.src}
-              </span>
+              <span className="truncate">{music.sourceAsset?.storageKey ?? music.src}</span>
             </MetaLine>
           </span>
         </div>
@@ -126,25 +106,19 @@ const EditForm = ({
         <TextField
           isRequired
           label="标题"
-          onChange={(value) =>
-            setForm((current) => ({ ...current, title: value }))
-          }
+          onChange={(value) => setForm((current) => ({ ...current, title: value }))}
           placeholder="输入音乐标题"
           value={form.title}
         />
         <TextField
           label="艺术家"
-          onChange={(value) =>
-            setForm((current) => ({ ...current, artist: value }))
-          }
+          onChange={(value) => setForm((current) => ({ ...current, artist: value }))}
           placeholder="输入艺术家名称"
           value={form.artist}
         />
         <TextField
           label="专辑"
-          onChange={(value) =>
-            setForm((current) => ({ ...current, album: value }))
-          }
+          onChange={(value) => setForm((current) => ({ ...current, album: value }))}
           placeholder="输入专辑名称"
           value={form.album}
         />
@@ -152,11 +126,7 @@ const EditForm = ({
         <div className="grid gap-2">
           <FieldLabel>封面</FieldLabel>
           {form.cover ? (
-            <div
-              className="
-                overflow-hidden rounded-control border border-rule bg-well
-              "
-            >
+            <div className="overflow-hidden rounded-control border border-rule bg-well">
               <AssetImage
                 alt="封面预览"
                 className="aspect-video w-full object-cover"
@@ -164,11 +134,7 @@ const EditForm = ({
               />
             </div>
           ) : null}
-          <Button
-            icon={<ImagePlus aria-hidden />}
-            onPress={() => setPickerOpen(true)}
-            size="sm"
-          >
+          <Button icon={<ImagePlus aria-hidden />} onPress={() => setPickerOpen(true)} size="sm">
             更换封面
           </Button>
         </div>
@@ -234,9 +200,7 @@ export const EditMusicDialog = ({
       size="md"
       title="编辑音乐"
     >
-      {music ? (
-        <EditForm key={session} music={music} onClose={onClose} />
-      ) : null}
+      {music ? <EditForm key={session} music={music} onClose={onClose} /> : null}
     </AppDialog>
   );
 };

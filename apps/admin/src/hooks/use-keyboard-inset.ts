@@ -20,5 +20,4 @@ const getSnapshot = () => {
 };
 
 /** 软键盘遮住的高度：键盘收起 visual viewport 而 layout viewport 不变，吸底工具条据此上移；桌面端恒 0。visualViewport 是可变外部 store，用 useSyncExternalStore 订阅 */
-export const useKeyboardInset = () =>
-  useSyncExternalStore(subscribe, getSnapshot, () => 0);
+export const useKeyboardInset = () => useSyncExternalStore(subscribe, getSnapshot, () => 0);

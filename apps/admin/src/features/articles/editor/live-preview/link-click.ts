@@ -1,7 +1,8 @@
-import type { SyntaxNode } from '@lezer/common';
-
 import { syntaxTree } from '@codemirror/language';
 import { EditorView } from '@codemirror/view';
+import type { SyntaxNode } from '@lezer/common';
+
+const MARKDOWN_LINK_URL_RE = /\]\(\s*([^)\s]+)/;
 
 export const linkClickHandler = EditorView.domEventHandlers({
   click: (event, view) => {
@@ -9,16 +10,14 @@ export const linkClickHandler = EditorView.domEventHandlers({
     if (event.altKey || event.shiftKey) return false;
 
     const position = view.posAtCoords(event);
-    if (position == null) return false;
+    if (position === null) return false;
 
-    let current: SyntaxNode | null = syntaxTree(view.state).resolveInner(
-      position,
-    );
+    let current: SyntaxNode | null = syntaxTree(view.state).resolveInner(position);
     while (current && current.name !== 'Link') current = current.parent;
     if (!current) return false;
 
     const text = view.state.sliceDoc(current.from, current.to);
-    const match = /\]\(\s*([^)\s]+)/.exec(text);
+    const match = MARKDOWN_LINK_URL_RE.exec(text);
     if (!match) return false;
 
     event.preventDefault();

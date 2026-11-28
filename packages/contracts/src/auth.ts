@@ -39,13 +39,9 @@ export const authRegisterInputSchema = z
 
 export type AuthRegisterInput = z.infer<typeof authRegisterInputSchema>;
 
-export const authRegisterDataSchema = z
-  .object({ user: publicUserSchema })
-  .strict();
+export const authRegisterDataSchema = z.object({ user: publicUserSchema }).strict();
 
-export const authRegisterResponseSchema = apiSuccessSchema(
-  authRegisterDataSchema,
-);
+export const authRegisterResponseSchema = apiSuccessSchema(authRegisterDataSchema);
 
 export type AuthRegisterData = z.infer<typeof authRegisterDataSchema>;
 export type AuthRegisterResponse = z.infer<typeof authRegisterResponseSchema>;
@@ -80,9 +76,7 @@ export type AuthRefreshInput = z.infer<typeof authRefreshInputSchema>;
 
 export const authRefreshDataSchema = authLoginDataSchema;
 
-export const authRefreshResponseSchema = apiSuccessSchema(
-  authRefreshDataSchema,
-);
+export const authRefreshResponseSchema = apiSuccessSchema(authRefreshDataSchema);
 
 export type AuthRefreshData = z.infer<typeof authRefreshDataSchema>;
 export type AuthRefreshResponse = z.infer<typeof authRefreshResponseSchema>;
@@ -102,13 +96,9 @@ export const authSessionInputSchema = z.undefined();
 
 export type AuthSessionInput = z.infer<typeof authSessionInputSchema>;
 
-export const authSessionDataSchema = z
-  .object({ principal: principalSchema })
-  .strict();
+export const authSessionDataSchema = z.object({ principal: principalSchema }).strict();
 
-export const authSessionResponseSchema = apiSuccessSchema(
-  authSessionDataSchema,
-);
+export const authSessionResponseSchema = apiSuccessSchema(authSessionDataSchema);
 
 export type AuthSessionData = z.infer<typeof authSessionDataSchema>;
 export type AuthSessionResponse = z.infer<typeof authSessionResponseSchema>;
@@ -118,10 +108,7 @@ export const authUpdateMeInputSchema = z
     username: usernameSchema.optional(),
     email: emailInputSchema.optional(),
     site: siteSchema.nullable().optional(),
-    currentPassword: z
-      .string()
-      .min(1, { message: '当前密码不能为空' })
-      .optional(),
+    currentPassword: z.string().min(1, { message: '当前密码不能为空' }).optional(),
     newPassword: passwordSchema.optional(),
   })
   .strict()
@@ -143,9 +130,7 @@ export const authUpdateMeDataSchema = z
   })
   .strict();
 
-export const authUpdateMeResponseSchema = apiSuccessSchema(
-  authUpdateMeDataSchema,
-);
+export const authUpdateMeResponseSchema = apiSuccessSchema(authUpdateMeDataSchema);
 
 export type AuthUpdateMeData = z.infer<typeof authUpdateMeDataSchema>;
 export type AuthUpdateMeResponse = z.infer<typeof authUpdateMeResponseSchema>;

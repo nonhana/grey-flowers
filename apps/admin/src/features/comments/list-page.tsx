@@ -1,9 +1,4 @@
-import type {
-  CommentAdmin,
-  CommentAdminTree,
-  CommentListQuery,
-} from '@grey-flowers/contracts';
-
+import type { CommentAdmin, CommentAdminTree, CommentListQuery } from '@grey-flowers/contracts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useSearch } from '@tanstack/react-router';
 import { cn } from 'cn';
@@ -30,14 +25,12 @@ import { Paginator } from '@/ui/paginator';
 import { MetaLine, PageBody, PageHeader } from '@/ui/surface';
 
 import { CommentCard, CommentCardSkeleton } from './comment-card';
-import {
-  EMPTY_FILTER,
-  FilterControls,
-  commentsFilterToSearch,
-  type CommentFilterDraft,
-} from './filter-controls';
-import { ReplyDialog, type ReplyTarget } from './reply-dialog';
+import type { CommentFilterDraft } from './filter-controls';
+import { commentsFilterToSearch, EMPTY_FILTER, FilterControls } from './filter-controls';
+import type { ReplyTarget } from './reply-dialog';
+import { ReplyDialog } from './reply-dialog';
 import { SessionDialog } from './session-dialog';
+
 const PAGE_SIZE = 20;
 
 const desktopFilterControlsClass = 'mt-5 hidden md:block';
@@ -80,7 +73,7 @@ export const CommentsPage = () => {
     childrenCount: number;
     comment: CommentAdmin;
   }>();
-  const batchDialog = useDialog<number[]>();
+  const batchDialog = useDialog<Array<number>>();
 
   const commitFilters = useDebouncedCommit((next: CommentFilterDraft) => {
     navigateSearch(commentsFilterToSearch(next), true);
@@ -153,7 +146,7 @@ export const CommentsPage = () => {
   });
 
   const removeBatchMutation = useMutation({
-    mutationFn: (ids: number[]) => apiClient.comments.removeBatch(ids),
+    mutationFn: (ids: Array<number>) => apiClient.comments.removeBatch(ids),
     onSuccess: async (result) => {
       toast.success(`已删除 ${result.deleted} 条评论。`);
       // 批删成功后才清空选择集：mutation 失败时选择保留可重试
@@ -204,9 +197,7 @@ export const CommentsPage = () => {
   return (
     <PageBody scroll="child" width="wide">
       <PageHeader
-        actions={
-          <MetaLine>{data ? <span>共 {data.total} 条</span> : null}</MetaLine>
-        }
+        actions={<MetaLine>{data ? <span>共 {data.total} 条</span> : null}</MetaLine>}
         description="评论与人互动都在这里；回复会通知作者，删除前请确认级联影响。"
         title="评论"
       />
@@ -215,16 +206,12 @@ export const CommentsPage = () => {
         <FilterControls onChange={handleFilterChange} value={draft} />
       </div>
       <div className={mobileFilterControlsClass}>
-        <span className="mb-1.5 block font-mono text-xs text-ink-dim">
-          评论内容
-        </span>
+        <span className="mb-1.5 block font-mono text-xs text-ink-dim">评论内容</span>
         <div className="flex items-center gap-2">
           <SearchInput
             className="min-w-0 flex-1"
             label="搜索评论内容"
-            onChange={(value) =>
-              handleFilterChange({ ...draft, search: value })
-            }
+            onChange={(value) => handleFilterChange({ ...draft, search: value })}
             placeholder="搜索内容…"
             value={draft.search}
           />
@@ -242,26 +229,16 @@ export const CommentsPage = () => {
       {selectedIds.size > 0 ? (
         <div
           className="
-            mt-3 flex items-center justify-between gap-3 rounded-control border
-            border-accent-rule bg-accent-wash px-3 py-2
+            mt-3 flex items-center justify-between gap-3 rounded-control border border-accent-rule
+            bg-accent-wash px-3 py-2
           "
         >
-          <span className="font-mono text-xs text-accent-text">
-            已选 {selectedIds.size} 条评论
-          </span>
+          <span className="font-mono text-xs text-accent-text">已选 {selectedIds.size} 条评论</span>
           <div className="flex gap-2">
-            <Button
-              onPress={() => setSelectedIds(new Set())}
-              size="sm"
-              tone="ghost"
-            >
+            <Button onPress={() => setSelectedIds(new Set())} size="sm" tone="ghost">
               取消选择
             </Button>
-            <Button
-              onPress={() => batchDialog.open([...selectedIds])}
-              size="sm"
-              tone="warnish"
-            >
+            <Button onPress={() => batchDialog.open([...selectedIds])} size="sm" tone="warnish">
               删除所选
             </Button>
           </div>
@@ -273,10 +250,7 @@ export const CommentsPage = () => {
         inert={placeholder}
         ref={listRef}
         className={cn(
-          `
-            mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain
-            transition-opacity
-          `,
+          `mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain transition-opacity`,
           placeholder && 'opacity-60',
         )}
       >
@@ -288,9 +262,7 @@ export const CommentsPage = () => {
           </div>
         ) : error ? (
           <EmptyState
-            action={
-              <Button onPress={() => void commentsQuery.refetch()}>重试</Button>
-            }
+            action={<Button onPress={() => void commentsQuery.refetch()}>重试</Button>}
             icon={<CloudOff aria-hidden />}
             title="没能连上评论"
           >
@@ -334,8 +306,7 @@ export const CommentsPage = () => {
                 actions={{
                   onDelete: (target) =>
                     deleteDialog.open({
-                      childrenCount:
-                        target.id === comment.id ? comment.childrenCount : 0,
+                      childrenCount: target.id === comment.id ? comment.childrenCount : 0,
                       comment: target,
                     }),
                   onOpenSession: () => sessionDialog.open(comment),
@@ -355,9 +326,7 @@ export const CommentsPage = () => {
         <Paginator
           className="mt-5"
           isBusy={placeholder}
-          onChange={(next) =>
-            navigateSearch({ page: next > 1 ? next : undefined })
-          }
+          onChange={(next) => navigateSearch({ page: next > 1 ? next : undefined })}
           page={page}
           total={data.total}
           totalPages={totalPages}
@@ -365,11 +334,7 @@ export const CommentsPage = () => {
         />
       ) : null}
 
-      <BottomSheet
-        isOpen={filterSheetOpen}
-        onOpenChange={setFilterSheetOpen}
-        title="筛选评论"
-      >
+      <BottomSheet isOpen={filterSheetOpen} onOpenChange={setFilterSheetOpen} title="筛选评论">
         <div className="grid gap-4 px-4 pt-1 pb-4">
           <FilterControls onChange={handleFilterChange} value={draft} />
           <Button onPress={() => setFilterSheetOpen(false)} tone="solid">
@@ -386,9 +351,7 @@ export const CommentsPage = () => {
         onDelete={(target) =>
           deleteDialog.open({
             childrenCount:
-              target.id === sessionDialog.data?.id
-                ? (sessionDialog.data?.childrenCount ?? 0)
-                : 0,
+              target.id === sessionDialog.data?.id ? sessionDialog.data.childrenCount : 0,
             comment: target,
           })
         }
@@ -418,13 +381,9 @@ export const CommentsPage = () => {
             : ''
         }
         onCancel={deleteDialog.dismiss}
-        onConfirm={() => void removeSingle()}
+        onConfirm={() => removeSingle()}
         onExited={deleteDialog.clear}
-        title={
-          deleteDialog.data
-            ? `删除评论 #${String(deleteDialog.data.comment.id)}？`
-            : ''
-        }
+        title={deleteDialog.data ? `删除评论 #${String(deleteDialog.data.comment.id)}？` : ''}
       />
 
       <ConfirmDialog
@@ -437,7 +396,7 @@ export const CommentsPage = () => {
             : ''
         }
         onCancel={batchDialog.dismiss}
-        onConfirm={() => void removeBatch()}
+        onConfirm={() => removeBatch()}
         onExited={batchDialog.clear}
         title="批量删除评论？"
       />

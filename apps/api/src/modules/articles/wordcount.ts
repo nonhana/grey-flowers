@@ -1,6 +1,7 @@
 import { stripMarkdownToPlainText } from '@/lib/markdown';
 
 const CJK_PATTERN = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+const ASCII_ALNUM_PATTERN = /[A-Z0-9]/i;
 
 /**
  * Typora「字数」口径：去除 Markdown 标记得到可见文本后，
@@ -12,7 +13,7 @@ const CJK_PATTERN = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
  */
 export const countArticleWordCount = (markdown: string): number => {
   let text = stripMarkdownToPlainText(markdown);
-  text = text.replace(/^[#]+\s*/gm, '');
+  text = text.replace(/^#+\s*/gm, '');
   text = text.replace(/[*_~|]/g, ' ');
 
   let count = 0;
@@ -21,7 +22,7 @@ export const countArticleWordCount = (markdown: string): number => {
     if (CJK_PATTERN.test(character)) {
       count += 1;
       inAsciiWord = false;
-    } else if (/[A-Za-z0-9]/.test(character)) {
+    } else if (ASCII_ALNUM_PATTERN.test(character)) {
       if (!inAsciiWord) {
         count += 1;
         inAsciiWord = true;

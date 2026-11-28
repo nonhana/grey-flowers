@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer';
+
 import { describe, expect, it } from 'vitest';
 
 import { createTestEnvironment } from '@/testing/environment';
@@ -18,6 +19,7 @@ import {
 
 const environment = createTestEnvironment();
 const SESSION_ID = 'c'.padEnd(25, 'a');
+const REFRESH_SECRET_RE = /^[\w-]{43}$/;
 
 describe('refresh credential · 格式与往返', () => {
   it('format → parse 往返还原 sessionId 与 secret', () => {
@@ -34,7 +36,7 @@ describe('refresh credential · 格式与往返', () => {
   });
 
   it('随机 secret 是 43 字符 base64url（32 字节）', () => {
-    expect(createRefreshSecret()).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(createRefreshSecret()).toMatch(REFRESH_SECRET_RE);
     // 两次签发不应相同
     expect(createRefreshSecret()).not.toBe(createRefreshSecret());
   });
@@ -51,9 +53,7 @@ describe('refresh credential · 格式与往返', () => {
     // secret 长度不对
     expect(parseRefreshCredential(`${SESSION_ID}.short`)).toBeUndefined();
     // secret 含非 base64url 字符
-    expect(
-      parseRefreshCredential(`${SESSION_ID}.${'+'.repeat(43)}`),
-    ).toBeUndefined();
+    expect(parseRefreshCredential(`${SESSION_ID}.${'+'.repeat(43)}`)).toBeUndefined();
   });
 });
 
@@ -63,9 +63,7 @@ describe('refresh secret · hash 与校验', () => {
     const hash = hashRefreshSecret(secret, environment);
 
     expect(hashRefreshSecret(secret, environment)).toBe(hash);
-    expect(hashRefreshSecret(createRefreshSecret(), environment)).not.toBe(
-      hash,
-    );
+    expect(hashRefreshSecret(createRefreshSecret(), environment)).not.toBe(hash);
     // hash 里不得出现原始 secret
     expect(hash).not.toContain(secret);
   });
@@ -90,10 +88,7 @@ describe('refresh secret · hash 与校验', () => {
 
 describe('access token · 签发与校验', () => {
   it('签发的 token 可还原 userId / sessionId', async () => {
-    const token = await signAccessToken(
-      { userId: 42, sessionId: SESSION_ID },
-      environment,
-    );
+    const token = await signAccessToken({ userId: 42, sessionId: SESSION_ID }, environment);
 
     await expect(verifyAccessToken(token, environment)).resolves.toStrictEqual({
       userId: 42,
@@ -105,14 +100,9 @@ describe('access token · 签发与校验', () => {
     const other = createTestEnvironment({
       AUTH_ACCESS_TOKEN_SECRET: Buffer.alloc(48, 'z').toString('base64url'),
     });
-    const token = await signAccessToken(
-      { userId: 42, sessionId: SESSION_ID },
-      other,
-    );
+    const token = await signAccessToken({ userId: 42, sessionId: SESSION_ID }, other);
 
-    await expect(
-      verifyAccessToken(token, environment),
-    ).resolves.toBeUndefined();
+    await expect(verifyAccessToken(token, environment)).resolves.toBeUndefined();
   });
 
   it('issuer 不匹配（拿 dev token 打 prod）时拒绝', async () => {
@@ -121,10 +111,7 @@ describe('access token · 签发与校验', () => {
       ADMIN_PORT: undefined,
       MAIN_PORT: undefined,
     });
-    const token = await signAccessToken(
-      { userId: 42, sessionId: SESSION_ID },
-      environment,
-    );
+    const token = await signAccessToken({ userId: 42, sessionId: SESSION_ID }, environment);
 
     // 两边 issuer 不同（localhost vs api.caelum.moe），且密钥虽同也必须拒绝
     expect(production.AUTH_JWT_ISSUER).not.toBe(environment.AUTH_JWT_ISSUER);
@@ -133,12 +120,8 @@ describe('access token · 签发与校验', () => {
 
   it('垃圾串不会抛异常，只返回 undefined', async () => {
     await expect(verifyAccessToken('', environment)).resolves.toBeUndefined();
-    await expect(
-      verifyAccessToken('a.b.c', environment),
-    ).resolves.toBeUndefined();
-    await expect(
-      verifyAccessToken('garbage', environment),
-    ).resolves.toBeUndefined();
+    await expect(verifyAccessToken('a.b.c', environment)).resolves.toBeUndefined();
+    await expect(verifyAccessToken('garbage', environment)).resolves.toBeUndefined();
   });
 
   it('audience 常量与 cookie 选项保持安全默认', () => {

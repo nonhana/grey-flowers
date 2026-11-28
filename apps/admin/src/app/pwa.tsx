@@ -20,21 +20,22 @@ export const PwaBridge = () => {
   useEffect(() => {
     if (!needRefresh) return;
 
-    const refreshApp = () => {
-      void navigator.serviceWorker.getRegistration().then((reg) => {
-        if (!reg || !reg.waiting) {
-          window.location.reload();
-          return;
-        }
-        void updateServiceWorker(true);
-      });
+    const refreshApp = async () => {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (!reg?.waiting) {
+        window.location.reload();
+        return;
+      }
+      await updateServiceWorker(true);
     };
 
     toast('新版本可用', {
       id: 'pwa-need-refresh',
       action: {
         label: '刷新',
-        onClick: refreshApp,
+        onClick: () => {
+          void refreshApp();
+        },
       },
       duration: Infinity,
     });

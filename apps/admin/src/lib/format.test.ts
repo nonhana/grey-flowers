@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  formatBytes,
-  formatCount,
-  formatDuration,
-  formatDurationMs,
-  formatHours,
-} from './format';
+import { formatBytes, formatCount, formatDuration, formatDurationMs, formatHours } from './format';
 
 describe('formatBytes', () => {
   it('1024 以下按字节原样显示', () => {

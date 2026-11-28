@@ -1,5 +1,4 @@
 import type { WorkAdmin, WorkCreateInput } from '@grey-flowers/contracts';
-
 import { workCreateInputSchema } from '@grey-flowers/contracts';
 import { useMutation } from '@tanstack/react-query';
 import { ClipboardPaste, ImagePlus, TriangleAlert, X } from 'lucide-react';
@@ -17,7 +16,7 @@ import { AssetImage } from '@/ui/image';
 import { AppDialog, ConfirmDialog } from '@/ui/overlay';
 
 /** Logo 拖放/选择的 accept 集：assets 图片档 + svg/avif（服务端白名单见 contracts）。 */
-const LOGO_ACCEPT_MAP: Record<string, readonly string[]> = {
+const LOGO_ACCEPT_MAP: Record<string, ReadonlyArray<string>> = {
   'image/*': ['.avif', '.gif', '.jpeg', '.jpg', '.png', '.svg', '.webp'],
 };
 
@@ -40,13 +39,7 @@ const EMPTY_FORM: WorkForm = {
 };
 
 /** 单次打开会话内的表单：挂载时以当前 work 初始化（null 即新建），Logo 上传序列与确认弹窗同住会话内，重开由 session key 重建 */
-const WorkFormBody = ({
-  onClose,
-  work,
-}: {
-  onClose: () => void;
-  work: WorkAdmin | null;
-}) => {
+const WorkFormBody = ({ onClose, work }: { onClose: () => void; work: WorkAdmin | null }) => {
   const [form, setForm] = useState<WorkForm>(() =>
     work
       ? {
@@ -67,18 +60,17 @@ const WorkFormBody = ({
   const [logoFilename, setLogoFilename] = useState('');
   // 会话内冻结的原始 Logo：编辑时据此判断是否真删 works-logo/ 对象，重开由 session 重建
   const [originalImage] = useState(work?.image ?? '');
-  const [logoConfirm, setLogoConfirm] = useState<'remove' | 'replace' | null>(
-    null,
-  );
+  const [logoConfirm, setLogoConfirm] = useState<'remove' | 'replace' | null>(null);
   const pendingInputRef = useRef<WorkCreateInput | null>(null);
   const uploadedUrlRef = useRef<string | null>(null);
 
   // 会话内产生的 blob 预览属浏览器外部资源：换图/卸载时回收，避免悬空引用累积
-  useEffect(() => {
-    return () => {
+  useEffect(
+    () => () => {
       if (form.image.startsWith('blob:')) URL.revokeObjectURL(form.image);
-    };
-  }, [form.image]);
+    },
+    [form.image],
+  );
 
   const saveMutation = useMutation({
     mutationFn: async (input: WorkCreateInput) => {
@@ -115,7 +107,7 @@ const WorkFormBody = ({
     onError: (saveError, input) => {
       setError(
         isApiRequestError(saveError, 'CONFLICT')
-          ? `URL「${input.url ?? ''}」已被其他作品使用。`
+          ? `URL「${input.url}」已被其他作品使用。`
           : isApiRequestError(saveError)
             ? saveError.message
             : '保存失败，请重试。',
@@ -157,11 +149,7 @@ const WorkFormBody = ({
       return;
     }
     setError(null);
-    if (
-      work &&
-      originalImage !== '' &&
-      (parsed.data.image === '' || logoFile !== null)
-    ) {
+    if (work && originalImage !== '' && (parsed.data.image === '' || logoFile !== null)) {
       // 移除/更换原 Logo 需真删 R2 对象：先过确认弹窗
       setLogoConfirm(logoFile !== null ? 'replace' : 'remove');
       pendingInputRef.current = parsed.data;
@@ -214,15 +202,8 @@ const WorkFormBody = ({
               value={pasteText}
             />
             {pasteError ? (
-              <p
-                className="
-                  flex items-start gap-1.5 text-xs/relaxed text-danger-text
-                "
-              >
-                <TriangleAlert
-                  aria-hidden
-                  className="mt-0.5 size-3.5 shrink-0"
-                />
+              <p className="flex items-start gap-1.5 text-xs/relaxed text-danger-text">
+                <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
                 {pasteError}
               </p>
             ) : null}
@@ -237,18 +218,14 @@ const WorkFormBody = ({
         <TextField
           isRequired
           label="作品名"
-          onChange={(value) =>
-            setForm((current) => ({ ...current, site: value }))
-          }
+          onChange={(value) => setForm((current) => ({ ...current, site: value }))}
           value={form.site}
         />
 
         <TextField
           isRequired
           label="作者"
-          onChange={(value) =>
-            setForm((current) => ({ ...current, owner: value }))
-          }
+          onChange={(value) => setForm((current) => ({ ...current, owner: value }))}
           value={form.owner}
         />
 
@@ -256,9 +233,7 @@ const WorkFormBody = ({
           className="font-mono"
           isRequired
           label="链接 URL"
-          onChange={(value) =>
-            setForm((current) => ({ ...current, url: value }))
-          }
+          onChange={(value) => setForm((current) => ({ ...current, url: value }))}
           placeholder="https://"
           value={form.url}
         />
@@ -274,15 +249,11 @@ const WorkFormBody = ({
             <div className="flex items-center gap-3">
               <div
                 className="
-                  grid size-16 shrink-0 place-items-center overflow-hidden
-                  rounded-control border border-rule bg-well
+                  grid size-16 shrink-0 place-items-center overflow-hidden rounded-control border
+                  border-rule bg-well
                 "
               >
-                <AssetImage
-                  alt="Logo 预览"
-                  className="size-full object-contain"
-                  src={form.image}
-                />
+                <AssetImage alt="Logo 预览" className="size-full object-contain" src={form.image} />
               </div>
               {logoFile !== null ? (
                 <TextField
@@ -294,9 +265,7 @@ const WorkFormBody = ({
                 />
               ) : (
                 <p
-                  className="
-                    min-w-0 flex-1 truncate font-mono text-2xs text-ink-dim
-                  "
+                  className="min-w-0 flex-1 truncate font-mono text-2xs text-ink-dim"
                   title={form.image}
                 >
                   {form.image}
@@ -317,18 +286,14 @@ const WorkFormBody = ({
         <TextAreaField
           isRequired
           label="描述"
-          onChange={(value) =>
-            setForm((current) => ({ ...current, description: value }))
-          }
+          onChange={(value) => setForm((current) => ({ ...current, description: value }))}
           value={form.description}
         />
 
         <TextField
           className="font-mono"
           label="主题色"
-          onChange={(value) =>
-            setForm((current) => ({ ...current, color: value }))
-          }
+          onChange={(value) => setForm((current) => ({ ...current, color: value }))}
           placeholder="#00BFFF"
           value={form.color}
         />
@@ -337,11 +302,7 @@ const WorkFormBody = ({
 
         <div className="flex justify-end gap-2">
           <Button onPress={onClose}>取消</Button>
-          <Button
-            isLoading={saveMutation.isPending}
-            onPress={() => void save()}
-            tone="solid"
-          >
+          <Button isLoading={saveMutation.isPending} onPress={() => save()} tone="solid">
             {work ? '保存修改' : '创建'}
           </Button>
         </div>
@@ -360,12 +321,8 @@ const WorkFormBody = ({
           setLogoConfirm(null);
           pendingInputRef.current = null;
         }}
-        onConfirm={() => void confirmLogoAction()}
-        title={
-          logoConfirm === 'replace'
-            ? '是否确认更换 Logo？'
-            : '是否确认移除 Logo？'
-        }
+        onConfirm={() => confirmLogoAction()}
+        title={logoConfirm === 'replace' ? '是否确认更换 Logo？' : '是否确认移除 Logo？'}
       />
     </>
   );

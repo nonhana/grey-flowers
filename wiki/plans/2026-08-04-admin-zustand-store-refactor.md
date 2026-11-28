@@ -18,20 +18,20 @@
 
 ## 一、决策记录（本重构定案，2026-08-04 拍板）
 
-| 决策点 | 决定 | 理由 / 备注 |
-| --- | --- | --- |
-| 状态库选型 | **`zustand@5.0.14`**（当前 latest，npm view 实测），加入 `catalogs.admin` | 极小（~1kb、无副作用导入）、无 Provider 树、`getState()` 可从任意层/事件/异步闭包读最新值、选择器粒度天然解决本文 §二.1 的高频重渲染 |
-| **推翻设计文档** | 正式记录 `admin-technology-stack`§状态边界「初始版本不引入全局状态库」的**推翻**：其依赖准入条件的「复杂校验负担」与「证实的重复」均已满足 | 播放器与主题是手搓 `useSyncExternalStore`（重复造轮子）；编辑器为绕开 React 闭包问题出现 11 state + 6 ref 镜像 + 5 同步 effect 的协调负担。设计文档明文：**只有当原生方式出现证实的重复/复杂负担才按准入规则加库 —— 该条件已成立，不是"以后可能会用"** |
-| 迁移范围 | **四处全迁**：player / theme / article-editor / auth，一次性彻底处理 | 本对话拍板；不搞「第一波/第二波」分期，避免新旧范式长期并存 |
-| `store/` 目录 | 新建 `apps/admin/src/store/`，每个文件一个语义域 | 用户指定"新建专门 store 目录进行系统化管理" |
-| 命名 | `store/player.ts`、`store/theme.ts`、`store/auth.ts`、`store/article-editor.ts`（去掉 `-store` 后缀） | 目录已表达语义；旧的 `-store.ts` 后缀是因为散落在 feature 目录里，迁入 `store/` 后冗余 |
-| player 形态 | **全局单例 zustand store**（`create`）；单例 `<Audio>` 元素 + MediaSession + localStorage 持久化**留在 store 文件内** | 跨路由常驻语义不变；行为面最小、风险最低 |
-| player 重渲染隔离 | 派生值不再预计算成 `view`；消费方改用**返回原始值的选择器**；新增 `SeekRow` 小组件独占 `currentTime/duration` 订阅 | 播放中 `timeupdate` 每秒 4~10 次，现全部消费方全量重渲染；隔离后只有进度行跟随时间 tick |
-| theme 形态 | 全局单例 store；**对外 `useThemeMode`/`setThemeMode`/`ThemeMode` 名字与语义不变** | 消费方仅改 import 路径，行为零变更 |
-| article-editor 形态 | **per-instance**：`createStore`（`zustand/vanilla`）工厂 `createArticleEditorStore(articleId)` + `useStore` 薄壳 hook；**`useArticleEditor` 返回形状不变** | 每个编辑实例独立状态；`get()/set()` 消灭全部 ref 镜像；对外 API 不动 → workspace-page / inspector-pane 零改动 |
-| auth 形态 | 全局单例 store；`useAuth()` 经 `useShallow` 保持返回形状稳定；`AppProviders` **保留为启动壳**（一次性引导 + 挂会话过期 handler） | 消费方仅改 import 路径；启动时序与现在完全一致 |
-| 明确不做 | 列表页 `filters/page/reloadKey`、对话框开关与其 `prevOpen` 渲染期重置、表单草稿、上传进度、`nowPlayingOpen`、`use-keyboard-inset`/`use-media-query`、`Image` 失败态 —— **全部不迁** | 这些是合法 React 本地状态，zustand 无收益；对照架构文档「仅一次性覆盖层或短暂交互→对应 React 组件」。见 §十 |
-| 不引入范围 | 不引 devtools middleware、不引持久化 middleware（播放器音量与主题持久化为 hand-roll 一段 `setItem`，行为照搬）、不新建测试框架 | 保持最小依赖面；本仓库无前端测试框架，验收走 TESTING.md 静态门禁 + 人工矩阵 |
+| 决策点              | 决定                                                                                                                                                                                | 理由 / 备注                                                                                                                                                                                                                                            |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 状态库选型          | **`zustand@5.0.14`**（当前 latest，npm view 实测），加入 `catalogs.admin`                                                                                                           | 极小（~1kb、无副作用导入）、无 Provider 树、`getState()` 可从任意层/事件/异步闭包读最新值、选择器粒度天然解决本文 §二.1 的高频重渲染                                                                                                                   |
+| **推翻设计文档**    | 正式记录 `admin-technology-stack`§状态边界「初始版本不引入全局状态库」的**推翻**：其依赖准入条件的「复杂校验负担」与「证实的重复」均已满足                                          | 播放器与主题是手搓 `useSyncExternalStore`（重复造轮子）；编辑器为绕开 React 闭包问题出现 11 state + 6 ref 镜像 + 5 同步 effect 的协调负担。设计文档明文：**只有当原生方式出现证实的重复/复杂负担才按准入规则加库 —— 该条件已成立，不是"以后可能会用"** |
+| 迁移范围            | **四处全迁**：player / theme / article-editor / auth，一次性彻底处理                                                                                                                | 本对话拍板；不搞「第一波/第二波」分期，避免新旧范式长期并存                                                                                                                                                                                            |
+| `store/` 目录       | 新建 `apps/admin/src/store/`，每个文件一个语义域                                                                                                                                    | 用户指定"新建专门 store 目录进行系统化管理"                                                                                                                                                                                                            |
+| 命名                | `store/player.ts`、`store/theme.ts`、`store/auth.ts`、`store/article-editor.ts`（去掉 `-store` 后缀）                                                                               | 目录已表达语义；旧的 `-store.ts` 后缀是因为散落在 feature 目录里，迁入 `store/` 后冗余                                                                                                                                                                 |
+| player 形态         | **全局单例 zustand store**（`create`）；单例 `<Audio>` 元素 + MediaSession + localStorage 持久化**留在 store 文件内**                                                               | 跨路由常驻语义不变；行为面最小、风险最低                                                                                                                                                                                                               |
+| player 重渲染隔离   | 派生值不再预计算成 `view`；消费方改用**返回原始值的选择器**；新增 `SeekRow` 小组件独占 `currentTime/duration` 订阅                                                                  | 播放中 `timeupdate` 每秒 4~10 次，现全部消费方全量重渲染；隔离后只有进度行跟随时间 tick                                                                                                                                                                |
+| theme 形态          | 全局单例 store；**对外 `useThemeMode`/`setThemeMode`/`ThemeMode` 名字与语义不变**                                                                                                   | 消费方仅改 import 路径，行为零变更                                                                                                                                                                                                                     |
+| article-editor 形态 | **per-instance**：`createStore`（`zustand/vanilla`）工厂 `createArticleEditorStore(articleId)` + `useStore` 薄壳 hook；**`useArticleEditor` 返回形状不变**                          | 每个编辑实例独立状态；`get()/set()` 消灭全部 ref 镜像；对外 API 不动 → workspace-page / inspector-pane 零改动                                                                                                                                          |
+| auth 形态           | 全局单例 store；`useAuth()` 经 `useShallow` 保持返回形状稳定；`AppProviders` **保留为启动壳**（一次性引导 + 挂会话过期 handler）                                                    | 消费方仅改 import 路径；启动时序与现在完全一致                                                                                                                                                                                                         |
+| 明确不做            | 列表页 `filters/page/reloadKey`、对话框开关与其 `prevOpen` 渲染期重置、表单草稿、上传进度、`nowPlayingOpen`、`use-keyboard-inset`/`use-media-query`、`Image` 失败态 —— **全部不迁** | 这些是合法 React 本地状态，zustand 无收益；对照架构文档「仅一次性覆盖层或短暂交互→对应 React 组件」。见 §十                                                                                                                                            |
+| 不引入范围          | 不引 devtools middleware、不引持久化 middleware（播放器音量与主题持久化为 hand-roll 一段 `setItem`，行为照搬）、不新建测试框架                                                      | 保持最小依赖面；本仓库无前端测试框架，验收走 TESTING.md 静态门禁 + 人工矩阵                                                                                                                                                                            |
 
 **明确不做**：不改任何消费者组件外观、不改路由、不改 UI 文案、不迁移 API 数据请求层（切片计划已明确数据层不在此范围）、不为单调用者抽抽象。
 
@@ -54,17 +54,17 @@
 
 ## 三、现状盘点与范围（全部事实来自本次探索的精确读取）
 
-| 文件 | 行数 | 现状 | 处置 |
-| --- | --- | --- | --- |
-| `features/music/player/audio-player-store.ts` | 443 | 模块级单例 + `listeners` Set + `emit/computeView/view/AudioPlayerView` 手搓订阅；`<Audio>` + MediaSession + 音量持久化全揉一起 | **迁** → `store/player.ts`（删除手搓订阅层） |
-| `app/theme/theme-store.ts` | ~60 | 手搓 `useSyncExternalStore` + matchMedia + localStorage | **迁** → `store/theme.ts` |
-| `features/articles/editor/use-article-editor.ts` | ~400 | 11 个 `useState` + 6 个 `*Ref` 镜像 + 5 个同步 effect，防抖/单飞/冲突全在异步闭包读 ref | **迁** → `store/article-editor.ts` 工厂 + 薄壳 hook |
-| `app/providers.tsx` | ~180 | 认证 `AuthContext` + Provider + 引导/登录/登出逻辑 | **迁** → `store/auth.ts`；`AppProviders` 收缩为启动壳 |
-| 播放器 4 个消费者 + 音乐列表/详情页 | — | `useAudioPlayer()` 取整个 view + `audioPlayer.*` 动作 | 改选择器/动作引用（§六.5 对照表） |
-| `theme-toggle.tsx` | — | `useThemeMode/setThemeMode` | 仅改 import 路径 |
-| `admin-shell.tsx` / `console-shell.tsx` | — | `useAuth` 取 `{ state, signIn, ... }` | 仅改 import 路径（§九.4） |
-| `workspace-page.tsx` / `inspector-pane.tsx` | — | `useArticleEditor` / `ReturnType<typeof useArticleEditor>` | **零改动**（薄壳保持形状） |
-| 列表页/对话框/表单/hooks/ui.Image | — | 合法局部 state | **不迁** |
+| 文件                                             | 行数 | 现状                                                                                                                           | 处置                                                  |
+| ------------------------------------------------ | ---- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| `features/music/player/audio-player-store.ts`    | 443  | 模块级单例 + `listeners` Set + `emit/computeView/view/AudioPlayerView` 手搓订阅；`<Audio>` + MediaSession + 音量持久化全揉一起 | **迁** → `store/player.ts`（删除手搓订阅层）          |
+| `app/theme/theme-store.ts`                       | ~60  | 手搓 `useSyncExternalStore` + matchMedia + localStorage                                                                        | **迁** → `store/theme.ts`                             |
+| `features/articles/editor/use-article-editor.ts` | ~400 | 11 个 `useState` + 6 个 `*Ref` 镜像 + 5 个同步 effect，防抖/单飞/冲突全在异步闭包读 ref                                        | **迁** → `store/article-editor.ts` 工厂 + 薄壳 hook   |
+| `app/providers.tsx`                              | ~180 | 认证 `AuthContext` + Provider + 引导/登录/登出逻辑                                                                             | **迁** → `store/auth.ts`；`AppProviders` 收缩为启动壳 |
+| 播放器 4 个消费者 + 音乐列表/详情页              | —    | `useAudioPlayer()` 取整个 view + `audioPlayer.*` 动作                                                                          | 改选择器/动作引用（§六.5 对照表）                     |
+| `theme-toggle.tsx`                               | —    | `useThemeMode/setThemeMode`                                                                                                    | 仅改 import 路径                                      |
+| `admin-shell.tsx` / `console-shell.tsx`          | —    | `useAuth` 取 `{ state, signIn, ... }`                                                                                          | 仅改 import 路径（§九.4）                             |
+| `workspace-page.tsx` / `inspector-pane.tsx`      | —    | `useArticleEditor` / `ReturnType<typeof useArticleEditor>`                                                                     | **零改动**（薄壳保持形状）                            |
+| 列表页/对话框/表单/hooks/ui.Image                | —    | 合法局部 state                                                                                                                 | **不迁**                                              |
 
 ## 四、依赖准入
 
@@ -94,10 +94,16 @@ src/store/
 
 ```ts
 interface PlayerState {
-  currentIndex: number; currentTime: number; currentTrack: MusicTrack | null;
-  duration: number; loopMode: LoopMode; muted: boolean;
-  playlist: MusicTrack[]; shuffleHistory: number[];
-  status: PlayStatus; volume: number;
+  currentIndex: number;
+  currentTime: number;
+  currentTrack: MusicTrack | null;
+  duration: number;
+  loopMode: LoopMode;
+  muted: boolean;
+  playlist: MusicTrack[];
+  shuffleHistory: number[];
+  status: PlayStatus;
+  volume: number;
 }
 ```
 
@@ -114,23 +120,28 @@ interface PlayerState {
 ### 6.4 派生值用选择器（返回原始值，不用 useShallow）
 
 ```ts
-const hasNext = usePlayerStore((s) =>
-  s.playlist.length > 0 && (s.loopMode !== 'off' || s.currentIndex < s.playlist.length - 1));
-const hasPrev = usePlayerStore((s) =>
-  s.playlist.length > 0 && (s.loopMode !== 'shuffle' || s.shuffleHistory.length > 0 || s.currentTime > 3));
+const hasNext = usePlayerStore(
+  (s) => s.playlist.length > 0 && (s.loopMode !== 'off' || s.currentIndex < s.playlist.length - 1),
+);
+const hasPrev = usePlayerStore(
+  (s) =>
+    s.playlist.length > 0 &&
+    (s.loopMode !== 'shuffle' || s.shuffleHistory.length > 0 || s.currentTime > 3),
+);
 ```
+
 （与现有 `computeView` 分支语义逐条对齐：off 时 next 受末位限制、其余恒 true；shuffle 时 prev 依赖历史栈或已播 >3s）
 
 ### 6.5 消费方迁移对照表（source of truth）
 
-| 文件 | 现在 | 迁移后 |
-| --- | --- | --- |
-| `player/player-bar.tsx` | `useAudioPlayer()` 全量 + `audioPlayer.*` | 逐字段选择器（track/status/loopMode/volume/muted）+ **进度区拆给 `<SeekRow/>`**（见下）；动作 `usePlayerStore((s)=>s.action)` 或事件内 `usePlayerStore.getState().action()` |
-| `player/now-playing-sheet.tsx` | `useAudioPlayer()` 全量 + `audioPlayer.*` | 同上；进度区一律 `SeekRow` |
-| `player/mini-player.tsx` | `useAudioPlayer()` + `audioPlayer.*` | `s=>s.currentTrack`、`s=>s.status`、`s=>s.hasNext`(或直接用)、动作引用 |
-| `player/music-player.tsx` | `useAudioPlayer()`（currentTrack） | `s=>s.currentTrack`（挂载门控）；`nowPlayingOpen` 保持本地 `useState` 不动 |
-| `music/list-page.tsx` | `useAudioPlayer()` + `audioPlayer.play/toggle/removeTrack` | `s=>s.currentTrack`；动作引用 |
-| `music/detail-page.tsx` | `useAudioPlayer()` + `audioPlayer.toggle/play/removeTrack` | `s=>s.currentTrack`、`s=>s.playlist`（对象引用稳定）；动作引用 |
+| 文件                           | 现在                                                       | 迁移后                                                                                                                                                                      |
+| ------------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `player/player-bar.tsx`        | `useAudioPlayer()` 全量 + `audioPlayer.*`                  | 逐字段选择器（track/status/loopMode/volume/muted）+ **进度区拆给 `<SeekRow/>`**（见下）；动作 `usePlayerStore((s)=>s.action)` 或事件内 `usePlayerStore.getState().action()` |
+| `player/now-playing-sheet.tsx` | `useAudioPlayer()` 全量 + `audioPlayer.*`                  | 同上；进度区一律 `SeekRow`                                                                                                                                                  |
+| `player/mini-player.tsx`       | `useAudioPlayer()` + `audioPlayer.*`                       | `s=>s.currentTrack`、`s=>s.status`、`s=>s.hasNext`(或直接用)、动作引用                                                                                                      |
+| `player/music-player.tsx`      | `useAudioPlayer()`（currentTrack）                         | `s=>s.currentTrack`（挂载门控）；`nowPlayingOpen` 保持本地 `useState` 不动                                                                                                  |
+| `music/list-page.tsx`          | `useAudioPlayer()` + `audioPlayer.play/toggle/removeTrack` | `s=>s.currentTrack`；动作引用                                                                                                                                               |
+| `music/detail-page.tsx`        | `useAudioPlayer()` + `audioPlayer.toggle/play/removeTrack` | `s=>s.currentTrack`、`s=>s.playlist`（对象引用稳定）；动作引用                                                                                                              |
 
 **新增 `features/music/player/seek-row.tsx`**（UI 层、不属 store）：内部 `usePlayerStore(useShallow((s)=>({t:s.currentTime,d:s.duration})))`，渲染时间 + `TrackSlider` + 调 `seek`。目的：把每秒 4~10 次的时间 tick 隔离到这一个小组件，`PlayerBar`/`NowPlayingSheet` 不再订阅时间字段。
 
@@ -195,11 +206,19 @@ export const useArticleEditor = (articleId: number | null) => {
 
 ```ts
 export const useAuth = () =>
-  useAuthStore(useShallow((s) => ({
-    state: s.state, isSubmitting: s.isSubmitting, isSigningOut: s.isSigningOut,
-    retry: s.retry, signIn: s.signIn, signOut: s.signOut, useAnotherAccount: s.useAnotherAccount,
-  })));
+  useAuthStore(
+    useShallow((s) => ({
+      state: s.state,
+      isSubmitting: s.isSubmitting,
+      isSigningOut: s.isSigningOut,
+      retry: s.retry,
+      signIn: s.signIn,
+      signOut: s.signOut,
+      useAnotherAccount: s.useAnotherAccount,
+    })),
+  );
 ```
+
 `useShallow` 保证：顶层字段为原语/稳定引用/稳定动作引用时返回同一对象，消费方不会被无关变更误触发。
 
 ### 9.3 启动壳 `app/providers.tsx`（保留 `AppProviders`）
@@ -216,6 +235,7 @@ export const AppProviders = ({ children }: PropsWithChildren) => {
   return <>{children}</>;
 };
 ```
+
 （`decideSessionExpired` 即现状 `handleAuthenticationRequired` 逻辑；引导时序、单飞、handler 注册与现在完全一致。`createContext`/`useContext`/`AuthContext` 全部删除。）
 
 ### 9.4 消费方（仅改 import 路径，行为/形状不变）
@@ -226,14 +246,14 @@ export const AppProviders = ({ children }: PropsWithChildren) => {
 
 ## 十、明确不做（范围排除，防回归）
 
-| 现状态 | 所在 | 处置理由 |
-| --- | --- | --- |
-| 列表页 `filters/page/reloadKey/prevRequestKey`（articles/assets/music 三处同构） | `list-page.tsx` ×3 | 页面实例局部状态；zustand 无收益，数据请求层明确不在本文范围 |
-| 对话框开关与 `prevOpen` 渲染期重置 | `asset-picker/upload-dialog/edit-dialog` | 合法 React「按输入调整 state」官方模式，不是状态管理缺失 |
-| 表单草稿 / 上传进度 / `nowPlayingOpen` | 各页面 | 瞬态交互，对照架构文档归「React 组件」层 |
-| `use-keyboard-inset` / `use-media-query` | `hooks/` | 跟踪浏览器能力的订阅，与业务状态无关 |
-| `ui/image.tsx` 失败态 | `ui/` | 组件私有瞬态 |
-| API 数据请求层缓存/失效 | — | 架构文档明确数据层单独设计，本文不触碰 |
+| 现状态                                                                           | 所在                                     | 处置理由                                                     |
+| -------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------ |
+| 列表页 `filters/page/reloadKey/prevRequestKey`（articles/assets/music 三处同构） | `list-page.tsx` ×3                       | 页面实例局部状态；zustand 无收益，数据请求层明确不在本文范围 |
+| 对话框开关与 `prevOpen` 渲染期重置                                               | `asset-picker/upload-dialog/edit-dialog` | 合法 React「按输入调整 state」官方模式，不是状态管理缺失     |
+| 表单草稿 / 上传进度 / `nowPlayingOpen`                                           | 各页面                                   | 瞬态交互，对照架构文档归「React 组件」层                     |
+| `use-keyboard-inset` / `use-media-query`                                         | `hooks/`                                 | 跟踪浏览器能力的订阅，与业务状态无关                         |
+| `ui/image.tsx` 失败态                                                            | `ui/`                                    | 组件私有瞬态                                                 |
+| API 数据请求层缓存/失效                                                          | —                                        | 架构文档明确数据层单独设计，本文不触碰                       |
 
 ## 十一、风险与后顾
 

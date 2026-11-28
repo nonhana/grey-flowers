@@ -1,12 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import {
-  FolderTree,
-  Images,
-  MessagesSquare,
-  Music2,
-  Tags,
-  Users,
-} from 'lucide-react';
+import { FolderTree, Images, MessagesSquare, Music2, Tags, Users } from 'lucide-react';
 
 import { BottomSheet } from '@/ui/overlay';
 
@@ -21,51 +14,27 @@ export interface MoreSheetProps {
 export const MoreSheet = ({ isOpen, onOpenChange }: MoreSheetProps) => (
   <BottomSheet isOpen={isOpen} onOpenChange={onOpenChange} title="更多">
     <div className="grid gap-1 px-4 pt-1 pb-4">
-      <Link
-        className={navRowClass}
-        onClick={() => onOpenChange(false)}
-        to="/assets"
-      >
+      <Link className={navRowClass} onClick={() => onOpenChange(false)} to="/assets">
         <Images aria-hidden />
         资产
       </Link>
-      <Link
-        className={navRowClass}
-        onClick={() => onOpenChange(false)}
-        to="/music"
-      >
+      <Link className={navRowClass} onClick={() => onOpenChange(false)} to="/music">
         <Music2 aria-hidden />
         音乐库
       </Link>
-      <Link
-        className={navRowClass}
-        onClick={() => onOpenChange(false)}
-        to="/categories"
-      >
+      <Link className={navRowClass} onClick={() => onOpenChange(false)} to="/categories">
         <FolderTree aria-hidden />
         分类
       </Link>
-      <Link
-        className={navRowClass}
-        onClick={() => onOpenChange(false)}
-        to="/comments"
-      >
+      <Link className={navRowClass} onClick={() => onOpenChange(false)} to="/comments">
         <MessagesSquare aria-hidden />
         评论
       </Link>
-      <Link
-        className={navRowClass}
-        onClick={() => onOpenChange(false)}
-        to="/users"
-      >
+      <Link className={navRowClass} onClick={() => onOpenChange(false)} to="/users">
         <Users aria-hidden />
         用户
       </Link>
-      <Link
-        className={navRowClass}
-        onClick={() => onOpenChange(false)}
-        to="/tags"
-      >
+      <Link className={navRowClass} onClick={() => onOpenChange(false)} to="/tags">
         <Tags aria-hidden />
         标签
       </Link>

@@ -19,22 +19,18 @@ interface WorkRecord extends Prisma.WorkGetPayload<{
 }> {}
 
 /** 公开读：7 个公开字段白名单；createdAt/sortOrder/updatedAt 仅管理端可见。 */
-export const toWork = (record: WorkRecord): Work => {
-  return {
-    color: record.color,
-    description: record.description,
-    id: record.id,
-    image: record.image,
-    owner: record.owner,
-    site: record.site,
-    url: record.url,
-  };
-};
+export const toWork = (record: WorkRecord): Work => ({
+  color: record.color,
+  description: record.description,
+  id: record.id,
+  image: record.image,
+  owner: record.owner,
+  site: record.site,
+  url: record.url,
+});
 
-export const toWorkAdmin = (record: WorkRecord): WorkAdmin => {
-  return {
-    ...record,
-    createdAt: record.createdAt.toISOString(),
-    updatedAt: record.updatedAt.toISOString(),
-  };
-};
+export const toWorkAdmin = (record: WorkRecord): WorkAdmin => ({
+  ...record,
+  createdAt: record.createdAt.toISOString(),
+  updatedAt: record.updatedAt.toISOString(),
+});

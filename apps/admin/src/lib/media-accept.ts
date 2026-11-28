@@ -1,16 +1,16 @@
 import type { AssetMediaType } from '@grey-flowers/contracts';
 
 // react-dropzone 的 accept 需要 MIME 通配 + 扩展名表（原生 input 的逗号分隔字符串它用不了）；MIME 白名单 SSOT 在 contracts
-export const IMAGE_ACCEPT_MAP: Record<string, readonly string[]> = {
+export const IMAGE_ACCEPT_MAP: Record<string, ReadonlyArray<string>> = {
   'image/*': ['.png', '.jpg', '.jpeg', '.gif', '.webp'],
 };
 
-export const AUDIO_ACCEPT_MAP: Record<string, readonly string[]> = {
+export const AUDIO_ACCEPT_MAP: Record<string, ReadonlyArray<string>> = {
   'audio/*': ['.mp3', '.flac', '.wav', '.ogg', '.aac'],
 };
 
 /** 图片与音频的并集：去用途化上传通道共用同一 accept 集。 */
-export const ANY_ACCEPT_MAP: Record<string, readonly string[]> = {
+export const ANY_ACCEPT_MAP: Record<string, ReadonlyArray<string>> = {
   ...IMAGE_ACCEPT_MAP,
   ...AUDIO_ACCEPT_MAP,
 };
@@ -28,15 +28,13 @@ export const mediaTypeOfFile = (file: File): AssetMediaType => {
 };
 
 export const fileMatchesAccept = (
-  accept: Record<string, readonly string[]>,
+  accept: Record<string, ReadonlyArray<string>>,
   file: File,
 ): boolean => {
   if (
     file.type &&
     Object.keys(accept).some((pattern) =>
-      pattern.endsWith('/*')
-        ? file.type.startsWith(pattern.slice(0, -1))
-        : pattern === file.type,
+      pattern.endsWith('/*') ? file.type.startsWith(pattern.slice(0, -1)) : pattern === file.type,
     )
   ) {
     return true;

@@ -1,10 +1,5 @@
 import type { AssetListQuery, AssetMediaType } from '@grey-flowers/contracts';
-
-import {
-  infiniteQueryOptions,
-  keepPreviousData,
-  queryOptions,
-} from '@tanstack/react-query';
+import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 import { apiClient } from '@/app/api/index';
 
@@ -40,10 +35,7 @@ export const assetsDetailOptions = (id: number) =>
     queryFn: ({ signal }) => apiClient.assets.detail(id, signal),
   });
 
-export const assetsPickerOptions = (
-  mediaType: AssetMediaType,
-  session: number,
-) =>
+export const assetsPickerOptions = (mediaType: AssetMediaType, session: number) =>
   infiniteQueryOptions({
     queryKey: assetsKeys.picker(mediaType, session),
     initialPageParam: 1,
@@ -58,10 +50,7 @@ export const assetsPickerOptions = (
         signal,
       ),
     getNextPageParam: (lastPage, allPages, lastPageParam) => {
-      const fetched = allPages.reduce(
-        (sum, page) => sum + page.items.length,
-        0,
-      );
+      const fetched = allPages.reduce((sum, page) => sum + page.items.length, 0);
       if (lastPage.items.length === 0 || fetched >= lastPage.total) {
         return undefined;
       }

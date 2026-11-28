@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-
 import { Tooltip as AriaTooltip, TooltipTrigger } from 'react-aria-components';
 
 export const Hint = ({
@@ -15,8 +14,7 @@ export const Hint = ({
     {children}
     <AriaTooltip
       className="
-        rounded-control bg-ink-strong px-2 py-1 font-mono text-2xs text-canvas
-        shadow-float
+        rounded-control bg-ink-strong px-2 py-1 font-mono text-2xs text-canvas shadow-float
         data-entering:animate-pop-in
       "
       offset={6}

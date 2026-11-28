@@ -1,5 +1,4 @@
 import type { WorkCreateInput, WorkUpdateInput } from '@grey-flowers/contracts';
-
 import {
   workDeleteResponseSchema,
   workListResponseSchema,
@@ -11,26 +10,19 @@ import {
 } from '@grey-flowers/contracts';
 
 import type { Channel } from '../transport';
-
 import { putUpload } from '../upload';
 
 export const createWorksApi = (channel: Channel) => ({
-  list: (signal?: AbortSignal) =>
-    channel.get('/works', workListResponseSchema, { signal }),
-  create: (input: WorkCreateInput) =>
-    channel.post('/works', workResponseSchema, { json: input }),
+  list: (signal?: AbortSignal) => channel.get('/works', workListResponseSchema, { signal }),
+  create: (input: WorkCreateInput) => channel.post('/works', workResponseSchema, { json: input }),
   update: (id: number, input: WorkUpdateInput) =>
     channel.patch(`/works/${id}`, workResponseSchema, { json: input }),
-  reorder: (ids: number[]) =>
+  reorder: (ids: Array<number>) =>
     channel.patch('/works/reorder', workReorderResponseSchema, {
       json: { ids },
     }),
-  remove: (id: number) =>
-    channel.delete(`/works/${id}`, workDeleteResponseSchema),
-  uploadLogo: async (
-    input: { file: File; filename: string },
-    signal?: AbortSignal,
-  ) => {
+  remove: (id: number) => channel.delete(`/works/${id}`, workDeleteResponseSchema),
+  uploadLogo: async (input: { file: File; filename: string }, signal?: AbortSignal) => {
     const { contentType, key, maxBytes, uploadUrl } = await channel.post(
       '/works/logo/upload-url',
       workLogoUploadUrlResponseSchema,
@@ -45,8 +37,7 @@ export const createWorksApi = (channel: Channel) => ({
       signal,
     });
   },
-  removeLogo: (id: number) =>
-    channel.delete(`/works/${id}/logo`, workLogoRemoveResponseSchema),
+  removeLogo: (id: number) => channel.delete(`/works/${id}/logo`, workLogoRemoveResponseSchema),
 });
 
 export type WorksApi = ReturnType<typeof createWorksApi>;

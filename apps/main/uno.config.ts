@@ -1,4 +1,4 @@
-import { presetRemToPx } from '@unocss/preset-rem-to-px'
+import { presetRemToPx } from '@unocss/preset-rem-to-px';
 import {
   defineConfig,
   presetIcons,
@@ -7,8 +7,8 @@ import {
   presetWind3,
   transformerDirectives,
   transformerVariantGroup,
-} from 'unocss'
-import { presetScrollbar } from 'unocss-preset-scrollbar'
+} from 'unocss';
+import { presetScrollbar } from 'unocss-preset-scrollbar';
 
 export default defineConfig({
   presets: [
@@ -22,10 +22,7 @@ export default defineConfig({
     presetRemToPx(),
     presetScrollbar(),
   ],
-  transformers: [
-    transformerDirectives(),
-    transformerVariantGroup(),
-  ],
+  transformers: [transformerDirectives(), transformerVariantGroup()],
   rules: [
     [
       'background-grid',
@@ -70,8 +67,8 @@ export default defineConfig({
     [
       /^perspective-(\d+)$/,
       ([, d]) => {
-        const value = d || '0'
-        return { perspective: `${Number(value) * 100}px` }
+        const value = d || '0';
+        return { perspective: `${Number(value) * 100}px` };
       },
     ],
   ],
@@ -100,11 +97,15 @@ export default defineConfig({
       '2xl:p-inline-[calc(20vw+2rem)]',
       '2xl:scroll-p-inline-[calc(20vw+2rem)]',
     ].join(' '),
-    'with-underline': 'cursor-pointer bg-gradient-to-r from-hana-blue to-hana-blue bg-no-repeat bg-right-bottom bg-[length:0%_2px] transition-bg-size duration-500 hover:bg-left-bottom hover:bg-[length:100%_2px] dark:from-hana-blue-200 dark:to-hana-blue-200',
-    'hana-button': 'flex shrink-0 cursor-pointer select-none items-center rounded-lg px-[10px] py-2 transition-all hover:bg-hana-blue-150 hover:text-hana-blue active:scale-95 active:bg-hana-blue-200 dark:hover:bg-hana-black-800 dark:hover:text-hana-blue-200 dark:active:bg-hana-black-800',
-    'hana-button--active': 'bg-hana-blue-150 text-hana-blue dark:bg-hana-black-800 dark:text-hana-blue-200',
+    'with-underline':
+      'cursor-pointer bg-gradient-to-r from-hana-blue to-hana-blue bg-no-repeat bg-right-bottom bg-[length:0%_2px] transition-bg-size duration-500 hover:bg-left-bottom hover:bg-[length:100%_2px] dark:from-hana-blue-200 dark:to-hana-blue-200',
+    'hana-button':
+      'flex shrink-0 cursor-pointer select-none items-center rounded-lg px-[10px] py-2 transition-all hover:bg-hana-blue-150 hover:text-hana-blue active:scale-95 active:bg-hana-blue-200 dark:hover:bg-hana-black-800 dark:hover:text-hana-blue-200 dark:active:bg-hana-black-800',
+    'hana-button--active':
+      'bg-hana-blue-150 text-hana-blue dark:bg-hana-black-800 dark:text-hana-blue-200',
     'hana-button--disabled': 'cursor-not-allowed opacity-50',
-    'hana-card': 'rounded-lg bg-white p-2 text-text shadow-md dark:bg-hana-black dark:text-hana-white-700',
+    'hana-card':
+      'rounded-lg bg-white p-2 text-text shadow-md dark:bg-hana-black dark:text-hana-white-700',
     'volume-slider-base': [
       'appearance-none',
       'rounded-full',
@@ -134,8 +135,10 @@ export default defineConfig({
       'bg-[linear-gradient(to_top,oklch(0.5_0.1102_250.04)_calc(var(--volume-progress)*100%),oklch(0.93_0.0358_205.23)_calc(var(--volume-progress)*100%))]',
       'dark:bg-[linear-gradient(to_top,oklch(0.75_0.0883_226.04)_calc(var(--volume-progress)*100%),oklch(0.93_0.0358_205.23)_calc(var(--volume-progress)*100%))]',
     ].join(' '),
-    'hana-article-title': 'flex items-center gap-2 font-bold before:font-light before:text-hana-blue-200 before:content-["#"] hover:text-hana-blue dark:hover:text-hana-blue-200',
-    'hana-content-fade': '[-webkit-mask-image:linear-gradient(to_bottom,black_calc(100%_-_3.5rem),transparent)] [mask-image:linear-gradient(to_bottom,black_calc(100%_-_3.5rem),transparent)]',
+    'hana-article-title':
+      'flex items-center gap-2 font-bold before:font-light before:text-hana-blue-200 before:content-["#"] hover:text-hana-blue dark:hover:text-hana-blue-200',
+    'hana-content-fade':
+      '[-webkit-mask-image:linear-gradient(to_bottom,black_calc(100%_-_3.5rem),transparent)] [mask-image:linear-gradient(to_bottom,black_calc(100%_-_3.5rem),transparent)]',
     'custom-markdown': [
       '[&_p]:m-0',
       '[&_p]:whitespace-pre-wrap',
@@ -293,4 +296,4 @@ export default defineConfig({
       `,
     },
   ],
-})
+});

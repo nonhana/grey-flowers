@@ -1,16 +1,12 @@
 import type { AssetDto, AssetMediaType } from '@grey-flowers/contracts';
-
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { Check, ImageUp, Images } from 'lucide-react';
+import { Check, Images, ImageUp } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 
 import { apiClient, isAbortError, isApiRequestError } from '@/app/api';
-import {
-  assetsPickerOptions,
-  markAssetsStale,
-} from '@/app/server-state/modules/assets';
+import { assetsPickerOptions, markAssetsStale } from '@/app/server-state/modules/assets';
 import { formatBytes } from '@/lib/format';
 import { uploadSizeError } from '@/lib/upload-limits';
 import { Button } from '@/ui/button';
@@ -95,12 +91,10 @@ export const AssetPickerDialog = ({
         markAssetsStale();
         onSelect(asset);
       }
-    } catch (uploadError) {
+    } catch (cause) {
       // 取消静默：不是错误态，也不 toast（关闭对话框本身就是用户意图）
-      if (!isAbortError(uploadError) && !controller.signal.aborted) {
-        setUploadError(
-          isApiRequestError(uploadError) ? uploadError.message : '上传失败。',
-        );
+      if (!isAbortError(cause) && !controller.signal.aborted) {
+        setUploadError(isApiRequestError(cause) ? cause.message : '上传失败。');
       }
     }
     // 不用 try/finally：React Compiler 尚不支持带 finally 的 try 语句
@@ -168,10 +162,7 @@ export const AssetPickerDialog = ({
                 {/* 与真实条目同构：描边容器 + 方图 + 体积位 */}
                 <div
                   aria-hidden
-                  className="
-                    grid w-full gap-1.5 rounded-control border border-rule
-                    bg-well p-1.5
-                  "
+                  className="grid w-full gap-1.5 rounded-control border border-rule bg-well p-1.5"
                 >
                   <Skeleton className="aspect-square w-full rounded-none" />
                   <Skeleton className="h-[1.45em] w-2/3 text-2xs" />
@@ -198,8 +189,8 @@ export const AssetPickerDialog = ({
                     aria-pressed={isSelected}
                     className={cn(
                       `
-                        relative grid w-full gap-1.5 rounded-control border
-                        border-rule bg-well p-1.5 text-left transition-colors
+                        relative grid w-full gap-1.5 rounded-control border border-rule bg-well
+                        p-1.5 text-left transition-colors
                         hover:border-accent-rule hover:bg-accent-wash
                       `,
                       isSelected && 'border-accent bg-accent-wash',
@@ -208,8 +199,8 @@ export const AssetPickerDialog = ({
                   >
                     <span
                       className="
-                        grid aspect-square place-items-center overflow-hidden
-                        rounded-control bg-canvas
+                        grid aspect-square place-items-center overflow-hidden rounded-control
+                        bg-canvas
                       "
                     >
                       <AssetImage
@@ -222,9 +213,8 @@ export const AssetPickerDialog = ({
                       <span
                         aria-hidden
                         className="
-                          absolute top-2 right-2 grid size-6 place-items-center
-                          rounded-full border border-accent bg-accent
-                          text-accent-on shadow-sm
+                          absolute top-2 right-2 grid size-6 place-items-center rounded-full border
+                          border-accent bg-accent text-accent-on shadow-sm
                         "
                       >
                         <Check className="size-3.5" />

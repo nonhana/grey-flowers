@@ -14,9 +14,7 @@ export const SeekRow = ({
   className?: string;
   layout?: 'row' | 'stack';
 }) => {
-  const { t, d } = usePlayerStore(
-    useShallow((s) => ({ t: s.currentTime, d: s.duration })),
-  );
+  const { t, d } = usePlayerStore(useShallow((s) => ({ t: s.currentTime, d: s.duration })));
   const seek = usePlayerStore((s) => s.seek);
   const value = Math.min(t, d);
   const current = formatDuration(value);
@@ -25,12 +23,7 @@ export const SeekRow = ({
   if (layout === 'row') {
     return (
       <span className={cn('min-w-0 flex-1 items-center gap-2', className)}>
-        <span
-          className="
-            w-10 shrink-0 text-right font-mono text-2xs text-ink-dim
-            tabular-nums
-          "
-        >
+        <span className="w-10 shrink-0 text-right font-mono text-2xs text-ink-dim tabular-nums">
           {current}
         </span>
         <TrackSlider
@@ -40,26 +33,15 @@ export const SeekRow = ({
           onChange={seek}
           value={value}
         />
-        <span className="w-10 shrink-0 font-mono text-2xs text-ink-dim tabular-nums">
-          {total}
-        </span>
+        <span className="w-10 shrink-0 font-mono text-2xs text-ink-dim tabular-nums">{total}</span>
       </span>
     );
   }
 
   return (
     <div className={cn('grid gap-2', className)}>
-      <TrackSlider
-        label="播放进度"
-        maxValue={d}
-        onChange={seek}
-        value={value}
-      />
-      <div
-        className="
-          flex justify-between font-mono text-2xs text-ink-dim tabular-nums
-        "
-      >
+      <TrackSlider label="播放进度" maxValue={d} onChange={seek} value={value} />
+      <div className="flex justify-between font-mono text-2xs text-ink-dim tabular-nums">
         <span>{current}</span>
         <span>{total}</span>
       </div>

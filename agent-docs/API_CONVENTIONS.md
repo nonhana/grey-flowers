@@ -19,21 +19,21 @@ Every endpoint returns one of two shapes with `requestId`:
 
 ## Error codes → HTTP status
 
-| Code | Status | When |
-| --- | --- | --- |
-| `VALIDATION_FAILED` | 400 | Zod/input failure, incl. `fields` map |
-| `AUTH_INVALID_CREDENTIALS` | 401 | Wrong email/password |
-| `AUTH_REQUIRED` | 401 | Missing/invalid bearer token or session |
-| `AUTH_FORBIDDEN` | 403 | Authenticated but not `ADMIN`; also disallowed origin on origin-gated routes |
-| `NOT_FOUND` | 404 | Resource not found; also the app's global `notFound` |
-| `CONFLICT` | 409 | Name/slug/state conflict (e.g. `Tag.name` or `Category.name` already taken; suggestion text rides the `message` channel) |
-| `ARTICLE_STALE` | 409 | Article was changed elsewhere; resolve the conflict first |
-| `ASSET_REFERENCED` | 409 | Asset still referenced and cannot be changed/deleted |
-| `ASSET_PAYLOAD_TOO_LARGE` | 413 | Upload exceeds the limit |
-| `UNSUPPORTED_MEDIA_TYPE` | 415 | File type not allowed |
-| `UPLOAD_FAILED` | 502 | Object storage write failed |
-| `RATE_LIMITED` | 429 | Auth endpoints rate-limited (IP/account window exceeded) |
-| `INTERNAL_ERROR` | 500 | Unhandled error (logged with `requestId` and error detail via the injected pino logger) |
+| Code                       | Status | When                                                                                                                     |
+| -------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `VALIDATION_FAILED`        | 400    | Zod/input failure, incl. `fields` map                                                                                    |
+| `AUTH_INVALID_CREDENTIALS` | 401    | Wrong email/password                                                                                                     |
+| `AUTH_REQUIRED`            | 401    | Missing/invalid bearer token or session                                                                                  |
+| `AUTH_FORBIDDEN`           | 403    | Authenticated but not `ADMIN`; also disallowed origin on origin-gated routes                                             |
+| `NOT_FOUND`                | 404    | Resource not found; also the app's global `notFound`                                                                     |
+| `CONFLICT`                 | 409    | Name/slug/state conflict (e.g. `Tag.name` or `Category.name` already taken; suggestion text rides the `message` channel) |
+| `ARTICLE_STALE`            | 409    | Article was changed elsewhere; resolve the conflict first                                                                |
+| `ASSET_REFERENCED`         | 409    | Asset still referenced and cannot be changed/deleted                                                                     |
+| `ASSET_PAYLOAD_TOO_LARGE`  | 413    | Upload exceeds the limit                                                                                                 |
+| `UNSUPPORTED_MEDIA_TYPE`   | 415    | File type not allowed                                                                                                    |
+| `UPLOAD_FAILED`            | 502    | Object storage write failed                                                                                              |
+| `RATE_LIMITED`             | 429    | Auth endpoints rate-limited (IP/account window exceeded)                                                                 |
+| `INTERNAL_ERROR`           | 500    | Unhandled error (logged with `requestId` and error detail via the injected pino logger)                                  |
 
 ## Authentication & principal
 
@@ -57,19 +57,19 @@ The IP key comes from `resolveClientIp` (`lib/client-ip.ts`), not from the raw `
 
 Mounted in `createApp`; public reads and management operations are distinct route groups sharing module internals (public returns published data only):
 
-| Mount | Auth | Notes |
-| --- | --- | --- |
-| `/auth/*` | mixed | register/login/refresh/logout (origin-gated + rate-limited), session, me |
-| `/assets*` | `ADMIN` | presigned PUT 三步上传（upload-url → 浏览器 PUT → confirm，无用途字段，mediaType 校验），list, detail, `PATCH /:id` set status, `DELETE /:id` |
-| `/articles*` | `ADMIN` | create, list, detail, `PATCH /:id` save, publish/unpublish, delete, snapshots, preview-token |
-| `/activities*` | `ADMIN` | CRUD for activity feed |
-| `/comments*` | `ADMIN` | comment moderation |
-| `/music*` | `ADMIN` | music library CRUD |
-| `/friends*`, `/works*` | `ADMIN` | site links & works CRUD + `PATCH /reorder`（ids 全集校验，注册先于 `PATCH /:id`）；works 另有 Logo 直传三步（`POST /works/logo/upload-url` → 浏览器 PUT 原资产桶 `works-logo/{filename}` → `POST /works/logo/confirm`）与 `DELETE /works/:id/logo`（只删 `works-logo/` 前缀对象、外链仅清字段；image 可为 `''` 表示未设置） |
-| `/users*` | `ADMIN` | user management |
-| `/overview*` | `ADMIN` | ops dashboard aggregates |
-| `/categories*`, `/tags*` | `ADMIN` | CRUD for taxonomy |
-| `/public/*` | none | `public/articles/*` (list/detail/search/neighbors/dates/count/preview), `public/activities`, `public/comments`, `public/music`, `public/friends`, `public/works`, `public/users`, `public/tags`, `public/categories` |
+| Mount                    | Auth    | Notes                                                                                                                                                                                                                                                                                                                       |
+| ------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/auth/*`                | mixed   | register/login/refresh/logout (origin-gated + rate-limited), session, me                                                                                                                                                                                                                                                    |
+| `/assets*`               | `ADMIN` | presigned PUT 三步上传（upload-url → 浏览器 PUT → confirm，无用途字段，mediaType 校验），list, detail, `PATCH /:id` set status, `DELETE /:id`                                                                                                                                                                               |
+| `/articles*`             | `ADMIN` | create, list, detail, `PATCH /:id` save, publish/unpublish, delete, snapshots, preview-token                                                                                                                                                                                                                                |
+| `/activities*`           | `ADMIN` | CRUD for activity feed                                                                                                                                                                                                                                                                                                      |
+| `/comments*`             | `ADMIN` | comment moderation                                                                                                                                                                                                                                                                                                          |
+| `/music*`                | `ADMIN` | music library CRUD                                                                                                                                                                                                                                                                                                          |
+| `/friends*`, `/works*`   | `ADMIN` | site links & works CRUD + `PATCH /reorder`（ids 全集校验，注册先于 `PATCH /:id`）；works 另有 Logo 直传三步（`POST /works/logo/upload-url` → 浏览器 PUT 原资产桶 `works-logo/{filename}` → `POST /works/logo/confirm`）与 `DELETE /works/:id/logo`（只删 `works-logo/` 前缀对象、外链仅清字段；image 可为 `''` 表示未设置） |
+| `/users*`                | `ADMIN` | user management                                                                                                                                                                                                                                                                                                             |
+| `/overview*`             | `ADMIN` | ops dashboard aggregates                                                                                                                                                                                                                                                                                                    |
+| `/categories*`, `/tags*` | `ADMIN` | CRUD for taxonomy                                                                                                                                                                                                                                                                                                           |
+| `/public/*`              | none    | `public/articles/*` (list/detail/search/neighbors/dates/count/preview), `public/activities`, `public/comments`, `public/music`, `public/friends`, `public/works`, `public/users`, `public/tags`, `public/categories`                                                                                                        |
 
 ## DTO rules (`packages/contracts`)
 

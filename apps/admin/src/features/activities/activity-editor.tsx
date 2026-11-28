@@ -1,35 +1,17 @@
-import type { Extension } from '@codemirror/state';
-import type { EditorView } from '@codemirror/view';
-
-import {
-  defaultKeymap,
-  history,
-  historyKeymap,
-  indentWithTab,
-} from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { syntaxHighlighting } from '@codemirror/language';
 import { searchKeymap } from '@codemirror/search';
+import type { Extension } from '@codemirror/state';
 import { Prec } from '@codemirror/state';
-import { EditorView as View, keymap } from '@codemirror/view';
+import type { EditorView } from '@codemirror/view';
+import { keymap, EditorView as View } from '@codemirror/view';
 import CodeMirror from '@uiw/react-codemirror';
-import {
-  Bold,
-  Code2,
-  Italic,
-  Link2,
-  List,
-  ListOrdered,
-  Quote,
-} from 'lucide-react';
+import { Bold, Code2, Italic, Link2, List, ListOrdered, Quote } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { IconButton } from '@/ui/button';
-import {
-  lineWrappedMarkdown,
-  prefixLine,
-  wrapSelection,
-} from '@/ui/editor/markdown-ops';
+import { lineWrappedMarkdown, prefixLine, wrapSelection } from '@/ui/editor/markdown-ops';
 import { paperHighlight } from '@/ui/editor/paper-highlight';
 import { paperTheme } from '@/ui/editor/paper-theme';
 
@@ -91,7 +73,7 @@ export const ActivityEditor = ({
   });
 
   // 扩展只在挂载时构建一次：extensions 引用变化会整体 reconfigure，逐键重建让每次键入都付这笔开销；交互出口走模块级 activitySubmit 槽位
-  const [extensions] = useState<Extension[]>(() => [
+  const [extensions] = useState<Array<Extension>>(() => [
     View.lineWrapping,
     history(),
     markdown({ base: markdownLanguage }),
@@ -108,10 +90,7 @@ export const ActivityEditor = ({
             activitySubmit.current();
             return true;
           }
-          if (
-            (event.metaKey || event.ctrlKey) &&
-            event.key.toLowerCase() === 's'
-          ) {
+          if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
             event.preventDefault();
             return true;
           }
@@ -119,12 +98,7 @@ export const ActivityEditor = ({
         },
       }),
     ),
-    keymap.of([
-      ...defaultKeymap,
-      ...historyKeymap,
-      ...searchKeymap,
-      indentWithTab,
-    ]),
+    keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap, indentWithTab]),
     paperTheme,
     activityPaperOverrides,
   ]);
@@ -138,9 +112,7 @@ export const ActivityEditor = ({
     <div className="relative flex min-h-0 flex-1 flex-col bg-paper">
       <div
         aria-label="Markdown 插入工具"
-        className="
-          z-30 flex shrink-0 items-center gap-0.5 bg-case p-1.5 shadow-case-down
-        "
+        className="z-30 flex shrink-0 items-center gap-0.5 bg-case p-1.5 shadow-case-down"
         role="toolbar"
       >
         {FORMAT_ACTIONS.map((action) => (

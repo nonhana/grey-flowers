@@ -10,10 +10,10 @@
     "dev:admin": "pnpm -F @grey-flowers/admin run dev",
     "dev:api": "pnpm -F @grey-flowers/api run dev",
     "dev:main": "pnpm -F @grey-flowers/main run dev",
-    "fmt": "pnpm -r --workspace-concurrency=1 run fmt",
-    "fmt:check": "pnpm -r --workspace-concurrency=1 run fmt:check",
-    "lint": "pnpm -r --workspace-concurrency=1 run lint",
-    "lint:fix": "pnpm -r --workspace-concurrency=1 run lint:fix",
+    "fmt": "oxfmt .",
+    "fmt:check": "oxfmt . --check",
+    "lint": "oxlint-vize --type-aware --deny-warnings",
+    "lint:fix": "oxlint --type-aware --fix --deny-warnings",
     "prisma:generate": "pnpm -F @grey-flowers/db run prisma:generate",
     "prisma:migrate:deploy": "pnpm -F @grey-flowers/db run prisma:migrate:deploy",
     "prisma:migrate:reset": "pnpm -F @grey-flowers/db run prisma:migrate:reset",
@@ -25,14 +25,16 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && pnpm -r --workspace-concurrency=1 run typecheck"
   },
   "devDependencies": {
+    "@e18e/eslint-plugin": "catalog:",
     "@types/node": "catalog:",
-    "@vue/language-server": "catalog:",
     "eslint-plugin-better-tailwindcss": "catalog:",
+    "eslint-plugin-regexp": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
+    "oxlint-plugin-vize": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "typescript": "catalog:",
-    "typescript-language-server": "catalog:"
+    "vize": "catalog:"
   },
   "engines": {
     "node": ">=24.19.0"

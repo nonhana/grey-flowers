@@ -34,9 +34,7 @@ export const useDialog = <T>(): DialogStore<T> => {
 
   const clear = () =>
     setState((current) =>
-      current.isOpen
-        ? current
-        : { data: null, isOpen: false, session: current.session },
+      current.isOpen ? current : { data: null, isOpen: false, session: current.session },
     );
 
   return {

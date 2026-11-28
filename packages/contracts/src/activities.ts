@@ -1,17 +1,10 @@
 import { z } from 'zod';
 
-import {
-  apiSuccessSchema,
-  nonNegativeIntSchema,
-  positiveIntSchema,
-} from './common';
+import { apiSuccessSchema, nonNegativeIntSchema, positiveIntSchema } from './common';
 import { musicTrackSchema } from './music';
 
 export const activityImageItemSchema = z
-  .union([
-    z.object({ assetId: positiveIntSchema }).strict(),
-    z.object({ url: z.url() }).strict(),
-  ])
+  .union([z.object({ assetId: positiveIntSchema }).strict(), z.object({ url: z.url() }).strict()])
   .describe('受管资产或外部 URL，条目顺序即展示顺序');
 
 export type ActivityImageItem = z.infer<typeof activityImageItemSchema>;
@@ -79,15 +72,12 @@ export const activityListDataSchema = z
   })
   .strict();
 
-export const activityListResponseSchema = apiSuccessSchema(
-  activityListDataSchema,
-);
+export const activityListResponseSchema = apiSuccessSchema(activityListDataSchema);
 
 export type ActivityListData = z.infer<typeof activityListDataSchema>;
 export type ActivityListResponse = z.infer<typeof activityListResponseSchema>;
 
-export const activityAdminResponseSchema =
-  apiSuccessSchema(activityAdminSchema);
+export const activityAdminResponseSchema = apiSuccessSchema(activityAdminSchema);
 
 export type ActivityAdminData = z.infer<typeof activityAdminSchema>;
 export type ActivityAdminResponse = z.infer<typeof activityAdminResponseSchema>;
@@ -116,21 +106,12 @@ export const activityPublicListDataSchema = z
   })
   .strict();
 
-export const activityPublicListResponseSchema = apiSuccessSchema(
-  activityPublicListDataSchema,
-);
+export const activityPublicListResponseSchema = apiSuccessSchema(activityPublicListDataSchema);
 
-export type ActivityPublicListData = z.infer<
-  typeof activityPublicListDataSchema
->;
-export type ActivityPublicListResponse = z.infer<
-  typeof activityPublicListResponseSchema
->;
+export type ActivityPublicListData = z.infer<typeof activityPublicListDataSchema>;
+export type ActivityPublicListResponse = z.infer<typeof activityPublicListResponseSchema>;
 
-export const activityPublicResponseSchema =
-  apiSuccessSchema(activityPublicSchema);
+export const activityPublicResponseSchema = apiSuccessSchema(activityPublicSchema);
 
 export type ActivityPublicData = z.infer<typeof activityPublicSchema>;
-export type ActivityPublicResponse = z.infer<
-  typeof activityPublicResponseSchema
->;
+export type ActivityPublicResponse = z.infer<typeof activityPublicResponseSchema>;

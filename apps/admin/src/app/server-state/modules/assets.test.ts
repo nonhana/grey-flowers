@@ -1,17 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-const assetsApi = vi.hoisted(() => ({
-  list: vi.fn<
-    (
-      query: Record<string, unknown>,
-      options?: { signal?: AbortSignal },
-    ) => Promise<unknown>
-  >(),
-}));
-
-vi.mock('@/app/api/index', () => ({ apiClient: { assets: assetsApi } }));
-
 import type { AssetListData } from '@grey-flowers/contracts';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { queryClient } from '../client';
 import { overviewRoot, usersRoot } from '../roots';
@@ -21,6 +9,14 @@ import {
   invalidateAssetsAfterMutation,
   markAssetsStale,
 } from './assets';
+
+const assetsApi = vi.hoisted(() => ({
+  list: vi.fn<
+    (query: Record<string, unknown>, options?: { signal?: AbortSignal }) => Promise<unknown>
+  >(),
+}));
+
+vi.mock('@/app/api/index', () => ({ apiClient: { assets: assetsApi } }));
 
 const pageOf = (count: number, total: number): AssetListData => ({
   items: Array.from({ length: count }, (_, index) => ({
@@ -45,22 +41,18 @@ describe('assetsPickerOptions getNextPageParam', () => {
   it('未满一页且有总量时返回下一页', () => {
     const lastPage = pageOf(12, 30);
     const allPages = [lastPage];
-    expect(options.getNextPageParam?.(lastPage, allPages, 1, [1])).toBe(2);
+    expect(options.getNextPageParam(lastPage, allPages, 1, [1])).toBe(2);
   });
 
   it('取满总量后返回 undefined', () => {
     const page1 = pageOf(12, 24);
     const page2 = pageOf(12, 24);
-    expect(
-      options.getNextPageParam?.(page2, [page1, page2], 2, [1, 2]),
-    ).toBeUndefined();
+    expect(options.getNextPageParam(page2, [page1, page2], 2, [1, 2])).toBeUndefined();
   });
 
   it('空页返回 undefined 防止重复追加', () => {
     const lastPage = pageOf(0, 24);
-    expect(
-      options.getNextPageParam?.(lastPage, [lastPage], 1, [1]),
-    ).toBeUndefined();
+    expect(options.getNextPageParam(lastPage, [lastPage], 1, [1])).toBeUndefined();
   });
 });
 
@@ -79,21 +71,12 @@ describe('invalidation', () => {
     await invalidateAssetsAfterMutation();
 
     expect(
-      queryClient.getQueryState(assetsKeys.list({ page: 1, pageSize: 12 }))
-        ?.isInvalidated,
+      queryClient.getQueryState(assetsKeys.list({ page: 1, pageSize: 12 }))?.isInvalidated,
     ).toBe(true);
-    expect(queryClient.getQueryState(assetsKeys.detail(3))?.isInvalidated).toBe(
-      true,
-    );
-    expect(
-      queryClient.getQueryState(assetsKeys.picker('IMAGE', 1))?.isInvalidated,
-    ).toBe(true);
-    expect(
-      queryClient.getQueryState([...overviewRoot, 'counts'])?.isInvalidated,
-    ).toBe(true);
-    expect(
-      queryClient.getQueryState([...usersRoot, 'list'])?.isInvalidated,
-    ).toBe(false);
+    expect(queryClient.getQueryState(assetsKeys.detail(3))?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(assetsKeys.picker('IMAGE', 1))?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState([...overviewRoot, 'counts'])?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState([...usersRoot, 'list'])?.isInvalidated).toBe(false);
   });
 
   it('markAssetsStale 只标记失效，不触发 refetch', () => {
@@ -102,8 +85,7 @@ describe('invalidation', () => {
     markAssetsStale();
 
     expect(
-      queryClient.getQueryState(assetsKeys.list({ page: 1, pageSize: 12 }))
-        ?.isInvalidated,
+      queryClient.getQueryState(assetsKeys.list({ page: 1, pageSize: 12 }))?.isInvalidated,
     ).toBe(true);
     expect(assetsApi.list).not.toHaveBeenCalled();
   });

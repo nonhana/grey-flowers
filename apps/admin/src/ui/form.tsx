@@ -1,8 +1,9 @@
-import type { ComponentProps, ReactNode } from 'react';
-
 import { cn } from 'cn';
 import { Check, ChevronDown, Search } from 'lucide-react';
+import type { ComponentProps, ReactNode } from 'react';
 import {
+  Button as AriaButton,
+  TextField as AriaTextField,
   FieldError,
   Input,
   Label,
@@ -13,8 +14,6 @@ import {
   SelectValue,
   Text,
   TextArea,
-  TextField as AriaTextField,
-  Button as AriaButton,
 } from 'react-aria-components';
 
 export const controlClass =
@@ -24,11 +23,7 @@ const labelClass = 'font-mono text-xs text-ink-dim';
 const hintClass = 'text-xs leading-relaxed text-ink-dim';
 const errorClass = 'text-xs leading-relaxed text-danger-text';
 
-export const FieldLabel = ({
-  children,
-  className,
-  ...rest
-}: ComponentProps<'span'>) => (
+export const FieldLabel = ({ children, className, ...rest }: ComponentProps<'span'>) => (
   <span className={cn(labelClass, className)} {...rest}>
     {children}
   </span>
@@ -41,9 +36,7 @@ interface FieldShellProps {
 }
 
 interface TextFieldProps
-  extends
-    Omit<ComponentProps<typeof AriaTextField>, 'className' | 'children'>,
-    FieldShellProps {
+  extends Omit<ComponentProps<typeof AriaTextField>, 'className' | 'children'>, FieldShellProps {
   className?: string;
   inputClassName?: string;
   placeholder?: string;
@@ -111,7 +104,7 @@ interface SelectFieldProps<T extends string> {
   label: string;
   onChange: (value: T | undefined) => void;
   optionLabels: Record<string, string>;
-  options: readonly T[];
+  options: ReadonlyArray<T>;
   placeholderLabel?: string;
   value: T | undefined;
 }
@@ -149,24 +142,21 @@ export const SelectField = <T extends string>({
       >
         <SelectValue className="truncate text-md text-ink-strong">
           {({ defaultChildren }) =>
-            hideLabel && value !== undefined
-              ? `${label} · ${optionLabels[value]}`
-              : defaultChildren
+            hideLabel && value !== undefined ? `${label} · ${optionLabels[value]}` : defaultChildren
           }
         </SelectValue>
         <ChevronDown aria-hidden />
       </AriaButton>
       <Popover
         className="
-          w-(--trigger-width) min-w-40 overflow-hidden rounded-panel
-          bg-case-raised p-1 shadow-float
+          w-(--trigger-width) min-w-40 overflow-hidden rounded-panel bg-case-raised p-1 shadow-float
         "
       >
         <ListBox className="grid gap-0.5 outline-none">
           <ListBoxItem
             className="
-              flex cursor-pointer items-center justify-between gap-2
-              rounded-control px-2.5 py-2 text-base text-ink outline-none
+              flex cursor-pointer items-center justify-between gap-2 rounded-control px-2.5 py-2
+              text-base text-ink outline-none
               data-focused:bg-accent-wash data-focused:text-accent-text
               data-selected:text-accent-text
             "
@@ -183,8 +173,8 @@ export const SelectField = <T extends string>({
           {options.map((option) => (
             <ListBoxItem
               className="
-                flex cursor-pointer items-center justify-between gap-2
-                rounded-control px-2.5 py-2 text-base text-ink outline-none
+                flex cursor-pointer items-center justify-between gap-2 rounded-control px-2.5 py-2
+                text-base text-ink outline-none
                 data-focused:bg-accent-wash data-focused:text-accent-text
                 data-selected:text-accent-text
               "
@@ -195,9 +185,7 @@ export const SelectField = <T extends string>({
               {({ isSelected }) => (
                 <>
                   {optionLabels[option]}
-                  {isSelected ? (
-                    <Check aria-hidden className="size-3.5" />
-                  ) : null}
+                  {isSelected ? <Check aria-hidden className="size-3.5" /> : null}
                 </>
               )}
             </ListBoxItem>
@@ -226,10 +214,7 @@ export const SearchInput = ({
   <div className={cn('relative', className)}>
     <Search
       aria-hidden
-      className="
-        pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2
-        text-ink-dim
-      "
+      className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-dim"
     />
     <input
       aria-label={label}
@@ -255,8 +240,8 @@ export const FilterChip = ({
     aria-pressed={isSelected}
     className={cn(
       `
-        inline-flex min-h-9 items-center rounded-full border px-3.5 font-mono
-        text-xs transition-colors duration-150
+        inline-flex min-h-9 items-center rounded-full border px-3.5 font-mono text-xs
+        transition-colors duration-150
       `,
       isSelected
         ? 'border-accent-rule bg-accent-wash text-accent-text'

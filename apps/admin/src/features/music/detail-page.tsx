@@ -5,10 +5,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { apiClient } from '@/app/api/index';
-import {
-  invalidateMusicAfterMutation,
-  musicDetailOptions,
-} from '@/app/server-state/modules/music';
+import { invalidateMusicAfterMutation, musicDetailOptions } from '@/app/server-state/modules/music';
 import { formatDateTime, formatDuration } from '@/lib/format';
 import { toastError } from '@/lib/toast';
 import { usePlayerStore } from '@/store/player';
@@ -16,23 +13,11 @@ import { Button, buttonClass } from '@/ui/button';
 import { Skeleton, StatusReadout } from '@/ui/feedback';
 import { AssetImage } from '@/ui/image';
 import { ConfirmDialog } from '@/ui/overlay';
-import {
-  MetaLine,
-  PageBody,
-  PageHeader,
-  Panel,
-  SectionLabel,
-} from '@/ui/surface';
+import { MetaLine, PageBody, PageHeader, Panel, SectionLabel } from '@/ui/surface';
 
 import { EditMusicDialog } from './edit-dialog';
 
-const Row = ({
-  children,
-  label,
-}: {
-  children: React.ReactNode;
-  label: string;
-}) => (
+const Row = ({ children, label }: { children: React.ReactNode; label: string }) => (
   <div className="grid grid-cols-[6rem_1fr] items-baseline gap-3 py-2">
     <dt className="font-mono text-2xs text-ink-dim">{label}</dt>
     <dd className="m-0 text-base text-ink">{children}</dd>
@@ -48,29 +33,18 @@ const DetailSkeleton = () => (
         <Skeleton className="ml-auto h-7 w-20 rounded-full" />
       </div>
       <Skeleton className="mx-auto aspect-square w-full max-w-72 rounded-panel" />
-      <div
-        className="
-          grid gap-2 rounded-panel border border-rule bg-case-raised p-4
-        "
-      >
+      <div className="grid gap-2 rounded-panel border border-rule bg-case-raised p-4">
         <Skeleton className="h-[1.45em] w-12 text-2xs" />
         <div className="flex items-center gap-2">
           <Skeleton className="h-10 w-24 rounded-control" />
           <Skeleton className="h-[1.45em] w-20 text-2xs" />
         </div>
       </div>
-      <div
-        className="
-          grid gap-2 rounded-panel border border-rule bg-case-raised p-4
-        "
-      >
+      <div className="grid gap-2 rounded-panel border border-rule bg-case-raised p-4">
         <Skeleton className="h-[1.45em] w-16 text-2xs" />
         <div className="divide-y divide-rule">
           {Array.from({ length: 6 }, (_, index) => (
-            <div
-              className="flex items-center justify-between gap-4 py-2.5"
-              key={index}
-            >
+            <div className="flex items-center justify-between gap-4 py-2.5" key={index}>
               <Skeleton className="h-[1.45em] w-10 text-2xs" />
               <Skeleton className="h-[1.55em] w-32 text-base" />
             </div>
@@ -115,7 +89,7 @@ export const MusicDetailPage = () => {
     return <DetailSkeleton />;
   }
 
-  if (detailQuery.error || !detailQuery.data) {
+  if (detailQuery.error) {
     return (
       <PageBody>
         <div className="grid justify-items-center gap-4 py-16 text-center">
@@ -171,16 +145,12 @@ export const MusicDetailPage = () => {
       <div className="mt-5 grid gap-4">
         <div
           className="
-            mx-auto grid aspect-square w-full max-w-72 place-items-center
-            overflow-hidden rounded-panel border border-rule bg-case-raised
+            mx-auto grid aspect-square w-full max-w-72 place-items-center overflow-hidden
+            rounded-panel border border-rule bg-case-raised
           "
         >
           {music.cover ? (
-            <AssetImage
-              alt=""
-              className="size-full object-cover"
-              src={music.cover}
-            />
+            <AssetImage alt="" className="size-full object-cover" src={music.cover} />
           ) : (
             <Disc3 aria-hidden className="size-10 text-ink-dim" />
           )}
@@ -211,9 +181,7 @@ export const MusicDetailPage = () => {
             <Row label="时长">{formatDuration(music.seconds)}</Row>
             <Row label="上传于">{formatDateTime(music.createdAt)}</Row>
             <Row label="被动态引用">
-              {music.inActivity
-                ? `是（${String(music.activityCount)} 条动态）`
-                : '否'}
+              {music.inActivity ? `是（${String(music.activityCount)} 条动态）` : '否'}
             </Row>
           </dl>
         </Panel>
@@ -288,11 +256,7 @@ export const MusicDetailPage = () => {
         </Panel>
       </div>
 
-      <EditMusicDialog
-        music={music}
-        onClose={() => setEditingOpen(false)}
-        open={editingOpen}
-      />
+      <EditMusicDialog music={music} onClose={() => setEditingOpen(false)} open={editingOpen} />
 
       <ConfirmDialog
         confirmLabel="删除音乐"
@@ -300,7 +264,7 @@ export const MusicDetailPage = () => {
         isOpen={confirmDelete}
         message={`「${music.title}」的记录会被删除；音源与封面资产会保留在资产库，可稍后到资产库清理。`}
         onCancel={() => setConfirmDelete(false)}
-        onConfirm={() => void removeMutation.mutate()}
+        onConfirm={() => removeMutation.mutate()}
         title={`删除「${music.title}」？`}
       />
     </PageBody>

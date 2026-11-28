@@ -16,15 +16,15 @@ const jsonRequest = (body: string) =>
 
 describe('parseBody', () => {
   it('合法 JSON 按 schema 解析出强类型数据', async () => {
-    await expect(
-      parseBody(jsonRequest('{"title":"ok"}'), schema),
-    ).resolves.toStrictEqual({ title: 'ok' });
+    await expect(parseBody(jsonRequest('{"title":"ok"}'), schema)).resolves.toStrictEqual({
+      title: 'ok',
+    });
   });
 
   it('body 不是 JSON 时报 VALIDATION_FAILED 而非 500', async () => {
-    await expect(
-      parseBody(jsonRequest('not json'), schema),
-    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+    await expect(parseBody(jsonRequest('not json'), schema)).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+    });
   });
 
   it('schema 不通过时带上字段级报错', async () => {
@@ -34,7 +34,7 @@ describe('parseBody', () => {
 
     expect(failure).toBeInstanceOf(ApiError);
     expect((failure as ApiError).code).toBe('VALIDATION_FAILED');
-    expect((failure as ApiError).fields?.title?.length).toBeGreaterThan(0);
+    expect((failure as ApiError).fields?.title.length).toBeGreaterThan(0);
   });
 });
 
@@ -44,9 +44,7 @@ describe('parseQuery', () => {
   });
 
   it('多余的查询键被 strictObject 拒绝', () => {
-    expect(() => parseQuery({ title: 'ok', extra: '1' }, schema)).toThrow(
-      ApiError,
-    );
+    expect(() => parseQuery({ title: 'ok', extra: '1' }, schema)).toThrow(ApiError);
   });
 });
 

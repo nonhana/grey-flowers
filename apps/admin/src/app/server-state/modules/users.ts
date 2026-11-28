@@ -1,5 +1,4 @@
 import type { UserListQuery } from '@grey-flowers/contracts';
-
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 import { apiClient } from '@/app/api/index';
@@ -26,11 +25,7 @@ export const usersDetailOptions = (
   comments: { commentPage: number; commentPageSize: number },
 ) =>
   queryOptions({
-    queryKey: usersKeys.detail(
-      id,
-      comments.commentPage,
-      comments.commentPageSize,
-    ),
+    queryKey: usersKeys.detail(id, comments.commentPage, comments.commentPageSize),
     queryFn: ({ signal }) => apiClient.users.detail(id, comments, signal),
   });
 

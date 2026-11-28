@@ -1,5 +1,4 @@
 import type { MDCParserResult } from '@nuxtjs/mdc';
-
 import { parseMarkdown } from '@nuxtjs/mdc/runtime';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 
@@ -13,7 +12,7 @@ const UNSUPPORTED_MD_LABELS = {
 type UnsupportedMdType = keyof typeof UNSUPPORTED_MD_LABELS;
 
 interface MarkdownAstNode {
-  children?: MarkdownAstNode[];
+  children?: Array<MarkdownAstNode>;
   type?: string;
 }
 
@@ -47,6 +46,10 @@ export interface RestrictedMarkdownOptions {
   validatorKey: string;
 }
 
+const PRE_STYLE_RE = /^(--shiki-[\w-]+\s*:|background-color\s*:|color\s*:)/i;
+const SPAN_CLASS_RE = /^(line|highlighted|shiki)/;
+const SPAN_STYLE_RE = /^(--shiki-[\w-]+\s*:|color\s*:|background-color\s*:)/i;
+
 /** 受限白名单 schema：禁 heading/html/image/table + 精致代码块类名/样式放行。 */
 const buildSchema = (clobberPrefix: string): typeof defaultSchema => ({
   ...defaultSchema,
@@ -77,12 +80,12 @@ const buildSchema = (clobberPrefix: string): typeof defaultSchema => ({
       'highlights',
       'meta',
       'className',
-      ['style', /^(--shiki-[\w-]+\s*:|background-color\s*:|color\s*:)/i],
+      ['style', PRE_STYLE_RE],
       ['tabindex', '0'],
     ],
     span: [
-      ['className', /^(line|highlighted|shiki)/],
-      ['style', /^(--shiki-[\w-]+\s*:|color\s*:|background-color\s*:)/i],
+      ['className', SPAN_CLASS_RE],
+      ['style', SPAN_STYLE_RE],
     ],
   },
   protocols: {
@@ -95,8 +98,8 @@ const buildSchema = (clobberPrefix: string): typeof defaultSchema => ({
 const getUnsupportedMdTypes = (
   node: MarkdownAstNode,
   labels: Record<UnsupportedMdType, string>,
-  found: UnsupportedMdType[] = [],
-): UnsupportedMdType[] => {
+  found: Array<UnsupportedMdType> = [],
+): Array<UnsupportedMdType> => {
   const type = node.type as UnsupportedMdType | undefined;
   if (type && type in labels && !found.includes(type)) {
     found.push(type);
@@ -114,36 +117,24 @@ const getUnsupportedMdTypes = (
  * 差别只有 clobberPrefix、报错资源名、是否保留 excerpt/toc ——
  * 全部收敛为这里的参数，避免两份 85 行近同实现继续各自漂移。
  */
-export const createRestrictedMarkdown = (
-  options: RestrictedMarkdownOptions,
-) => {
+export const createRestrictedMarkdown = (options: RestrictedMarkdownOptions) => {
   const schema = buildSchema(options.clobberPrefix);
-  const validator = () => {
-    return (tree: MarkdownAstNode) => {
-      const unsupportedTypes = getUnsupportedMdTypes(
-        tree,
-        UNSUPPORTED_MD_LABELS,
-      );
-      if (!unsupportedTypes.length) return;
+  const validator = () => (tree: MarkdownAstNode) => {
+    const unsupportedTypes = getUnsupportedMdTypes(tree, UNSUPPORTED_MD_LABELS);
+    if (!unsupportedTypes.length) return;
 
-      const labels = unsupportedTypes.map(
-        (type) => UNSUPPORTED_MD_LABELS[type],
-      );
-      throw new Error(
-        `发布失败：${options.resourceLabel}不支持${labels.join('、')}`,
-        { cause: options.validatorKey },
-      );
-    };
+    const labels = unsupportedTypes.map((type) => UNSUPPORTED_MD_LABELS[type]);
+    throw new Error(`发布失败：${options.resourceLabel}不支持${labels.join('、')}`, {
+      cause: options.validatorKey,
+    });
   };
 
   const validatorKey = options.validatorKey;
-  const remarkPlugins: Record<
-    string,
-    false | { instance: () => (tree: MarkdownAstNode) => void }
-  > = {
-    'remark-mdc': false,
-    [validatorKey]: { instance: validator },
-  };
+  const remarkPlugins: Record<string, false | { instance: () => (tree: MarkdownAstNode) => void }> =
+    {
+      'remark-mdc': false,
+      [validatorKey]: { instance: validator },
+    };
 
   const parse = async (
     content: string,
@@ -180,9 +171,7 @@ export const createRestrictedMarkdown = (
         payload: {
           body: parsed.body,
           data: parsed.data,
-          ...(options.keepExcerpt
-            ? { excerpt: parsed.excerpt, toc: parsed.toc }
-            : {}),
+          ...(options.keepExcerpt ? { excerpt: parsed.excerpt, toc: parsed.toc } : {}),
         },
       };
     } catch (error) {

@@ -1,4 +1,4 @@
-import { ApiNetworkError, abortError } from './errors';
+import { abortError, ApiNetworkError } from './errors';
 
 // 原生 fetch 拿不到准确上传进度，采用原生 XHR 进行上传
 export const putUpload = (
@@ -15,23 +15,23 @@ export const putUpload = (
   xhr.setRequestHeader('Content-Type', contentType);
 
   if (onUploadProgress) {
-    xhr.upload.onprogress = (event) => {
+    xhr.upload.addEventListener('progress', (event) => {
       if (event.lengthComputable && event.total > 0) {
         onUploadProgress(event.loaded / event.total);
       }
-    };
+    });
   }
 
-  xhr.onerror = () => reject(new ApiNetworkError('Upload request failed'));
-  xhr.onabort = () => reject(abortError());
-  xhr.onload = () => {
+  xhr.addEventListener('error', () => reject(new ApiNetworkError('Upload request failed')));
+  xhr.addEventListener('abort', () => reject(abortError()));
+  xhr.addEventListener('load', () => {
     // 2xx 即接收完成；R2 错误响应体为 XML，统一归一为网络错误
     if (xhr.status >= 200 && xhr.status < 300) {
       resolve();
     } else {
       reject(new ApiNetworkError(`Upload failed with status ${xhr.status}`));
     }
-  };
+  });
 
   if (signal?.aborted) {
     reject(abortError());

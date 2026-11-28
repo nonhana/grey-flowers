@@ -1,6 +1,5 @@
-import type { EditorView } from '@codemirror/view';
-
 import { syntaxTree } from '@codemirror/language';
+import type { EditorView } from '@codemirror/view';
 
 export const ASSET_ID_TAIL = /^\{asset-id=(\d+)\}/;
 
@@ -17,14 +16,11 @@ export const parseImage = (view: EditorView, from: number, to: number) => {
   const text = view.state.sliceDoc(from, to);
   const match = INLINE_IMAGE.exec(text);
   if (!match) return null;
-  return { alt: match[1] ?? '', src: match[2] ?? '' };
+  return { alt: match[1], src: match[2] };
 };
 
 /** 图片是否落在代码语境里（理论上 Image 不会被 CodeText 解析出来，双保险） */
-export const imageInCode = (
-  view: EditorView,
-  node: { from: number; to: number },
-) => {
+export const imageInCode = (view: EditorView, node: { from: number; to: number }) => {
   let current = syntaxTree(view.state).resolveInner(node.from).parent;
   while (current) {
     if (current.name === 'FencedCode' || current.name === 'InlineCode') {

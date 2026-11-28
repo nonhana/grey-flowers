@@ -1,5 +1,4 @@
 import type { ArticleListAdminQuery } from '@grey-flowers/contracts';
-
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 import { apiClient } from '@/app/api/index';
@@ -8,12 +7,13 @@ import { queryClient } from '../client';
 import { articlesRoot, overviewRoot, taxonomyRoot } from '../roots';
 
 /** q 空白等价于未搜索，键与请求共用同一份归一化结果。 */
-const normalizeListQuery = (
-  query: ArticleListAdminQuery,
-): ArticleListAdminQuery => ({
-  ...query,
-  q: query.q?.trim() || undefined,
-});
+const normalizeListQuery = (query: ArticleListAdminQuery): ArticleListAdminQuery => {
+  const trimmed = query.q?.trim();
+  return {
+    ...query,
+    q: trimmed && trimmed.length > 0 ? trimmed : undefined,
+  };
+};
 
 export const articlesKeys = {
   list: (query: ArticleListAdminQuery) =>

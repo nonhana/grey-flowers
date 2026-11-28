@@ -1,12 +1,10 @@
 import type { OverviewPendingItem } from '@grey-flowers/contracts';
-import type { LucideIcon } from 'lucide-react';
-
 import { Link } from '@tanstack/react-router';
 import { cn } from 'cn';
+import type { LucideIcon } from 'lucide-react';
 import { ChevronRight, FileText, Images, Music2 } from 'lucide-react';
 
 import type { FileRoutesByTo } from '@/routeTree.gen';
-
 import { Skeleton } from '@/ui/feedback';
 import { SectionLabel } from '@/ui/surface';
 
@@ -56,7 +54,7 @@ export const PendingPanel = ({
   items,
 }: {
   className?: string;
-  items: readonly OverviewPendingItem[];
+  items: ReadonlyArray<OverviewPendingItem>;
 }) => {
   const visible = items.filter((item) => item.count > 0);
 
@@ -68,22 +66,18 @@ export const PendingPanel = ({
         <p className="font-mono text-2xs text-ink-dim">无待办。</p>
       ) : (
         <div
-          className="
-            grid gap-px overflow-hidden rounded-panel border border-rule bg-rule
-          "
+          className="grid gap-px overflow-hidden rounded-panel border border-rule bg-rule"
           style={{
             gridTemplateColumns: 'repeat(auto-fit, minmax(15rem, 1fr))',
           }}
         >
           {visible.map((item) => {
             const meta = PENDING_META[item.key];
-            if (!meta) return null;
 
             return (
               <Link
                 className="
-                  group flex items-center gap-2.5 bg-case-raised px-4 py-3.5
-                  transition-colors
+                  group flex items-center gap-2.5 bg-case-raised px-4 py-3.5 transition-colors
                   hover:bg-accent-wash
                 "
                 key={item.key}
@@ -107,8 +101,7 @@ export const PendingPanel = ({
                 </span>
                 <span
                   className="
-                    font-mono text-md font-medium text-ink-strong
-                    transition-colors
+                    font-mono text-md font-medium text-ink-strong transition-colors
                     group-hover:text-accent-text
                   "
                 >
@@ -134,18 +127,13 @@ export const PendingPanelSkeleton = () => (
   <section aria-hidden className="grid animate-content-in gap-2">
     <SectionLabel>待处理</SectionLabel>
     <div
-      className="
-        grid gap-px overflow-hidden rounded-panel border border-rule bg-rule
-      "
+      className="grid gap-px overflow-hidden rounded-panel border border-rule bg-rule"
       style={{
         gridTemplateColumns: 'repeat(auto-fit, minmax(15rem, 1fr))',
       }}
     >
       {Array.from({ length: 3 }, (_, index) => (
-        <div
-          className="flex items-center gap-2.5 bg-case-raised px-4 py-3.5"
-          key={index}
-        >
+        <div className="flex items-center gap-2.5 bg-case-raised px-4 py-3.5" key={index}>
           <Skeleton className="size-4 shrink-0" />
           <Skeleton className="h-[1.55em] min-w-0 flex-1 text-base" />
           <Skeleton className="h-[1.6em] w-10 text-md" />

@@ -11,20 +11,15 @@ interface PublicUserFields {
   username: string;
 }
 
-export const toPrincipal = (
-  user: PublicUserFields,
-  sessionId: string,
-): Principal => {
-  return {
-    userId: user.id,
-    sessionId,
-    role: user.role,
-    email: user.email,
-    username: user.username,
-    avatar: user.avatar,
-    site: user.site,
-  };
-};
+export const toPrincipal = (user: PublicUserFields, sessionId: string): Principal => ({
+  userId: user.id,
+  sessionId,
+  role: user.role,
+  email: user.email,
+  username: user.username,
+  avatar: user.avatar,
+  site: user.site,
+});
 
 export const findActivePrincipal = async (
   dependencies: AppDependencies,

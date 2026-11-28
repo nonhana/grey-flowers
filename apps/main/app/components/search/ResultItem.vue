@@ -1,71 +1,69 @@
 <script setup lang="ts">
-import type { ArticleSearchItem } from '@grey-flowers/contracts'
+import type { ArticleSearchItem } from '@grey-flowers/contracts';
 
 interface HighlightSegment {
-  text: string
-  matched: boolean
+  text: string;
+  matched: boolean;
 }
 
-const props = withDefaults(defineProps<{
-  item: ArticleSearchItem
-  query?: string
-  active?: boolean
-}>(), {
-  query: '',
-  active: false,
-})
+const props = withDefaults(
+  defineProps<{
+    item: ArticleSearchItem;
+    query?: string;
+    active?: boolean;
+  }>(),
+  {
+    query: '',
+  },
+);
 
-const visibleTags = computed(() => props.item.tags.slice(0, 3))
-const summary = computed(() => props.item.snippet || props.item.description || '暂无摘要')
+const WHITESPACE_RE = /\s+/;
+const REGEX_META_RE = /[.*+?^${}()|[\]\\]/g;
+
+const visibleTags = computed(() => props.item.tags.slice(0, 3));
+const summary = computed(() => props.item.snippet || props.item.description || '暂无摘要');
 const highlightTerms = computed(() => {
-  const query = props.query.trim()
+  const query = props.query.trim();
   if (!query) {
-    return []
+    return [];
   }
 
-  return Array.from(new Set([
-    query,
-    ...query.split(/\s+/),
-  ]))
-    .map(term => term.trim())
+  return Array.from(new Set([query, ...query.split(WHITESPACE_RE)]), (term) => term.trim())
     .filter(Boolean)
-    .sort((a, b) => b.length - a.length)
-})
+    .toSorted((a, b) => b.length - a.length);
+});
 
-const highlightClass = 'box-decoration-clone rounded-[6px] bg-hana-blue-150/85 px-1 text-hana-blue dark:bg-hana-blue/20 dark:text-hana-blue-200'
+const highlightClass =
+  'box-decoration-clone rounded-[6px] bg-hana-blue-150/85 px-1 text-hana-blue dark:bg-hana-blue/20 dark:text-hana-blue-200';
 
-function escapeRegex(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
+const escapeRegex = (value: string) => value.replace(REGEX_META_RE, '\\$&');
 
-function splitHighlightSegments(value: string): HighlightSegment[] {
+const splitHighlightSegments = (value: string): Array<HighlightSegment> => {
   if (!value || highlightTerms.value.length === 0) {
-    return [
-      { text: value, matched: false },
-    ]
+    return [{ text: value, matched: false }];
   }
 
-  const pattern = new RegExp(`(${highlightTerms.value.map(escapeRegex).join('|')})`, 'giu')
-  const matchedTerms = new Set(highlightTerms.value.map(term => term.toLocaleLowerCase()))
+  const pattern = new RegExp(`(${highlightTerms.value.map(escapeRegex).join('|')})`, 'giu');
+  const matchedTerms = new Set(highlightTerms.value.map((term) => term.toLocaleLowerCase()));
 
   return value
     .split(pattern)
     .filter(Boolean)
-    .map(text => ({
+    .map((text) => ({
       text,
       matched: matchedTerms.has(text.toLocaleLowerCase()),
-    }))
-}
+    }));
+};
 
-const titleSegments = computed(() => splitHighlightSegments(props.item.title))
-const summarySegments = computed(() => splitHighlightSegments(summary.value))
-const categorySegments = computed(() => splitHighlightSegments(props.item.category))
+const titleSegments = computed(() => splitHighlightSegments(props.item.title));
+const summarySegments = computed(() => splitHighlightSegments(summary.value));
+const categorySegments = computed(() => splitHighlightSegments(props.item.category));
 const visibleTagItems = computed(() =>
-  visibleTags.value.map(tag => ({
+  visibleTags.value.map((tag) => ({
     name: tag,
     segments: splitHighlightSegments(tag),
   })),
-)
+);
 </script>
 
 <template>
@@ -87,7 +85,9 @@ const visibleTagItems = computed(() =>
           </span>
         </template>
       </h3>
-      <time class="shrink-0 text-[11px] text-text tracking-[0.04em] font-code dark:text-hana-white-700">
+      <time
+        class="shrink-0 text-[11px] text-text tracking-[0.04em] font-code dark:text-hana-white-700"
+      >
         {{ item.publishedAt }}
       </time>
     </div>
@@ -101,8 +101,13 @@ const visibleTagItems = computed(() =>
     </p>
 
     <div class="mt-3 flex flex-wrap items-center gap-2">
-      <span class="text-[11px] text-text-3 tracking-[0.12em] font-code uppercase dark:text-hana-white-700/85">
-        <template v-for="(segment, index) in categorySegments" :key="`${item.to}-category-${index}`">
+      <span
+        class="text-[11px] text-text-3 tracking-[0.12em] font-code uppercase dark:text-hana-white-700/85"
+      >
+        <template
+          v-for="(segment, index) in categorySegments"
+          :key="`${item.to}-category-${index}`"
+        >
           <span :class="segment.matched ? highlightClass : undefined">
             {{ segment.text }}
           </span>

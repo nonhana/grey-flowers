@@ -1,49 +1,57 @@
+const firstQueryString = (value: unknown): string | undefined => {
+  if (typeof value === 'string') return value.length > 0 ? value : undefined;
+  if (Array.isArray(value) && typeof value[0] === 'string' && value[0].length > 0) {
+    return value[0];
+  }
+  return undefined;
+};
+
 const specialRoutesHandler = [
   {
     name: 'tagFilter',
     route: '/articles/tags/filter',
-    transform: (query: Record<string, any>) => ({
-      to: `${query.route}?tag=${query.tag}`,
-      title: query.tag || 'Unknown Tag',
-    }),
+    transform: (to: string, routeQuery: Record<string, unknown>) => {
+      const tag = firstQueryString(routeQuery.tag);
+      return {
+        to: `${to}?tag=${tag ?? ''}`,
+        title: tag ?? 'Unknown Tag',
+      };
+    },
   },
-]
+];
 
-export function useRoutesArr() {
-  const route = useRoute()
-  const { path, query } = toRefs(route)
+const transformSpecialRoute = (to: string, routeQuery: Record<string, unknown>) => {
+  const special = specialRoutesHandler.find((r) => r.route === to);
+  return special ? special.transform(to, routeQuery) : null;
+};
 
-  const transformSpecialRoute = (to: string, query: Record<string, any>) => {
-    const special = specialRoutesHandler.find(r => r.route === to)
-    return special
-      ? special.transform({ route: to, ...query })
-      : null
-  }
+export const useRoutesArr = () => {
+  const route = useRoute();
+  const { path, query } = toRefs(route);
 
   const routeArr = computed(() => {
-    if (!path.value)
-      return []
+    if (!path.value) return [];
 
     const splitPath = path.value
       .split('/')
       .filter(Boolean)
-      .reduce((acc, cur) => {
-        acc.push(`${acc.at(-1) || ''}/${cur}`)
-        return acc
-      }, [] as string[])
+      .reduce<Array<string>>((acc, cur) => {
+        acc.push(`${acc.at(-1) ?? ''}/${cur}`);
+        return acc;
+      }, []);
 
     return splitPath.map((to) => {
-      const specialRoute = transformSpecialRoute(to, query.value)
+      const specialRoute = transformSpecialRoute(to, query.value);
       if (specialRoute) {
-        return specialRoute
+        return specialRoute;
       }
 
       return {
         to,
-        title: decodeURIComponent(to.split('/').pop()! || ''),
-      }
-    })
-  })
+        title: decodeURIComponent(to.split('/').pop() ?? ''),
+      };
+    });
+  });
 
-  return routeArr
-}
+  return routeArr;
+};

@@ -1,6 +1,5 @@
-import type { ReactNode } from 'react';
-
 import { cn } from 'cn';
+import type { ReactNode } from 'react';
 import { useId } from 'react';
 import { useDropzone } from 'react-dropzone';
 
@@ -14,7 +13,7 @@ export const FileDrop = ({
   onFile,
   onRejected,
 }: {
-  accept: Record<string, readonly string[]>;
+  accept: Record<string, ReadonlyArray<string>>;
   busy?: boolean;
   children: ReactNode;
   className?: string;
@@ -23,29 +22,25 @@ export const FileDrop = ({
   onRejected?: () => void;
 }) => {
   const inputId = useId();
-  const { getInputProps, getRootProps, isDragActive, isDragReject } =
-    useDropzone({
-      accept,
-      disabled: busy,
-      multiple: false,
-      noClick: true,
-      noPaste,
-      onDrop: (acceptedFiles) => {
-        const file = acceptedFiles[0];
-        if (file) onFile(file);
-        else onRejected?.();
-      },
-    });
+  const { getInputProps, getRootProps, isDragActive, isDragReject } = useDropzone({
+    accept,
+    disabled: busy,
+    multiple: false,
+    noClick: true,
+    noPaste,
+    onDrop: (acceptedFiles) => {
+      if (acceptedFiles.length > 0) onFile(acceptedFiles[0]);
+      else onRejected?.();
+    },
+  });
 
   return (
     <label
       className={cn(
         `
-          flex min-h-16 cursor-pointer items-center gap-3 rounded-control border
-          border-dashed border-edge bg-well px-3 text-base text-ink-dim
-          transition-colors
-          focus-within:outline-2 focus-within:outline-offset-2
-          focus-within:outline-focus
+          flex min-h-16 cursor-pointer items-center gap-3 rounded-control border border-dashed
+          border-edge bg-well px-3 text-base text-ink-dim transition-colors
+          focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus
           hover:border-edge-hover
         `,
         isDragActive && 'border-accent-rule bg-accent-wash text-accent-text',

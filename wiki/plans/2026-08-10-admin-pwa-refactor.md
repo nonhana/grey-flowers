@@ -51,19 +51,19 @@ Service Worker 只能在 secure context 注册（HTTPS 或 localhost）。admin 
 
 ## 3. 已确认的决策（决策记录）
 
-| #   | 决策           | 内容                                                                                                                                                                                                                                                          |
-| --- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | 部署拓扑       | VPS nginx 静态托管`https://admin.caelum.moe`（与主站同一台 VPS）；TLS 用 certbot。API CORS 白名单已含该域名，**无需改 `apps/api`**                                                                                                                            |
-| D2  | 插件选型       | `vite-plugin-pwa@^1.3.0`（generateSW 模式，Workbox 内核）+ `@vite-pwa/assets-generator@^1.0.0` 图标生成                                                                                                                                                       |
-| D3  | 图标来源       | 新设计专用图标，源图由用户提供（SVG 或 ≥512px PNG）；同一源图经生成器产出站点 favicon 与 PWA 全套图标                                                                                                                                                         |
-| D4  | 缓存策略       | **只预缓存 app shell**（入口接管 HTML + 入口静态 JS 闭包 + CSS + 自托管 WOFF2 + 安装图标）；**API 请求一律不缓存**。理由：① 服务端是数据 SSOT，缓存旧数据会误导操作者；② 天然避免把带 `Authorization` 的响应或业务数据落进 SW 缓存。详见 D11 的精确构成 |
-| D5  | 更新策略       | `registerType: 'prompt'`：检测到新版本后提示操作者「刷新以更新」，确认后才 `updateServiceWorker()`。不做 autoUpdate——避免编辑/保存过程中被 SW 突然 reload 丢状态                                                                                              |
-| D6  | 主题色         | `theme_color: #175A96`（petal-blue 强调色）、`background_color: #EDF1F4`（浅色画布，贴近启动首帧底色）；`theme-color` meta 由 pwaAssets 集成自动注入 head（`injectThemeColor` 默认 true），`index.html` 不手写                                                |
-| D7  | 外部资源不缓存 | Google Fonts（Noto Sans SC 分片投递）不做 SW 缓存：跨域缓存增加复杂度，离线时降级系统字体可接受（CJK 可读性不受影响）；JetBrains Mono 子集已在 dist 内、随 app shell 预缓存                                                                                   |
-| D8  | iOS 专项       | iOS 不读 manifest icons，必须额外提供`apple-touch-icon`（180×180）与 `apple-mobile-web-app-*` meta；安装入口是「分享 → 添加到主屏幕」（无 `beforeinstallprompt`）                                                                                             |
-| D9  | 名称           | `name: "Grey Flowers Admin"`、`short_name: "Grey Admin"`（≤9 字符避免被系统截断）、`lang: "zh-CN"`、`display: "standalone"`、`start_url`/`scope` 均为 `/`（相对路径，与部署子路径兼容）                                                                       |
-| D10 | 更新提示 UI    | 用既有`sonner` toast 呈现：`offlineReady`（一次性「已可离线使用」）与 `needRefresh`（「新版本可用，刷新」+ 确认按钮）；挂载点在 `AppProviders` 内新建 `PwaBridge` 组件，不污染页面 feature                                                                    |
-| D11 | 预缓存精确构成 | **预缓存 = 入口闭包 + 自托管字体 + 安装图标**，不是「全部构建 JS」。默认 Workbox glob 会把全部懒路由 JS（约 2.2 MB raw）在安装期一次性预缓存——违背离线即用且体感可控的初衷。改为：① 入口静态依赖闭包（`index.html` 的 script + modulepreload 集合）、必要 CSS；② 自托管 WOFF2（JetBrains Mono 子集，`dist/assets/*.woff2`）；③ 安装图标与 favicon（`/favicon.ico`、`/pwa-64|192|512.png`、`/maskable-icon-512x512.png`、`/apple-touch-icon-180x180.png`）。**同源 hashed 懒路由 JS 不进预缓存**，首次访问后由 runtime `CacheFirst`（内容寻址、不可变）接管；API、跨域外部字体、带授权响应一律不缓存 |
+| #   | 决策           | 内容                                                                                                                                                                                                                                                                                                                                                                        |
+| --- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | 部署拓扑       | VPS nginx 静态托管`https://admin.caelum.moe`（与主站同一台 VPS）；TLS 用 certbot。API CORS 白名单已含该域名，**无需改 `apps/api`**                                                                                                                                                                                                                                          |
+| D2  | 插件选型       | `vite-plugin-pwa@^1.3.0`（generateSW 模式，Workbox 内核）+ `@vite-pwa/assets-generator@^1.0.0` 图标生成                                                                                                                                                                                                                                                                     |
+| D3  | 图标来源       | 新设计专用图标，源图由用户提供（SVG 或 ≥512px PNG）；同一源图经生成器产出站点 favicon 与 PWA 全套图标                                                                                                                                                                                                                                                                       |
+| D4  | 缓存策略       | **只预缓存 app shell**（入口接管 HTML + 入口静态 JS 闭包 + CSS + 自托管 WOFF2 + 安装图标）；**API 请求一律不缓存**。理由：① 服务端是数据 SSOT，缓存旧数据会误导操作者；② 天然避免把带 `Authorization` 的响应或业务数据落进 SW 缓存。详见 D11 的精确构成                                                                                                                     |
+| D5  | 更新策略       | `registerType: 'prompt'`：检测到新版本后提示操作者「刷新以更新」，确认后才 `updateServiceWorker()`。不做 autoUpdate——避免编辑/保存过程中被 SW 突然 reload 丢状态                                                                                                                                                                                                            |
+| D6  | 主题色         | `theme_color: #175A96`（petal-blue 强调色）、`background_color: #EDF1F4`（浅色画布，贴近启动首帧底色）；`theme-color` meta 由 pwaAssets 集成自动注入 head（`injectThemeColor` 默认 true），`index.html` 不手写                                                                                                                                                              |
+| D7  | 外部资源不缓存 | Google Fonts（Noto Sans SC 分片投递）不做 SW 缓存：跨域缓存增加复杂度，离线时降级系统字体可接受（CJK 可读性不受影响）；JetBrains Mono 子集已在 dist 内、随 app shell 预缓存                                                                                                                                                                                                 |
+| D8  | iOS 专项       | iOS 不读 manifest icons，必须额外提供`apple-touch-icon`（180×180）与 `apple-mobile-web-app-*` meta；安装入口是「分享 → 添加到主屏幕」（无 `beforeinstallprompt`）                                                                                                                                                                                                           |
+| D9  | 名称           | `name: "Grey Flowers Admin"`、`short_name: "Grey Admin"`（≤9 字符避免被系统截断）、`lang: "zh-CN"`、`display: "standalone"`、`start_url`/`scope` 均为 `/`（相对路径，与部署子路径兼容）                                                                                                                                                                                     |
+| D10 | 更新提示 UI    | 用既有`sonner` toast 呈现：`offlineReady`（一次性「已可离线使用」）与 `needRefresh`（「新版本可用，刷新」+ 确认按钮）；挂载点在 `AppProviders` 内新建 `PwaBridge` 组件，不污染页面 feature                                                                                                                                                                                  |
+| D11 | 预缓存精确构成 | **预缓存 = 入口闭包 + 自托管字体 + 安装图标**，不是「全部构建 JS」。默认 Workbox glob 会把全部懒路由 JS（约 2.2 MB raw）在安装期一次性预缓存——违背离线即用且体感可控的初衷。改为：① 入口静态依赖闭包（`index.html` 的 script + modulepreload 集合）、必要 CSS；② 自托管 WOFF2（JetBrains Mono 子集，`dist/assets/*.woff2`）；③ 安装图标与 favicon（`/favicon.ico`、`/pwa-64 | 192 | 512.png`、`/maskable-icon-512x512.png`、`/apple-touch-icon-180x180.png`）。**同源 hashed 懒路由 JS 不进预缓存**，首次访问后由 runtime `CacheFirst`（内容寻址、不可变）接管；API、跨域外部字体、带授权响应一律不缓存 |
 
 ## 4. 目标结构（变更清单）
 
@@ -123,10 +123,7 @@ VPS nginx                        # admin.caelum.moe 站点配置（仓库内留�
 `apps/admin/pwa-assets.config.ts`（新增）：
 
 ```ts
-import {
-  defineConfig,
-  minimal2023Preset,
-} from '@vite-pwa/assets-generator/config';
+import { defineConfig, minimal2023Preset } from '@vite-pwa/assets-generator/config';
 
 export default defineConfig({
   preset: minimal2023Preset,
@@ -193,13 +190,10 @@ VitePWA({
       // 以 built index.html 的入口静态闭包为白名单，过滤掉全部懒路由 JS；
       // 保留 WOFF2（自托管字体）与安装图标、manifest、入口闭包。
       async (manifestEntries) => {
-        const html = readFileSync(
-          path.join(import.meta.dirname, 'dist', 'index.html'),
-          'utf8',
+        const html = readFileSync(path.join(import.meta.dirname, 'dist', 'index.html'), 'utf8');
+        const closure = [...html.matchAll(/\/assets\/[^"'>]+\.(?:js|css)/g)].map((m) =>
+          m[0].replace(/^\//, ''),
         );
-        const closure = [
-          ...html.matchAll(/\/assets\/[^"'>]+\.(?:js|css)/g),
-        ].map((m) => m[0].replace(/^\//, ''));
         const keep = new Set(['index.html', ...closure]);
         const icons = new Set([
           'favicon.ico',
@@ -215,10 +209,8 @@ VitePWA({
           if (keep.has(entry.url) || icons.has(entry.url)) return true;
           // workbox-window.prod.es5-*.js：PWA 注册/更新检测运行时模块，由入口
           // 动态 import（不在 index.html 静态闭包），但每次加载都要用，属 app shell。
-          if (
-            entry.url.startsWith('assets/workbox-window.')
-            && entry.url.endsWith('.js')
-          ) return true;
+          if (entry.url.startsWith('assets/workbox-window.') && entry.url.endsWith('.js'))
+            return true;
           return entry.url.endsWith('.woff2');
         });
         return { manifest };
@@ -229,9 +221,9 @@ VitePWA({
         // 同源 hashed 懒路由 JS：首次访问后 CacheFirst（内容寻址、不可变）。
         // API（跨域 api.caelum.moe）与外部字体不在同源 /assets/ 下，不被命中。
         urlPattern: ({ url, request }) =>
-          url.origin === self.location.origin
-          && request.destination === 'script'
-          && url.pathname.startsWith('/assets/'),
+          url.origin === self.location.origin &&
+          request.destination === 'script' &&
+          url.pathname.startsWith('/assets/'),
         handler: 'CacheFirst',
         options: {
           cacheName: 'grey-flowers-lazy-js',

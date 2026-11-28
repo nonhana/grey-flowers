@@ -1,5 +1,4 @@
 import type { ActivityAdmin, ActivityListQuery } from '@grey-flowers/contracts';
-
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { cn } from 'cn';
@@ -31,10 +30,7 @@ import { ActivityCard } from './activity-card';
 const PAGE_SIZE = 10;
 
 const ActivityCardSkeleton = () => (
-  <div
-    aria-hidden
-    className="grid gap-3 rounded-panel border border-rule bg-case-raised p-4"
-  >
+  <div aria-hidden className="grid gap-3 rounded-panel border border-rule bg-case-raised p-4">
     <div className="grid gap-1.5">
       <Skeleton className="h-[1.6em] w-3/4 text-md" />
       <Skeleton className="h-[1.45em] w-full text-2xs" />
@@ -66,10 +62,7 @@ export const ActivitiesPage = () => {
 
   const [draft, setDraft] = useState(() => search.search ?? '');
   const commitSearch = useDebouncedCommit((value: string) => {
-    navigateSearch(
-      { page: undefined, search: value.trim() || undefined },
-      true,
-    );
+    navigateSearch({ page: undefined, search: value.trim() || undefined }, true);
   }, 300);
   const listRef = useRef<HTMLElement>(null);
   useScrollReset(listRef, [page, search.search]);
@@ -98,8 +91,7 @@ export const ActivitiesPage = () => {
   const hasQuery = search.search !== undefined;
 
   const removeMutation = useMutation({
-    mutationFn: (target: ActivityAdmin) =>
-      apiClient.activities.remove(target.id),
+    mutationFn: (target: ActivityAdmin) => apiClient.activities.remove(target.id),
     onSuccess: async (_data, target) => {
       for (const track of target.music) removeTrack(track.id);
       toast.success('动态已删除。');
@@ -111,8 +103,8 @@ export const ActivitiesPage = () => {
   });
 
   const handlePlayTrack = (activity: ActivityAdmin, index: number) => {
+    if (index < 0 || index >= activity.music.length) return;
     const track = activity.music[index];
-    if (!track) return;
     if (currentTrack?.id === track.id) {
       toggle();
       return;
@@ -194,10 +186,7 @@ export const ActivitiesPage = () => {
         inert={placeholder}
         ref={listRef}
         className={cn(
-          `
-            mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain
-            transition-opacity
-          `,
+          `mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain transition-opacity`,
           placeholder && 'opacity-60',
         )}
       >
@@ -209,11 +198,7 @@ export const ActivitiesPage = () => {
           </div>
         ) : error ? (
           <EmptyState
-            action={
-              <Button onPress={() => void activitiesQuery.refetch()}>
-                重试
-              </Button>
-            }
+            action={<Button onPress={() => void activitiesQuery.refetch()}>重试</Button>}
             icon={<CloudOff aria-hidden />}
             title="没能连上动态"
           >
@@ -226,20 +211,13 @@ export const ActivitiesPage = () => {
                 <Button
                   onPress={() => {
                     setDraft('');
-                    navigateSearch(
-                      { page: undefined, search: undefined },
-                      true,
-                    );
+                    navigateSearch({ page: undefined, search: undefined }, true);
                   }}
                 >
                   清除搜索
                 </Button>
               ) : (
-                <Button
-                  icon={<PenLine aria-hidden />}
-                  onPress={openCreate}
-                  tone="solid"
-                >
+                <Button icon={<PenLine aria-hidden />} onPress={openCreate} tone="solid">
                   发布第一条动态
                 </Button>
               )
@@ -260,9 +238,7 @@ export const ActivitiesPage = () => {
                 onDelete={() => deleteDialog.open(activity)}
                 onEdit={() => openEdit(activity)}
                 onPlayTrack={(index) => handlePlayTrack(activity, index)}
-                playingTrackId={
-                  status === 'playing' ? (currentTrack?.id ?? null) : null
-                }
+                playingTrackId={status === 'playing' ? (currentTrack?.id ?? null) : null}
               />
             ))}
           </div>
@@ -273,9 +249,7 @@ export const ActivitiesPage = () => {
         <Paginator
           className="mt-5"
           isBusy={placeholder}
-          onChange={(next) =>
-            navigateSearch({ page: next > 1 ? next : undefined })
-          }
+          onChange={(next) => navigateSearch({ page: next > 1 ? next : undefined })}
           page={page}
           total={total}
           totalPages={totalPages}
@@ -293,11 +267,9 @@ export const ActivitiesPage = () => {
             : ''
         }
         onCancel={deleteDialog.dismiss}
-        onConfirm={() => void remove()}
+        onConfirm={() => remove()}
         onExited={deleteDialog.clear}
-        title={
-          deleteDialog.data ? `删除动态 #${String(deleteDialog.data.id)}？` : ''
-        }
+        title={deleteDialog.data ? `删除动态 #${String(deleteDialog.data.id)}？` : ''}
       />
     </PageBody>
   );

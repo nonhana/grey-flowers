@@ -20,11 +20,13 @@ export const EMPTY_FILTER: CommentFilterDraft = {
   startDate: '',
 };
 
+const AUTHOR_ID_RE = /^\d+$/;
+
 /** 筛选草稿 → URL search 补丁：authorId 收敛规则与 search.ts 的 zod schema 同语义，提交筛选即重置页码 */
 export const commentsFilterToSearch = (draft: CommentFilterDraft) => {
   const authorId = draft.authorId.trim();
   return {
-    authorId: /^\d+$/.test(authorId) ? Number(authorId) : undefined,
+    authorId: AUTHOR_ID_RE.test(authorId) ? Number(authorId) : undefined,
     endDate: draft.endDate || undefined,
     page: undefined,
     path: draft.path.trim() || undefined,
@@ -43,9 +45,8 @@ export const FilterControls = ({
   onChange: (next: CommentFilterDraft) => void;
   value: CommentFilterDraft;
 }) => {
-  const set = (field: keyof CommentFilterDraft) => {
-    return (fieldValue: string) => onChange({ ...value, [field]: fieldValue });
-  };
+  const set = (field: keyof CommentFilterDraft) => (fieldValue: string) =>
+    onChange({ ...value, [field]: fieldValue });
   const hasFilter =
     value.search !== '' ||
     value.path !== '' ||
@@ -94,19 +95,11 @@ export const FilterControls = ({
           <span aria-hidden className="shrink-0 text-xs text-ink-dim">
             从
           </span>
-          <DatePicker
-            label="开始日期"
-            onChange={set('startDate')}
-            value={value.startDate}
-          />
+          <DatePicker label="开始日期" onChange={set('startDate')} value={value.startDate} />
           <span aria-hidden className="shrink-0 text-xs text-ink-dim">
             至
           </span>
-          <DatePicker
-            label="结束日期"
-            onChange={set('endDate')}
-            value={value.endDate}
-          />
+          <DatePicker label="结束日期" onChange={set('endDate')} value={value.endDate} />
         </div>
       </div>
       {hasFilter ? (

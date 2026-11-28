@@ -2,7 +2,7 @@ name: Deploy Api
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
     paths:
       - 'apps/api/**'
       - 'packages/contracts/**'

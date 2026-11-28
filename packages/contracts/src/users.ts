@@ -73,9 +73,7 @@ export const userAdminListDataSchema = z
 
 export type UserAdminListData = z.infer<typeof userAdminListDataSchema>;
 
-export const userAdminListResponseSchema = apiSuccessSchema(
-  userAdminListDataSchema,
-);
+export const userAdminListResponseSchema = apiSuccessSchema(userAdminListDataSchema);
 
 export type UserAdminListResponse = z.infer<typeof userAdminListResponseSchema>;
 
@@ -104,13 +102,9 @@ export const userAdminDetailDataSchema = z
 
 export type UserAdminDetailData = z.infer<typeof userAdminDetailDataSchema>;
 
-export const userAdminDetailResponseSchema = apiSuccessSchema(
-  userAdminDetailDataSchema,
-);
+export const userAdminDetailResponseSchema = apiSuccessSchema(userAdminDetailDataSchema);
 
-export type UserAdminDetailResponse = z.infer<
-  typeof userAdminDetailResponseSchema
->;
+export type UserAdminDetailResponse = z.infer<typeof userAdminDetailResponseSchema>;
 
 // 编辑：avatar 不可编辑；site: null 清空
 export const userUpdateInputSchema = z
@@ -139,8 +133,6 @@ export const userDeleteResultSchema = z
 
 export type UserDeleteResult = z.infer<typeof userDeleteResultSchema>;
 
-export const userDeleteResponseSchema = apiSuccessSchema(
-  userDeleteResultSchema,
-);
+export const userDeleteResponseSchema = apiSuccessSchema(userDeleteResultSchema);
 
 export type UserDeleteResponse = z.infer<typeof userDeleteResponseSchema>;

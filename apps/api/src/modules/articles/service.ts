@@ -18,25 +18,24 @@ import type {
 import type { Prisma, PrismaClient } from '@grey-flowers/db';
 
 import type { ApiEnvironment } from '@/env';
-
 import { ApiError } from '@/http/errors';
 import { concatUrl } from '@/lib/concat-url';
 import { stripMarkdownToPlainText } from '@/lib/markdown';
 import { pagination } from '@/lib/pagination';
 import { isRecordNotFound } from '@/lib/prisma';
 
-import type { TaxonomyService } from '../taxonomy/service';
-
 import { assertAvailableAssetDeliveryUrl } from '../assets/managed-asset';
+import type { TaxonomyService } from '../taxonomy/service';
+import type { ArticleDetailRecord } from './contracts';
 import {
   articleListAdminProjection,
-  type ArticleDetailRecord,
   toArticleAdmin,
   toArticleCard,
   toArticleDetail,
   toArticleListAdmin,
 } from './contracts';
-import { extractInlineAssetRefs, type InlineAssetRef } from './inline-assets';
+import type { InlineAssetRef } from './inline-assets';
+import { extractInlineAssetRefs } from './inline-assets';
 import { createPreviewToken, verifyPreviewToken } from './preview-token';
 import { normalizeArticleTo, slugifyTitle } from './slug';
 import { countArticleWordCount } from './wordcount';
@@ -52,14 +51,12 @@ interface SearchRow {
   description: string | null;
   content: string | null;
   category: string;
-  tags: string[];
+  tags: Array<string>;
   publishedAt: Date;
   score: number | string;
 }
 
-const normalizeSearchQuery = (value: string) => {
-  return value.replaceAll('"', ' ').trim();
-};
+const normalizeSearchQuery = (value: string) => value.replaceAll('"', ' ').trim();
 
 const toPlainSearchText = (value: string | null | undefined) => {
   if (!value) return '';
@@ -74,31 +71,28 @@ const truncateSnippet = (value: string, length = 120) => {
   return `${value.slice(0, length).trim()}…`;
 };
 
+const WHITESPACE_RE = /\s+/;
+
 const extractSnippet = (value: string, query: string) => {
   const plainText = toPlainSearchText(value);
   if (!plainText) return '';
 
   const loweredText = plainText.toLowerCase();
   const loweredQuery = query.toLowerCase();
-  const terms = Array.from(
-    new Set(loweredQuery.split(/\s+/).filter(Boolean)),
-  ).sort((a, b) => b.length - a.length);
+  const terms = [...new Set(loweredQuery.split(WHITESPACE_RE).filter(Boolean))].toSorted(
+    (a, b) => b.length - a.length,
+  );
 
   const phraseIndex = loweredText.indexOf(loweredQuery);
   const matchIndex =
     phraseIndex >= 0
       ? phraseIndex
-      : (terms
-          .map((term) => loweredText.indexOf(term))
-          .find((index) => index >= 0) ?? -1);
+      : (terms.map((term) => loweredText.indexOf(term)).find((index) => index >= 0) ?? -1);
 
   if (matchIndex < 0) return truncateSnippet(plainText);
 
   const start = Math.max(0, matchIndex - 32);
-  const end = Math.min(
-    plainText.length,
-    matchIndex + Math.max(loweredQuery.length, 18) + 72,
-  );
+  const end = Math.min(plainText.length, matchIndex + Math.max(loweredQuery.length, 18) + 72);
 
   let snippet = plainText.slice(start, end).trim();
   if (start > 0) snippet = `…${snippet}`;
@@ -111,10 +105,10 @@ const createSnippet = (row: SearchRow, query: string) => {
   const content = toPlainSearchText(row.content);
   const loweredQuery = query.toLowerCase();
 
-  if (description && description.toLowerCase().includes(loweredQuery)) {
+  if (description.length > 0 && description.toLowerCase().includes(loweredQuery)) {
     return extractSnippet(description, query);
   }
-  if (content && content.toLowerCase().includes(loweredQuery)) {
+  if (content.length > 0 && content.toLowerCase().includes(loweredQuery)) {
     return extractSnippet(content, query);
   }
 
@@ -134,15 +128,10 @@ const resolveCover = async (
   coverAssetId: number | null | undefined,
   existingCoverAssetId: number | null = null,
 ): Promise<{ cover: string; coverAssetId: number | null }> => {
-  if (coverAssetId === undefined)
-    return { cover, coverAssetId: existingCoverAssetId };
+  if (coverAssetId === undefined) return { cover, coverAssetId: existingCoverAssetId };
   if (coverAssetId === null) return { cover, coverAssetId: null };
   return {
-    cover: await assertAvailableAssetDeliveryUrl(
-      client,
-      assetPublicUrl,
-      coverAssetId,
-    ),
+    cover: await assertAvailableAssetDeliveryUrl(client, assetPublicUrl, coverAssetId),
     coverAssetId,
   };
 };
@@ -168,7 +157,7 @@ const assertContentAssets = async (
   client: Prisma.TransactionClient,
   assetPublicUrl: string,
   content: string,
-): Promise<InlineAssetRef[]> => {
+): Promise<Array<InlineAssetRef>> => {
   const refs = await extractInlineAssetRefs(content);
   if (refs.length === 0) return refs;
 
@@ -178,13 +167,8 @@ const assertContentAssets = async (
         select: { status: true, storageKey: true },
         where: { id: ref.assetId },
       });
-      const deliveryUrl = asset
-        ? concatUrl(assetPublicUrl, asset.storageKey)
-        : undefined;
-      const matches =
-        asset !== null &&
-        asset.status === 'AVAILABLE' &&
-        deliveryUrl === ref.url;
+      const deliveryUrl = asset ? concatUrl(assetPublicUrl, asset.storageKey) : undefined;
+      const matches = asset?.status === 'AVAILABLE' && deliveryUrl === ref.url;
       return { matches, ref };
     }),
   );
@@ -238,11 +222,7 @@ export class ArticleService {
       const tags = input.tags ?? [];
       const content = input.content ?? '';
       await assertCategoryExists(tx, input.categoryId ?? null);
-      const inlineRefs = await assertContentAssets(
-        tx,
-        this.environment.ASSET_PUBLIC_URL,
-        content,
-      );
+      const inlineRefs = await assertContentAssets(tx, this.environment.ASSET_PUBLIC_URL, content);
       const wordCount = countArticleWordCount(content);
 
       const { cover, coverAssetId } = await resolveCover(
@@ -289,19 +269,12 @@ export class ArticleService {
       await this.taxonomy.recomputeCategoryCount(tx, input.categoryId ?? null);
 
       const inlineAssetIds = await this.loadInlineAssetIds(tx, row.id);
-      return toArticleAdmin(
-        { ...row, categoryId: row.categoryId },
-        inlineAssetIds,
-      );
+      return toArticleAdmin({ ...row, categoryId: row.categoryId }, inlineAssetIds);
     });
   }
 
   /** 整稿保存（含 content）：乐观锁 + 受管引用校验 + 计数同步 + 可选快照。 */
-  async save(
-    principal: Principal,
-    id: number,
-    input: ArticleSaveInput,
-  ): Promise<ArticleAdmin> {
+  async save(principal: Principal, id: number, input: ArticleSaveInput): Promise<ArticleAdmin> {
     return await this.prisma.$transaction(async (tx) => {
       const existing = await tx.article.findUnique({
         select: {
@@ -341,14 +314,9 @@ export class ArticleService {
 
       const content = input.content ?? existing.content ?? '';
       const tags = input.tags ?? existing.tags.map((tag) => tag.name);
-      const categoryId =
-        input.categoryId !== undefined ? input.categoryId : existing.categoryId;
+      const categoryId = input.categoryId !== undefined ? input.categoryId : existing.categoryId;
       await assertCategoryExists(tx, categoryId);
-      const inlineRefs = await assertContentAssets(
-        tx,
-        this.environment.ASSET_PUBLIC_URL,
-        content,
-      );
+      const inlineRefs = await assertContentAssets(tx, this.environment.ASSET_PUBLIC_URL, content);
       const wordCount = countArticleWordCount(content);
       const { cover, coverAssetId: resolvedCoverAssetId } = await resolveCover(
         tx,
@@ -380,15 +348,10 @@ export class ArticleService {
             content,
             cover,
             coverAssetId: resolvedCoverAssetId,
-            description:
-              input.description === undefined
-                ? existing.description
-                : input.description,
+            description: input.description === undefined ? existing.description : input.description,
             editedAt: new Date(),
             publishedAt:
-              input.publishedAt === undefined
-                ? existing.publishedAt
-                : new Date(input.publishedAt),
+              input.publishedAt === undefined ? existing.publishedAt : new Date(input.publishedAt),
             revision: { increment: 1 },
             tags: { set: tags.map((name) => ({ name })) },
             title: input.title,
@@ -409,10 +372,7 @@ export class ArticleService {
 
       await this.rebuildInlineAssets(tx, id, inlineRefs);
 
-      const affectedTags = new Set([
-        ...existing.tags.map((tag) => tag.name),
-        ...tags,
-      ]);
+      const affectedTags = new Set([...existing.tags.map((tag) => tag.name), ...tags]);
       await this.taxonomy.recomputeTagCounts(tx, [...affectedTags]);
       await this.taxonomy.recomputeCategoryCount(tx, existing.categoryId);
       await this.taxonomy.recomputeCategoryCount(tx, categoryId);
@@ -422,10 +382,7 @@ export class ArticleService {
           articleId: id,
           content,
           createdById: principal.userId,
-          description:
-            input.description === undefined
-              ? existing.description
-              : input.description,
+          description: input.description === undefined ? existing.description : input.description,
           revision: existing.revision + 1,
           title: input.title,
           wordCount,
@@ -485,10 +442,7 @@ export class ArticleService {
       await this.taxonomy.recomputeCategoryCount(tx, updated.categoryId);
 
       const inlineAssetIds = await this.loadInlineAssetIds(tx, id);
-      return toArticleAdmin(
-        { ...updated, categoryId: updated.categoryId },
-        inlineAssetIds,
-      );
+      return toArticleAdmin({ ...updated, categoryId: updated.categoryId }, inlineAssetIds);
     });
   }
 
@@ -537,10 +491,7 @@ export class ArticleService {
       await this.taxonomy.recomputeCategoryCount(tx, updated.categoryId);
 
       const inlineAssetIds = await this.loadInlineAssetIds(tx, id);
-      return toArticleAdmin(
-        { ...updated, categoryId: updated.categoryId },
-        inlineAssetIds,
-      );
+      return toArticleAdmin({ ...updated, categoryId: updated.categoryId }, inlineAssetIds);
     });
   }
 
@@ -585,9 +536,7 @@ export class ArticleService {
 
   async listAdmin(query: ArticleListAdminQuery): Promise<ArticleListAdminData> {
     const where = {
-      ...(query.status === 'all'
-        ? {}
-        : { published: query.status === 'published' }),
+      ...(query.status === 'all' ? {} : { published: query.status === 'published' }),
       ...(query.q === undefined ? {} : { title: { contains: query.q } }),
     };
 
@@ -613,9 +562,7 @@ export class ArticleService {
     return await this.resolveAdmin(this.prisma, id);
   }
 
-  async listSnapshots(
-    articleId: number,
-  ): Promise<{ items: ArticleSnapshot[] }> {
+  async listSnapshots(articleId: number): Promise<{ items: Array<ArticleSnapshot> }> {
     const article = await this.prisma.article.findUnique({
       select: { id: true },
       where: { id: articleId },
@@ -664,12 +611,8 @@ export class ArticleService {
   async list(query: ArticleListQuery): Promise<ArticleListData> {
     const where = {
       published: true,
-      ...(query.tag === undefined
-        ? {}
-        : { tags: { some: { name: query.tag } } }),
-      ...(query.category === undefined
-        ? {}
-        : { category: { name: query.category } }),
+      ...(query.tag === undefined ? {} : { tags: { some: { name: query.tag } } }),
+      ...(query.category === undefined ? {} : { category: { name: query.category } }),
       ...(query.month === undefined
         ? {}
         : {
@@ -734,32 +677,20 @@ export class ArticleService {
   ): Promise<{ count: number }> {
     const where = {
       published: true,
-      ...(query.tag === undefined
-        ? {}
-        : { tags: { some: { name: query.tag } } }),
-      ...(query.category === undefined
-        ? {}
-        : { category: { name: query.category } }),
-      ...(query.month === undefined
-        ? {}
-        : { publishedAt: monthRange(query.month) }),
+      ...(query.tag === undefined ? {} : { tags: { some: { name: query.tag } } }),
+      ...(query.category === undefined ? {} : { category: { name: query.category } }),
+      ...(query.month === undefined ? {} : { publishedAt: monthRange(query.month) }),
     };
     return { count: await this.prisma.article.count({ where }) };
   }
 
-  async search(query: {
-    q: string;
-    limit: number;
-  }): Promise<ArticleSearchListData> {
+  async search(query: { q: string; limit: number }): Promise<ArticleSearchListData> {
     const normalizedQuery = normalizeSearchQuery(query.q);
-    const limit = Math.min(
-      Math.max(query.limit || DEFAULT_SEARCH_LIMIT, 1),
-      MAX_SEARCH_LIMIT,
-    );
+    const limit = Math.min(Math.max(query.limit || DEFAULT_SEARCH_LIMIT, 1), MAX_SEARCH_LIMIT);
 
     if (!normalizedQuery) return { items: [] };
 
-    const rows = await this.prisma.$queryRaw<SearchRow[]>`
+    const rows = await this.prisma.$queryRaw<Array<SearchRow>>`
       WITH input AS (
         SELECT
           ${normalizedQuery}::text AS raw_query,
@@ -855,10 +786,10 @@ export class ArticleService {
       LIMIT ${limit}
     `;
 
-    const items: ArticleSearchItem[] = rows.map((row) => ({
+    const items: Array<ArticleSearchItem> = rows.map((row) => ({
       to: row.to,
       title: row.title,
-      description: row.description?.trim() || '',
+      description: row.description?.trim() ?? '',
       category: row.category,
       tags: row.tags,
       publishedAt: row.publishedAt.toISOString(),
@@ -962,18 +893,18 @@ export class ArticleService {
   private async loadInlineAssetIds(
     client: PrismaClient | Prisma.TransactionClient,
     articleId: number,
-  ): Promise<number[]> {
+  ): Promise<Array<number>> {
     const rows = await client.articleInlineAsset.findMany({
       select: { assetId: true },
       where: { articleId },
     });
-    return rows.map((row) => row.assetId).sort((a, b) => a - b);
+    return rows.map((row) => row.assetId).toSorted((a, b) => a - b);
   }
 
   private async rebuildInlineAssets(
     client: Prisma.TransactionClient,
     articleId: number,
-    refs: InlineAssetRef[],
+    refs: Array<InlineAssetRef>,
   ) {
     await client.articleInlineAsset.deleteMany({ where: { articleId } });
     if (refs.length > 0) {
@@ -1017,10 +948,7 @@ export class ArticleService {
     });
   }
 
-  private async lockArticleForWrite(
-    client: Prisma.TransactionClient,
-    id: number,
-  ) {
+  private async lockArticleForWrite(client: Prisma.TransactionClient, id: number) {
     const existing = await client.article.findUnique({
       select: {
         ...articleListAdminProjection,
@@ -1047,28 +975,16 @@ export class ArticleService {
     });
     if (!row) throw new ApiError('NOT_FOUND');
     const inlineAssetIds = await this.loadInlineAssetIds(client, id);
-    return toArticleAdmin(
-      { ...row, categoryId: row.categoryId },
-      inlineAssetIds,
-    );
+    return toArticleAdmin({ ...row, categoryId: row.categoryId }, inlineAssetIds);
   }
 
-  private async suggestSlug(
-    client: Prisma.TransactionClient,
-    to: string,
-  ): Promise<string> {
-    const candidates = Array.from(
-      { length: 98 },
-      (_, index) => `${to}-${index + 2}`,
-    );
+  private async suggestSlug(client: Prisma.TransactionClient, to: string): Promise<string> {
+    const candidates = Array.from({ length: 98 }, (_, index) => `${to}-${index + 2}`);
     const existing = await client.article.findMany({
       select: { to: true },
       where: { to: { in: candidates } },
     });
     const taken = new Set(existing.map((row) => row.to));
-    return (
-      candidates.find((candidate) => !taken.has(candidate)) ??
-      `${to}-${Date.now()}`
-    );
+    return candidates.find((candidate) => !taken.has(candidate)) ?? `${to}-${Date.now()}`;
   }
 }

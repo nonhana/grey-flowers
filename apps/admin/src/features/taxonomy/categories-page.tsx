@@ -1,9 +1,4 @@
-import type {
-  AssetDto,
-  CategoryAdmin,
-  CategorySaveInput,
-} from '@grey-flowers/contracts';
-
+import type { AssetDto, CategoryAdmin, CategorySaveInput } from '@grey-flowers/contracts';
 import { categorySaveInputSchema } from '@grey-flowers/contracts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
@@ -61,13 +56,7 @@ export const CategoriesPage = () => {
   const deleteDialog = useDialog<CategoryAdmin>();
 
   const saveMutation = useMutation({
-    mutationFn: ({
-      target,
-      input,
-    }: {
-      target: CategoryAdmin | null;
-      input: CategorySaveInput;
-    }) =>
+    mutationFn: ({ target, input }: { target: CategoryAdmin | null; input: CategorySaveInput }) =>
       target
         ? apiClient.taxonomy.updateCategory(target.id, input)
         : apiClient.taxonomy.createCategory(input),
@@ -88,8 +77,7 @@ export const CategoriesPage = () => {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (target: CategoryAdmin) =>
-      apiClient.taxonomy.deleteCategory(target.id),
+    mutationFn: (target: CategoryAdmin) => apiClient.taxonomy.deleteCategory(target.id),
     onSuccess: async (_data, target) => {
       await invalidateTaxonomyAfterMutation();
       toast.success(`已删除分类「${target.name}」。`);
@@ -162,11 +150,7 @@ export const CategoriesPage = () => {
         ) : items.length === 0 ? (
           <EmptyState
             action={
-              <Button
-                icon={<Plus aria-hidden />}
-                onPress={openCreate}
-                tone="solid"
-              >
+              <Button icon={<Plus aria-hidden />} onPress={openCreate} tone="solid">
                 新建分类
               </Button>
             }
@@ -178,33 +162,21 @@ export const CategoriesPage = () => {
         ) : (
           <RowStack className="animate-content-in" key="content">
             {items.map((category) => (
-              <div
-                className="flex items-center gap-4 px-4 py-3"
-                key={category.id}
-              >
+              <div className="flex items-center gap-4 px-4 py-3" key={category.id}>
                 <div
                   className="
-                    grid size-12 shrink-0 place-items-center overflow-hidden
-                    rounded-control bg-well
+                    grid size-12 shrink-0 place-items-center overflow-hidden rounded-control bg-well
                   "
                 >
                   {category.cover ? (
-                    <AssetImage
-                      alt=""
-                      className="size-full object-cover"
-                      src={category.cover}
-                    />
+                    <AssetImage alt="" className="size-full object-cover" src={category.cover} />
                   ) : (
                     <ImagePlus aria-hidden className="size-4 text-ink-dim" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-md text-ink-strong">
-                    {category.name}
-                  </p>
-                  <p className="font-mono text-2xs text-ink-dim">
-                    {category.articleCount} 篇文章
-                  </p>
+                  <p className="truncate text-md text-ink-strong">{category.name}</p>
+                  <p className="font-mono text-2xs text-ink-dim">{category.articleCount} 篇文章</p>
                 </div>
                 <div className="flex shrink-0 gap-1.5">
                   <IconButton
@@ -240,20 +212,14 @@ export const CategoriesPage = () => {
           <TextField
             isRequired
             label="分类名"
-            onChange={(value) =>
-              setForm((current) => ({ ...current, name: value }))
-            }
+            onChange={(value) => setForm((current) => ({ ...current, name: value }))}
             value={form.name}
           />
 
           <div className="grid gap-2">
             <FieldLabel>封面</FieldLabel>
             {form.cover ? (
-              <div
-                className="
-                  overflow-hidden rounded-control border border-rule bg-well
-                "
-              >
+              <div className="overflow-hidden rounded-control border border-rule bg-well">
                 <AssetImage
                   alt="分类封面预览"
                   className="aspect-video w-full object-cover"
@@ -304,11 +270,7 @@ export const CategoriesPage = () => {
 
           <div className="flex justify-end gap-2">
             <Button onPress={() => setDialogOpen(false)}>取消</Button>
-            <Button
-              isLoading={saveMutation.isPending}
-              onPress={() => void save()}
-              tone="solid"
-            >
+            <Button isLoading={saveMutation.isPending} onPress={() => save()} tone="solid">
               {editing ? '保存修改' : '创建'}
             </Button>
           </div>
@@ -327,11 +289,9 @@ export const CategoriesPage = () => {
             : ''
         }
         onCancel={deleteDialog.dismiss}
-        onConfirm={() => void remove()}
+        onConfirm={() => remove()}
         onExited={deleteDialog.clear}
-        title={
-          deleteDialog.data ? `删除分类「${deleteDialog.data.name}」？` : ''
-        }
+        title={deleteDialog.data ? `删除分类「${deleteDialog.data.name}」？` : ''}
       />
 
       <AssetPickerDialog

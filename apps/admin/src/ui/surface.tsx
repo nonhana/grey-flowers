@@ -1,7 +1,7 @@
-import type { ComponentProps, ReactNode } from 'react';
-
-import { cva, type VariantProps } from 'class-variance-authority';
+import type { VariantProps } from 'class-variance-authority';
+import { cva } from 'class-variance-authority';
 import { cn } from 'cn';
+import type { ComponentProps, ReactNode } from 'react';
 
 const pageBodyVariants = cva(
   `
@@ -14,10 +14,7 @@ const pageBodyVariants = cva(
   {
     variants: {
       scroll: {
-        body: `
-          overflow-y-auto overscroll-contain
-          pb-[calc(6rem+env(safe-area-inset-bottom))]
-        `,
+        body: `overflow-y-auto overscroll-contain pb-[calc(6rem+env(safe-area-inset-bottom))]`,
         child: 'overflow-hidden pb-[calc(1rem+env(safe-area-inset-bottom))]',
       },
       width: { narrow: 'max-w-2xl', default: 'max-w-4xl', wide: 'max-w-6xl' },
@@ -26,9 +23,7 @@ const pageBodyVariants = cva(
 );
 
 type PageWidth = NonNullable<VariantProps<typeof pageBodyVariants>['width']>;
-type PageBodyScroll = NonNullable<
-  VariantProps<typeof pageBodyVariants>['scroll']
->;
+type PageBodyScroll = NonNullable<VariantProps<typeof pageBodyVariants>['scroll']>;
 
 /** 页面容器，可以控制发生滚动的容器位于哪一层 */
 export const PageBody = ({
@@ -41,11 +36,7 @@ export const PageBody = ({
   className?: string;
   scroll?: PageBodyScroll;
   width?: PageWidth;
-}) => (
-  <div className={cn(pageBodyVariants({ scroll, width }), className)}>
-    {children}
-  </div>
-);
+}) => <div className={cn(pageBodyVariants({ scroll, width }), className)}>{children}</div>;
 
 export const PageHeader = ({
   actions,
@@ -58,46 +49,25 @@ export const PageHeader = ({
   leading?: ReactNode;
   title: string;
 }) => (
-  <header
-    className="
-      flex w-full flex-wrap items-start justify-between gap-x-4 gap-y-3
-    "
-  >
+  <header className="flex w-full flex-wrap items-start justify-between gap-x-4 gap-y-3">
     <div className="flex min-w-0 items-start gap-2">
       {leading ? <div className="-ml-2 shrink-0 pt-0.5">{leading}</div> : null}
       <div className="grid min-w-0 gap-1">
         <h1 className="truncate text-2xl font-bold text-ink-strong">{title}</h1>
-        {description ? (
-          <p className="max-w-prose text-base text-ink-dim">{description}</p>
-        ) : null}
+        {description ? <p className="max-w-prose text-base text-ink-dim">{description}</p> : null}
       </div>
     </div>
-    {actions ? (
-      <div className="flex w-full shrink-0 items-center gap-2">{actions}</div>
-    ) : null}
+    {actions ? <div className="flex w-full shrink-0 items-center gap-2">{actions}</div> : null}
   </header>
 );
 
-export const Panel = ({
-  children,
-  className,
-  ...rest
-}: ComponentProps<'section'>) => (
-  <section
-    className={cn('rounded-panel border border-rule bg-case-raised', className)}
-    {...rest}
-  >
+export const Panel = ({ children, className, ...rest }: ComponentProps<'section'>) => (
+  <section className={cn('rounded-panel border border-rule bg-case-raised', className)} {...rest}>
     {children}
   </section>
 );
 
-export const RowStack = ({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) => (
+export const RowStack = ({ children, className }: { children: ReactNode; className?: string }) => (
   <div
     className={cn(
       `
@@ -111,29 +81,16 @@ export const RowStack = ({
   </div>
 );
 
-export const SectionLabel = ({
-  children,
-  className,
-  ...rest
-}: ComponentProps<'h3'>) => (
+export const SectionLabel = ({ children, className, ...rest }: ComponentProps<'h3'>) => (
   <h3 className={cn('font-mono text-xs text-ink-dim', className)} {...rest}>
     {children}
   </h3>
 );
 
-export const MetaLine = ({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) => (
+export const MetaLine = ({ children, className }: { children: ReactNode; className?: string }) => (
   <div
     className={cn(
-      `
-        flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-2xs
-        text-ink-dim
-      `,
+      `flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-2xs text-ink-dim`,
       className,
     )}
   >

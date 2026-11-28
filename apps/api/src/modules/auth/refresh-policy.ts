@@ -25,9 +25,7 @@ export interface RefreshDecisionInput {
 export const decideRefresh = (input: RefreshDecisionInput): RefreshDecision => {
   if (input.matchesPreviousSecret) {
     const sinceRotation = input.now - input.lastRotatedAt.getTime();
-    return sinceRotation <= REFRESH_REUSE_GRACE_MS
-      ? 'rotate'
-      : 'reuse-detected';
+    return sinceRotation <= REFRESH_REUSE_GRACE_MS ? 'rotate' : 'reuse-detected';
   }
 
   return input.matchesCurrentSecret ? 'rotate' : 'reject';

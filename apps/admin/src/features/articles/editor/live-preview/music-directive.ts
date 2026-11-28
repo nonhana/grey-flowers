@@ -7,31 +7,29 @@ export interface MusicDirective {
   to: number;
   attrFrom: number;
   attrTo: number;
-  ids: number[];
+  ids: Array<number>;
 }
 
 const OPEN_PREFIX = '::music-player{';
 const OPEN_LINE = /^::music-player\{(.*)\}[ \t]*$/;
 const IDS_ATTR = /(?:^|\s)(ids=(?:"([^"]*)"|'([^']*)'|([^\s"'}]+)))(?=\s|$)/;
+const POSITIVE_INT_RE = /^[1-9]\d*$/;
 
-export const formatMusicIdsAttr = (ids: readonly number[]) =>
-  `ids="${ids.join(',')}"`;
+export const formatMusicIdsAttr = (ids: ReadonlyArray<number>) => `ids="${ids.join(',')}"`;
 
-export const formatMusicDirective = (ids: readonly number[]) =>
+export const formatMusicDirective = (ids: ReadonlyArray<number>) =>
   `::music-player{${formatMusicIdsAttr(ids)}}\n::`;
 
 const parseIds = (value: string) => {
   const items = value.split(',').map((item) => item.trim());
-  return items.every((item) => /^[1-9]\d*$/.test(item))
-    ? items.map(Number)
-    : null;
+  return items.every((item) => POSITIVE_INT_RE.test(item)) ? items.map(Number) : null;
 };
 
 export const findMusicDirectives = (
   doc: Text,
   inCode: (position: number) => boolean,
-): MusicDirective[] => {
-  const found: MusicDirective[] = [];
+): Array<MusicDirective> => {
+  const found: Array<MusicDirective> = [];
 
   for (let number = 1; number < doc.lines; number++) {
     const open = doc.line(number);
@@ -44,16 +42,13 @@ export const findMusicDirectives = (
     const attr = body === undefined ? null : IDS_ATTR.exec(body);
     if (!attr) continue;
 
-    const [matched, token = '', quoted, single, bare] = attr;
-    const ids = parseIds(quoted ?? single ?? bare ?? '');
+    const matched = attr[0];
+    const token = attr[1];
+    const rawValue = attr.slice(2, 5).find((value) => typeof value === 'string') ?? '';
+    const ids = parseIds(rawValue);
     if (!ids || inCode(open.from)) continue;
 
-    const attrFrom =
-      open.from +
-      OPEN_PREFIX.length +
-      attr.index +
-      matched.length -
-      token.length;
+    const attrFrom = open.from + OPEN_PREFIX.length + attr.index + matched.length - token.length;
     found.push({
       from: open.from,
       to: close.to,
@@ -68,9 +63,7 @@ export const findMusicDirectives = (
 };
 
 export const musicDirectivesIn = (state: EditorState) =>
-  findMusicDirectives(state.doc, (position) =>
-    isInsideCode({ state }, position),
-  );
+  findMusicDirectives(state.doc, (position) => isInsideCode({ state }, position));
 
 export const locateMusicDirective = (state: EditorState, position: number) =>
   musicDirectivesIn(state).find(

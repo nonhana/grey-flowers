@@ -1,5 +1,4 @@
 import type { MusicAdmin } from '@grey-flowers/contracts';
-
 import { Link } from '@tanstack/react-router';
 import { cn } from 'cn';
 import { Disc3, Info, Pause, Pencil, Play, Trash2 } from 'lucide-react';
@@ -26,29 +25,24 @@ export const MusicCard = ({
   onPlayToggle: () => void;
 }) => {
   const cover = music.coverAsset?.deliveryUrl ?? music.cover;
-  const playLabel =
-    isCurrent && isPlaying ? `暂停 ${music.title}` : `播放 ${music.title}`;
+  const playLabel = isCurrent && isPlaying ? `暂停 ${music.title}` : `播放 ${music.title}`;
 
   return (
     <article
       className="
-        group flex h-full flex-col overflow-hidden rounded-panel border
-        border-rule bg-case-raised transition-colors
+        group flex h-full flex-col overflow-hidden rounded-panel border border-rule bg-case-raised
+        transition-colors
         hover:border-accent-rule
       "
     >
       <div
         className="
-          relative grid min-h-42 flex-1 place-items-center overflow-hidden
-          border-b border-rule bg-well
+          relative grid min-h-42 flex-1 place-items-center overflow-hidden border-b border-rule
+          bg-well
         "
       >
         {cover ? (
-          <AssetImage
-            alt=""
-            className="absolute inset-0 size-full object-cover"
-            src={cover}
-          />
+          <AssetImage alt="" className="absolute inset-0 size-full object-cover" src={cover} />
         ) : (
           <Disc3 aria-hidden className="size-8 text-ink-dim" />
         )}
@@ -74,17 +68,8 @@ export const MusicCard = ({
                 `,
             )}
           >
-            <span
-              className="
-                grid size-11 place-items-center rounded-full bg-accent
-                text-accent-on
-              "
-            >
-              {isCurrent && isPlaying ? (
-                <Pause aria-hidden />
-              ) : (
-                <Play aria-hidden />
-              )}
+            <span className="grid size-11 place-items-center rounded-full bg-accent text-accent-on">
+              {isCurrent && isPlaying ? <Pause aria-hidden /> : <Play aria-hidden />}
             </span>
           </span>
         </button>
@@ -93,8 +78,8 @@ export const MusicCard = ({
         <button
           aria-label={playLabel}
           className="
-            absolute inset-0 m-auto grid size-11 place-items-center rounded-full
-            bg-accent text-accent-on shadow-float transition-colors
+            absolute inset-0 m-auto grid size-11 place-items-center rounded-full bg-accent
+            text-accent-on shadow-float transition-colors
             hover:bg-accent-hover
             md:hidden
           "
@@ -111,12 +96,8 @@ export const MusicCard = ({
 
       <div className="grid gap-1 px-3 py-2.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-base text-ink-strong">
-            {music.title}
-          </span>
-          {music.inActivity ? (
-            <StatusReadout label="动态中" tone="busy" />
-          ) : null}
+          <span className="truncate text-base text-ink-strong">{music.title}</span>
+          {music.inActivity ? <StatusReadout label="动态中" tone="busy" /> : null}
         </div>
         <MetaLine>
           <span className="truncate">{music.artist || '未知艺术家'}</span>
@@ -125,11 +106,7 @@ export const MusicCard = ({
         </MetaLine>
         <div className="mt-1.5 flex items-center justify-between gap-2">
           <span className="truncate font-mono text-2xs text-ink-dim">
-            {isCurrent
-              ? isPlaying
-                ? '播放中'
-                : '已暂停'
-              : `#${String(music.id)}`}
+            {isCurrent ? (isPlaying ? '播放中' : '已暂停') : `#${String(music.id)}`}
           </span>
           <span className="flex shrink-0 gap-1.5">
             <Link
@@ -144,20 +121,10 @@ export const MusicCard = ({
             >
               <Info aria-hidden />
             </Link>
-            <IconButton
-              label={`编辑 ${music.title}`}
-              onPress={onEdit}
-              size="sm"
-              tone="quiet"
-            >
+            <IconButton label={`编辑 ${music.title}`} onPress={onEdit} size="sm" tone="quiet">
               <Pencil aria-hidden />
             </IconButton>
-            <IconButton
-              label={`删除 ${music.title}`}
-              onPress={onDelete}
-              size="sm"
-              tone="warnish"
-            >
+            <IconButton label={`删除 ${music.title}`} onPress={onDelete} size="sm" tone="warnish">
               <Trash2 aria-hidden />
             </IconButton>
           </span>

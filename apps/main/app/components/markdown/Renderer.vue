@@ -1,22 +1,30 @@
 <script setup lang="ts">
+const props = defineProps<{
+  value?: MarkdownRenderPayload | null;
+}>();
+const emits = defineEmits<{
+  (e: 'ready'): void;
+}>();
+
+defineSlots<{
+  default?: () => unknown;
+  empty?: () => unknown;
+}>();
+
 defineOptions({
   inheritAttrs: false,
-})
+});
 
-const props = defineProps<{
-  value?: MarkdownRenderPayload | null
-}>()
-const emits = defineEmits<{
-  (e: 'ready'): void
-}>()
+const attrs = useAttrs();
+const rendererAttrs = computed<Record<string, unknown>>(() => attrs);
+const renderCycle = ref(0);
 
-const attrs = useAttrs()
-const rendererAttrs = computed<Record<string, unknown>>(() => attrs)
-const renderCycle = ref(0)
-
-watch(() => props.value?.body, () => {
-  renderCycle.value += 1
-})
+watch(
+  () => props.value?.body,
+  () => {
+    renderCycle.value += 1;
+  },
+);
 </script>
 
 <template>

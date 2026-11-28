@@ -1,149 +1,142 @@
 <script setup lang="ts">
-import { LoaderCircle } from '@lucide/vue'
+import { LoaderCircle } from '@lucide/vue';
 
-const props = withDefaults(defineProps<{
-  src: string
-  alt: string
-  width?: number | string
-  height?: number | string
-  fallbackText?: string
-  rootMargin?: string
-  surfaceClass?: string
-  imgClass?: string
-}>(), {
-  rootMargin: '0px 0px 200px 0px',
-  surfaceClass: 'rounded-lg',
-  imgClass: 'object-cover',
-})
+const props = withDefaults(
+  defineProps<{
+    src: string;
+    alt: string;
+    width?: number | string;
+    height?: number | string;
+    fallbackText?: string;
+    rootMargin?: string;
+    surfaceClass?: string;
+    imgClass?: string;
+  }>(),
+  {
+    width: undefined,
+    height: undefined,
+    fallbackText: undefined,
+    rootMargin: '0px 0px 200px 0px',
+    surfaceClass: 'rounded-lg',
+    imgClass: 'object-cover',
+  },
+);
 
 const emit = defineEmits<{
-  (e: 'load', event: Event): void
-  (e: 'error', event: Event): void
-}>()
+  (e: 'load', event: Event): void;
+  (e: 'error', event: Event): void;
+}>();
 
-const containerRef = useTemplateRef('container')
-const shouldLoad = ref(false)
-const isLoaded = ref(false)
-const hasError = ref(false)
+const containerRef = useTemplateRef<HTMLElement>('container');
+const shouldLoad = ref(false);
+const isLoaded = ref(false);
+const hasError = ref(false);
+
+const normalizeLength = (value: number | string): string =>
+  typeof value === 'number' ? `${value}px` : value;
 
 const containerStyle = computed(() => ({
   width: normalizeLength(props.width ?? '100%'),
   height: normalizeLength(props.height ?? '100%'),
-}))
+}));
 
-const imageWidth = computed(() =>
-  typeof props.width === 'number'
-    ? props.width
-    : undefined,
-)
+const imageWidth = computed(() => (typeof props.width === 'number' ? props.width : undefined));
 
-const imageHeight = computed(() =>
-  typeof props.height === 'number'
-    ? props.height
-    : undefined,
-)
+const imageHeight = computed(() => (typeof props.height === 'number' ? props.height : undefined));
 
-const imageClasses = computed(() => [
-  'size-full',
-  props.imgClass,
-])
+const imageClasses = computed(() => ['size-full', props.imgClass]);
 
 const resolvedFallbackText = computed(() => {
-  const text = props.fallbackText?.trim()
-  if (text)
-    return text
+  const text = props.fallbackText?.trim();
+  if (text) return text;
 
-  const firstChar = props.alt.trim().charAt(0)
-  return firstChar
-    ? firstChar.toUpperCase()
-    : '?'
-})
+  const firstChar = props.alt.trim().charAt(0);
+  return firstChar ? firstChar.toUpperCase() : '?';
+});
 
-const showImage = computed(() => shouldLoad.value && !hasError.value && !!props.src.trim())
-const showLoading = computed(() => !hasError.value && (!shouldLoad.value || !isLoaded.value))
-const showError = computed(() => hasError.value)
+const showImage = computed(() => shouldLoad.value && !hasError.value && !!props.src.trim());
+const showLoading = computed(() => !hasError.value && (!shouldLoad.value || !isLoaded.value));
+const showError = computed(() => hasError.value);
 
-let observer: IntersectionObserver | null = null
+let observer: IntersectionObserver | null = null;
 
-function normalizeLength(value: number | string): string {
-  return typeof value === 'number'
-    ? `${value}px`
-    : value
-}
+const disconnectObserver = () => {
+  if (!observer) return;
 
-function disconnectObserver() {
-  if (!observer)
-    return
+  observer.disconnect();
+  observer = null;
+};
 
-  observer.disconnect()
-  observer = null
-}
+const setupObserver = () => {
+  if (import.meta.server || shouldLoad.value || !containerRef.value) return;
 
-function setupObserver() {
-  if (import.meta.server || shouldLoad.value || !containerRef.value)
-    return
-
-  disconnectObserver()
+  disconnectObserver();
 
   if (!('IntersectionObserver' in window)) {
-    shouldLoad.value = true
-    return
+    shouldLoad.value = true;
+    return;
   }
 
-  observer = new IntersectionObserver((entries) => {
-    const entry = entries[0]
-    if (!entry?.isIntersecting)
-      return
+  observer = new IntersectionObserver(
+    (entries) => {
+      const entry = entries[0];
+      if (!entry?.isIntersecting) return;
 
-    shouldLoad.value = true
-    disconnectObserver()
-  }, {
-    root: null,
-    rootMargin: props.rootMargin,
-    threshold: 0,
-  })
+      shouldLoad.value = true;
+      disconnectObserver();
+    },
+    {
+      root: null,
+      rootMargin: props.rootMargin,
+      threshold: 0,
+    },
+  );
 
-  observer.observe(containerRef.value)
-}
+  observer.observe(containerRef.value);
+};
 
-function syncImageState() {
-  isLoaded.value = false
-  hasError.value = false
+const syncImageState = () => {
+  isLoaded.value = false;
+  hasError.value = false;
 
   if (!props.src.trim()) {
-    shouldLoad.value = false
-    hasError.value = true
-    disconnectObserver()
-    return
+    shouldLoad.value = false;
+    hasError.value = true;
+    disconnectObserver();
+    return;
   }
 
-  if (shouldLoad.value)
-    return
+  if (shouldLoad.value) return;
 
-  setupObserver()
-}
+  setupObserver();
+};
 
-function handleLoad(event: Event) {
-  isLoaded.value = true
-  emit('load', event)
-}
+const handleLoad = (event: Event) => {
+  isLoaded.value = true;
+  emit('load', event);
+};
 
-function handleError(event: Event) {
-  hasError.value = true
-  emit('error', event)
-}
+const handleError = (event: Event) => {
+  hasError.value = true;
+  emit('error', event);
+};
 
-onMounted(syncImageState)
+onMounted(syncImageState);
 
-watch(() => props.src, syncImageState)
+watch(() => props.src, syncImageState);
 
 onBeforeUnmount(() => {
-  disconnectObserver()
-})
+  disconnectObserver();
+});
 </script>
 
 <template>
-  <div ref="container" :style="containerStyle" class="relative overflow-hidden" :class="props.surfaceClass">
+  <div
+    ref="container"
+    :style="containerStyle"
+    class="relative overflow-hidden"
+    :class="props.surfaceClass"
+  >
     <img
       v-if="showImage"
       :src="props.src"
@@ -154,17 +147,14 @@ onBeforeUnmount(() => {
       :class="[imageClasses, isLoaded ? 'opacity-100' : 'opacity-0']"
       @load="handleLoad"
       @error="handleError"
-    >
+    />
     <Transition name="hana-lazy-img-fade" mode="out-in">
       <div
         v-if="showLoading"
         key="loading"
         class="absolute inset-0 flex items-center justify-center bg-hana-blue-50 dark:bg-hana-black-600"
       >
-        <LoaderCircle
-          :size="24"
-          class="block text-text animate-spin dark:text-hana-white-700"
-        />
+        <LoaderCircle :size="24" class="block text-text animate-spin dark:text-hana-white-700" />
       </div>
       <div
         v-else-if="showError"

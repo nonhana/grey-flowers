@@ -20,18 +20,18 @@
 
 ## 一、决策记录（本切片定案，2026-08-04 拍板）
 
-| 决策点 | 决定 | 理由 / 备注 |
-| --- | --- | --- |
-| 元数据解析位置 | **服务端解析**：`POST /music/parse` 读回对象存储音频、用服务端 `music-metadata` 解析 ID3；客户端零新依赖 | 复用切片 1 已引入的服务端 `parseBuffer`；Admin 保持薄；单一元数据真相源；音频上传本就必须发生，「先传后解析」无额外成本 |
-| `getObject` 能力 | **扩展 `ObjectStorage`**（R2 经 GetObjectCommand）| 现状只有 put/delete；服务端解析必须读回对象字节 |
-| 封面提取落库 | **AssetService 单写入路径内部复用**：新增共享 `persistBuffer` 私有逻辑供 `upload` 与音乐模块封面提取共用；封面作为 `MUSIC_COVER` 受管资产写入对象存储 | 不建第二套上传规则；对象写入、key 命名、孤儿补偿全部收敛在资产用例内 |
-| `Music.createdAt` | **新增列 `createdAt DateTime @default(now())`**（本次不新增 `updatedAt`）| 音乐库排序/展示「上传时间」必需；保持最小迁移；排序 `ORDER BY createdAt DESC, id DESC` 保证确定性（存量行同值为迁移时刻） |
-| 循环模式 | **off / all / one / shuffle 全带** | 旧实现已成熟，直接移植；shuffle 用 `shuffleHistory` 回退栈 |
-| 公开读 | **本切片一并交付 `/public/music`**（list + detail，返回与主站 `Track` 一致的形状）| 为切片 4（活动序列化）铺路，公开读/管理写分离完整成立 |
-| 上传入口 | **独立 `/music/upload` 页**，风格对齐 `features/articles/new-article-page` | 字段多于资产上传对话框（元数据表单 + 封面 + 进度），页更适合桌面宽幅与手机单列 |
-| `activityId` 写权限 | **本切片只读展示，不接受写入** | 动态关联 UI 属切片 4；设计文档明确「音乐可独立存在，先管理音乐库，再在动态中选择」。DTP 中保留 `activityId`（读）与派生 `inActivity` |
-| `seconds` 权威 | **服务端推导**：优先 `Asset.durationMs`，其次 `parseBuffer` 的 `format.duration`；签约输入 DTO 不含 `seconds` | 不信任客户端填的时长 |
-| 删除策略 | **删 Music 记录，音源/封面资产保留在资产库**；确认弹窗披露孤儿提示 | 资产生命周期归切片 1（`PENDING_CLEANUP` + `ASSET_REFERENCED`）；重建「delete 带 deleteFile」等旧行为（拒绝）|
+| 决策点              | 决定                                                                                                                                                  | 理由 / 备注                                                                                                                          |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 元数据解析位置      | **服务端解析**：`POST /music/parse` 读回对象存储音频、用服务端 `music-metadata` 解析 ID3；客户端零新依赖                                              | 复用切片 1 已引入的服务端 `parseBuffer`；Admin 保持薄；单一元数据真相源；音频上传本就必须发生，「先传后解析」无额外成本              |
+| `getObject` 能力    | **扩展 `ObjectStorage`**（R2 经 GetObjectCommand）                                                                                                    | 现状只有 put/delete；服务端解析必须读回对象字节                                                                                      |
+| 封面提取落库        | **AssetService 单写入路径内部复用**：新增共享 `persistBuffer` 私有逻辑供 `upload` 与音乐模块封面提取共用；封面作为 `MUSIC_COVER` 受管资产写入对象存储 | 不建第二套上传规则；对象写入、key 命名、孤儿补偿全部收敛在资产用例内                                                                 |
+| `Music.createdAt`   | **新增列 `createdAt DateTime @default(now())`**（本次不新增 `updatedAt`）                                                                             | 音乐库排序/展示「上传时间」必需；保持最小迁移；排序 `ORDER BY createdAt DESC, id DESC` 保证确定性（存量行同值为迁移时刻）            |
+| 循环模式            | **off / all / one / shuffle 全带**                                                                                                                    | 旧实现已成熟，直接移植；shuffle 用 `shuffleHistory` 回退栈                                                                           |
+| 公开读              | **本切片一并交付 `/public/music`**（list + detail，返回与主站 `Track` 一致的形状）                                                                    | 为切片 4（活动序列化）铺路，公开读/管理写分离完整成立                                                                                |
+| 上传入口            | **独立 `/music/upload` 页**，风格对齐 `features/articles/new-article-page`                                                                            | 字段多于资产上传对话框（元数据表单 + 封面 + 进度），页更适合桌面宽幅与手机单列                                                       |
+| `activityId` 写权限 | **本切片只读展示，不接受写入**                                                                                                                        | 动态关联 UI 属切片 4；设计文档明确「音乐可独立存在，先管理音乐库，再在动态中选择」。DTP 中保留 `activityId`（读）与派生 `inActivity` |
+| `seconds` 权威      | **服务端推导**：优先 `Asset.durationMs`，其次 `parseBuffer` 的 `format.duration`；签约输入 DTO 不含 `seconds`                                         | 不信任客户端填的时长                                                                                                                 |
+| 删除策略            | **删 Music 记录，音源/封面资产保留在资产库**；确认弹窗披露孤儿提示                                                                                    | 资产生命周期归切片 1（`PENDING_CLEANUP` + `ASSET_REFERENCED`）；重建「delete 带 deleteFile」等旧行为（拒绝）                         |
 
 **明确不做**：不做歌词、音频可视化、均衡器、第二套上传规则、不把 `activityId` 写入暴露给 Admin、不为本切片改动主站页面代码。
 
@@ -52,17 +52,16 @@
 
 ## 三、行为清单（旧 nuxt-admin 音乐实现的采纳/调整/拒绝）
 
-| 旧行为 / 主站行为 | 处置 | 结论 |
-| --- | --- | --- |
-| 上传页「拖拽 → 客户端 music-metadata-browser 解析 → 并行上传 MP3+封面 → 发布」 | 调整 | 保留「自动填充」体验；解析移服务端；音频与封面均走切片 1 `POST /assets/upload` 两笔受管资产，不并行偷传 |
-| Pinia 单例 AudioElement + 播放列表 + 循环 off/all/one/shuffle + Media Session | 采纳 | 逻辑原样移植为 React 模块级外部 store；后续状态层迁移为 zustand（见 `2026-08-04-admin-zustand-store-refactor.md`）|
-| 底部固定全宽播放条 | 调整 | 桌面保留 docked 条；移动改为底部 tab 之上的悬浮 mini + 全屏「正在播放」面板（不再叠一条全宽 bar，贴合本仓移动设计语言）|
-| `/music/index.vue` 卡片网格 + 搜索 + 分页 + 编辑/删除弹窗 | 采纳 | 以 `features/assets/list-page.tsx` 的设计语言重实现，新增 `createdAt` 排序与新导航 |
-| `MusicUploader` 封面「内嵌封面 / 手动上传封面 / 移除恢复」三态 | 调整 | 内嵌封面由服务端提取为资产；「更换封面」走资产选择器（`AssetPickerDialog`，MUSIC_COVER）；封面必填 |
-| DELETE /music/:id 的 `deleteFile` 参数 | 拒绝 | 资产生命周期归切片 1；删音乐不动资产，孤儿由资产库 `PENDING_CLEANUP` 治理 |
-| 页面内 DTO / Prisma 直连 / Nuxt server 路由 | 拒绝 | 走 contracts + Hono 用例 + 受管资产，API 为唯一业务入口 |
-| 主站 `Track`（id/title/artist/album/src/seconds/cover）| 采纳 | `/public/music` 契约与 `activityMusicSelect` 一字不差，切片 4 交接 |
-
+| 旧行为 / 主站行为                                                              | 处置 | 结论                                                                                                                    |
+| ------------------------------------------------------------------------------ | ---- | ----------------------------------------------------------------------------------------------------------------------- |
+| 上传页「拖拽 → 客户端 music-metadata-browser 解析 → 并行上传 MP3+封面 → 发布」 | 调整 | 保留「自动填充」体验；解析移服务端；音频与封面均走切片 1 `POST /assets/upload` 两笔受管资产，不并行偷传                 |
+| Pinia 单例 AudioElement + 播放列表 + 循环 off/all/one/shuffle + Media Session  | 采纳 | 逻辑原样移植为 React 模块级外部 store；后续状态层迁移为 zustand（见 `2026-08-04-admin-zustand-store-refactor.md`）      |
+| 底部固定全宽播放条                                                             | 调整 | 桌面保留 docked 条；移动改为底部 tab 之上的悬浮 mini + 全屏「正在播放」面板（不再叠一条全宽 bar，贴合本仓移动设计语言） |
+| `/music/index.vue` 卡片网格 + 搜索 + 分页 + 编辑/删除弹窗                      | 采纳 | 以 `features/assets/list-page.tsx` 的设计语言重实现，新增 `createdAt` 排序与新导航                                      |
+| `MusicUploader` 封面「内嵌封面 / 手动上传封面 / 移除恢复」三态                 | 调整 | 内嵌封面由服务端提取为资产；「更换封面」走资产选择器（`AssetPickerDialog`，MUSIC_COVER）；封面必填                      |
+| DELETE /music/:id 的 `deleteFile` 参数                                         | 拒绝 | 资产生命周期归切片 1；删音乐不动资产，孤儿由资产库 `PENDING_CLEANUP` 治理                                               |
+| 页面内 DTO / Prisma 直连 / Nuxt server 路由                                    | 拒绝 | 走 contracts + Hono 用例 + 受管资产，API 为唯一业务入口                                                                 |
+| 主站 `Track`（id/title/artist/album/src/seconds/cover）                        | 采纳 | `/public/music` 契约与 `activityMusicSelect` 一字不差，切片 4 交接                                                      |
 
 ## 四、数据模型与数据库迁移
 
@@ -88,81 +87,99 @@ model Music {
 
 ```ts
 // 公开读 DTO —— 与主站 `Track`（apps/main/shared/types/activity.d.ts）一字不差
-export const musicTrackSchema = z.object({
-  id: z.number().int().positive(),
-  title: z.string().min(1),
-  artist: z.string(),
-  album: z.string(),
-  src: z.url(),
-  seconds: z.number().int().min(0),
-  cover: z.url(),
-}).strict();
+export const musicTrackSchema = z
+  .object({
+    id: z.number().int().positive(),
+    title: z.string().min(1),
+    artist: z.string(),
+    album: z.string(),
+    src: z.url(),
+    seconds: z.number().int().min(0),
+    cover: z.url(),
+  })
+  .strict();
 export type MusicTrack = z.infer<typeof musicTrackSchema>;
 
 // 资产摘要 —— 供 Admin 跳资产详情
-export const musicAssetSummarySchema = z.object({
-  id: z.number().int().positive(),
-  storageKey: z.string().min(1),
-  deliveryUrl: z.url(),
-}).strict();
+export const musicAssetSummarySchema = z
+  .object({
+    id: z.number().int().positive(),
+    storageKey: z.string().min(1),
+    deliveryUrl: z.url(),
+  })
+  .strict();
 export type MusicAssetSummary = z.infer<typeof musicAssetSummarySchema>;
 
 // 管理 DTO
-export const musicAdminSchema = musicTrackSchema.extend({
-  sourceAssetId: z.number().int().positive().nullable(),
-  coverAssetId: z.number().int().positive().nullable(),
-  activityId: z.number().int().positive().nullable(),   // 只读；关联 UI 在切片 4
-  createdAt: z.iso.datetime(),
-  inActivity: z.boolean(),                              // activityId 非空派生
-  sourceAsset: musicAssetSummarySchema.nullable(),
-  coverAsset: musicAssetSummarySchema.nullable(),
-}).strict();
+export const musicAdminSchema = musicTrackSchema
+  .extend({
+    sourceAssetId: z.number().int().positive().nullable(),
+    coverAssetId: z.number().int().positive().nullable(),
+    activityId: z.number().int().positive().nullable(), // 只读；关联 UI 在切片 4
+    createdAt: z.iso.datetime(),
+    inActivity: z.boolean(), // activityId 非空派生
+    sourceAsset: musicAssetSummarySchema.nullable(),
+    coverAsset: musicAssetSummarySchema.nullable(),
+  })
+  .strict();
 export type MusicAdmin = z.infer<typeof musicAdminSchema>;
 
 // 列表查询/响应
-export const musicListQuerySchema = z.object({
-  search: z.string().max(100).optional(),   // 匹配 title/artist/album
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(20),
-}).strict();
+export const musicListQuerySchema = z
+  .object({
+    search: z.string().max(100).optional(), // 匹配 title/artist/album
+    page: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  })
+  .strict();
 export type MusicListQuery = z.infer<typeof musicListQuerySchema>;
 
-export const musicListDataSchema = z.object({ items: z.array(musicAdminSchema), total, page, pageSize }).strict();
+export const musicListDataSchema = z
+  .object({ items: z.array(musicAdminSchema), total, page, pageSize })
+  .strict();
 export const musicListResponseSchema = apiSuccessSchema(musicListDataSchema);
 
 // 创建/更新 —— seconds 不在输入内（服务端权威）
 // 音源必须受管：`sourceAssetId` 必填（外部音源 URL 绕过资产用例，设计文档禁止）。
 // 封面允许受管或外部 URL（`coverAssetId`/`cover` 二选一，同切片 2 文章封面语义）。
-export const musicCreateInputSchema = z.object({
-  title: z.string().trim().min(1).max(200),
-  artist: z.string().trim().max(200).optional(),
-  album: z.string().trim().max(200).optional(),
-  sourceAssetId: z.number().int().positive(),             // 受管音源（MUSIC_SOURCE），必填
-  coverAssetId: z.number().int().positive().optional(),   // 受管封面（MUSIC_COVER）
-  cover: z.url().optional(),                              // 外部封面 URL；与 coverAssetId 互斥归一
-}).strict();
+export const musicCreateInputSchema = z
+  .object({
+    title: z.string().trim().min(1).max(200),
+    artist: z.string().trim().max(200).optional(),
+    album: z.string().trim().max(200).optional(),
+    sourceAssetId: z.number().int().positive(), // 受管音源（MUSIC_SOURCE），必填
+    coverAssetId: z.number().int().positive().optional(), // 受管封面（MUSIC_COVER）
+    cover: z.url().optional(), // 外部封面 URL；与 coverAssetId 互斥归一
+  })
+  .strict();
 export type MusicCreateInput = z.infer<typeof musicCreateInputSchema>;
 export const musicUpdateInputSchema = musicCreateInputSchema.partial();
 export type MusicUpdateInput = z.infer<typeof musicUpdateInputSchema>;
 
 // 解析端点
-export const musicParseInputSchema = z.object({
-  sourceAssetId: z.number().int().positive(),
-}).strict();
-export const musicParseDataSchema = z.object({
-  title: z.string().min(1),
-  artist: z.string(),
-  album: z.string(),
-  seconds: z.number().int().min(0),
-  src: z.url(),
-  sourceAssetId: z.number().int().positive(),
-  cover: z.url().nullable(),
-  coverAssetId: z.number().int().positive().nullable(),
-}).strict();
+export const musicParseInputSchema = z
+  .object({
+    sourceAssetId: z.number().int().positive(),
+  })
+  .strict();
+export const musicParseDataSchema = z
+  .object({
+    title: z.string().min(1),
+    artist: z.string(),
+    album: z.string(),
+    seconds: z.number().int().min(0),
+    src: z.url(),
+    sourceAssetId: z.number().int().positive(),
+    cover: z.url().nullable(),
+    coverAssetId: z.number().int().positive().nullable(),
+  })
+  .strict();
 export const musicParseResponseSchema = apiSuccessSchema(musicParseDataSchema);
 
 // 公开读 —— 同 Track 形状
-export const musicPublicListDataSchema = z.object({ items: z.array(musicTrackSchema), total, page, pageSize }).strict();
+export const musicPublicListDataSchema = z
+  .object({ items: z.array(musicTrackSchema), total, page, pageSize })
+  .strict();
 export const musicPublicListResponseSchema = apiSuccessSchema(musicPublicListDataSchema);
 export const musicPublicDetailResponseSchema = apiSuccessSchema(musicTrackSchema);
 ```
@@ -184,14 +201,14 @@ export const musicPublicDetailResponseSchema = apiSuccessSchema(musicTrackSchema
 
 **路由表**
 
-| 公开（匿名，挂 `/public/music`）| 管理（ADMIN，挂 `/music`）|
-| --- | --- |
-| `GET /`（Track 列表，分页，createdAt desc）| `POST /parse`（解析音频资产 → 预填）|
-| `GET /:id`（单条 Track）| `POST /`（创建）|
-| | `GET /`（管理列表：+search + inActivity + 资产摘要）|
-| | `GET /:id`（全量含资产摘要）|
-| | `PATCH /:id`（元数据/资产归一编辑）|
-| | `DELETE /:id`（删记录，不动资产）|
+| 公开（匿名，挂 `/public/music`）            | 管理（ADMIN，挂 `/music`）                           |
+| ------------------------------------------- | ---------------------------------------------------- |
+| `GET /`（Track 列表，分页，createdAt desc） | `POST /parse`（解析音频资产 → 预填）                 |
+| `GET /:id`（单条 Track）                    | `POST /`（创建）                                     |
+|                                             | `GET /`（管理列表：+search + inActivity + 资产摘要） |
+|                                             | `GET /:id`（全量含资产摘要）                         |
+|                                             | `PATCH /:id`（元数据/资产归一编辑）                  |
+|                                             | `DELETE /:id`（删记录，不动资产）                    |
 
 **service 要点（沿用 `ArticleService` 的 `$transaction` + `ApiError` 风格）**
 

@@ -11,18 +11,13 @@ interface PreviewClaims {
   revision: number;
 }
 
-const derivationKey = (environment: ApiEnvironment) => {
-  return createHmac(
-    'sha256',
-    Buffer.from(environment.AUTH_ACCESS_TOKEN_SECRET, 'base64url'),
-  )
+const derivationKey = (environment: ApiEnvironment) =>
+  createHmac('sha256', Buffer.from(environment.AUTH_ACCESS_TOKEN_SECRET, 'base64url'))
     .update('grey-flowers:preview-token:1')
     .digest();
-};
 
-const sign = (payload: string, key: Buffer) => {
-  return createHmac('sha256', key).update(payload).digest('base64url');
-};
+const sign = (payload: string, key: Buffer) =>
+  createHmac('sha256', key).update(payload).digest('base64url');
 
 export const createPreviewToken = (
   environment: ApiEnvironment,
@@ -56,16 +51,11 @@ export const verifyPreviewToken = (
   const key = derivationKey(environment);
   const expected = Buffer.from(sign(payload, key), 'base64url');
   const actual = Buffer.from(signature, 'base64url');
-  if (
-    expected.byteLength !== actual.byteLength ||
-    !timingSafeEqual(expected, actual)
-  )
+  if (expected.byteLength !== actual.byteLength || !timingSafeEqual(expected, actual))
     return undefined;
 
   try {
-    const claims = JSON.parse(
-      Buffer.from(payload, 'base64url').toString('utf8'),
-    ) as {
+    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
       exp?: unknown;
       rev?: unknown;
       sub?: unknown;

@@ -1,17 +1,12 @@
-import type {
-  CommentListQuery,
-  CommentReplyInput,
-} from '@grey-flowers/contracts';
-
+import type { CommentListQuery, CommentReplyInput } from '@grey-flowers/contracts';
 import {
   commentAdminResponseSchema,
   commentDeleteResponseSchema,
   commentListResponseSchema,
 } from '@grey-flowers/contracts';
 
-import type { Channel } from '../transport';
-
 import { toSearchParams } from '../shared';
+import type { Channel } from '../transport';
 
 export const createCommentsApi = (channel: Channel) => ({
   list: (query: CommentListQuery, signal?: AbortSignal) =>
@@ -23,9 +18,8 @@ export const createCommentsApi = (channel: Channel) => ({
     channel.post(`/comments/${id}/reply`, commentAdminResponseSchema, {
       json: input,
     }),
-  remove: (id: number) =>
-    channel.delete(`/comments/${id}`, commentDeleteResponseSchema),
-  removeBatch: (ids: number[]) =>
+  remove: (id: number) => channel.delete(`/comments/${id}`, commentDeleteResponseSchema),
+  removeBatch: (ids: Array<number>) =>
     channel.delete('/comments', commentDeleteResponseSchema, {
       json: { ids },
     }),

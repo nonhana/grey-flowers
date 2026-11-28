@@ -1,6 +1,5 @@
-import type { LucideIcon } from 'lucide-react';
-
 import { cn } from 'cn';
+import type { LucideIcon } from 'lucide-react';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { Button } from 'react-aria-components';
@@ -20,13 +19,12 @@ export const ThemeToggle = ({ className }: { className?: string }) => {
   const current = theme;
 
   return (
-    <div
+    <fieldset
       aria-label="主题"
       className={cn(
         'inline-grid grid-cols-3 gap-0.5 rounded-full border border-rule p-0.5',
         className,
       )}
-      role="group"
     >
       {MODES.map(({ icon: Icon, label, mode }) => (
         <Button
@@ -34,8 +32,7 @@ export const ThemeToggle = ({ className }: { className?: string }) => {
           aria-pressed={current === mode}
           className={cn(
             `
-              grid size-7 place-items-center rounded-full transition-colors
-              duration-150
+              grid size-7 place-items-center rounded-full transition-colors duration-150
               [&_svg]:size-3.5
             `,
             current === mode
@@ -51,6 +48,6 @@ export const ThemeToggle = ({ className }: { className?: string }) => {
           <Icon aria-hidden />
         </Button>
       ))}
-    </div>
+    </fieldset>
   );
 };

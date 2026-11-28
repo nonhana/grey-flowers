@@ -1,10 +1,6 @@
 import { z } from 'zod';
 
-import {
-  apiSuccessSchema,
-  nonNegativeIntSchema,
-  positiveIntSchema,
-} from './common';
+import { apiSuccessSchema, nonNegativeIntSchema, positiveIntSchema } from './common';
 
 export const articleCardSchema = z
   .object({
@@ -59,10 +55,7 @@ export const neighborSchema = z
 export type Neighbor = z.infer<typeof neighborSchema>;
 
 /** [prev, next] 对；主站再映射为 { title, path } */
-export const neighborsSchema = z.tuple([
-  neighborSchema.nullable(),
-  neighborSchema.nullable(),
-]);
+export const neighborsSchema = z.tuple([neighborSchema.nullable(), neighborSchema.nullable()]);
 
 export type Neighbors = z.infer<typeof neighborsSchema>;
 
@@ -185,12 +178,9 @@ export type ArticleListAdmin = z.infer<typeof articleListAdminSchema>;
 const slugSchema = z
   .string()
   .trim()
-  .regex(
-    /^\/*[a-z0-9]+(?:-[a-z0-9]+)*$|^\/articles\/[a-z0-9]+(?:-[a-z0-9]+)*$/,
-    {
-      message: '固定链接只能包含小写字母、数字和连字符',
-    },
-  )
+  .regex(/^\/*[a-z0-9]+(?:-[a-z0-9]+)*$|^\/articles\/[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+    message: '固定链接只能包含小写字母、数字和连字符',
+  })
   .max(200);
 
 export const articleCreateInputSchema = z
@@ -251,14 +241,10 @@ export const articleListAdminDataSchema = z
   })
   .strict();
 
-export const articleListAdminResponseSchema = apiSuccessSchema(
-  articleListAdminDataSchema,
-);
+export const articleListAdminResponseSchema = apiSuccessSchema(articleListAdminDataSchema);
 
 export type ArticleListAdminData = z.infer<typeof articleListAdminDataSchema>;
-export type ArticleListAdminResponse = z.infer<
-  typeof articleListAdminResponseSchema
->;
+export type ArticleListAdminResponse = z.infer<typeof articleListAdminResponseSchema>;
 
 export const articleListDataSchema = z
   .object({
@@ -269,25 +255,18 @@ export const articleListDataSchema = z
   })
   .strict();
 
-export const articleListResponseSchema = apiSuccessSchema(
-  articleListDataSchema,
-);
+export const articleListResponseSchema = apiSuccessSchema(articleListDataSchema);
 
 export type ArticleListData = z.infer<typeof articleListDataSchema>;
 export type ArticleListResponse = z.infer<typeof articleListResponseSchema>;
 
-export const articleDetailResponseSchema =
-  apiSuccessSchema(articleDetailSchema);
+export const articleDetailResponseSchema = apiSuccessSchema(articleDetailSchema);
 
 export type ArticleDetailResponse = z.infer<typeof articleDetailResponseSchema>;
 
-export const articleCountDataSchema = z
-  .object({ count: nonNegativeIntSchema })
-  .strict();
+export const articleCountDataSchema = z.object({ count: nonNegativeIntSchema }).strict();
 
-export const articleCountResponseSchema = apiSuccessSchema(
-  articleCountDataSchema,
-);
+export const articleCountResponseSchema = apiSuccessSchema(articleCountDataSchema);
 
 export type ArticleCountData = z.infer<typeof articleCountDataSchema>;
 export type ArticleCountResponse = z.infer<typeof articleCountResponseSchema>;
@@ -298,18 +277,14 @@ export const articleSearchListDataSchema = z
   })
   .strict();
 
-export const articleSearchResponseSchema = apiSuccessSchema(
-  articleSearchListDataSchema,
-);
+export const articleSearchResponseSchema = apiSuccessSchema(articleSearchListDataSchema);
 
 export type ArticleSearchListData = z.infer<typeof articleSearchListDataSchema>;
 export type ArticleSearchResponse = z.infer<typeof articleSearchResponseSchema>;
 
 export const articleNeighborsResponseSchema = apiSuccessSchema(neighborsSchema);
 
-export type ArticleNeighborsResponse = z.infer<
-  typeof articleNeighborsResponseSchema
->;
+export type ArticleNeighborsResponse = z.infer<typeof articleNeighborsResponseSchema>;
 
 export const articleDatesResponseSchema = apiSuccessSchema(articleDatesSchema);
 
@@ -344,16 +319,10 @@ export const articleSnapshotListDataSchema = z
   })
   .strict();
 
-export const articleSnapshotListResponseSchema = apiSuccessSchema(
-  articleSnapshotListDataSchema,
-);
+export const articleSnapshotListResponseSchema = apiSuccessSchema(articleSnapshotListDataSchema);
 
-export type ArticleSnapshotListData = z.infer<
-  typeof articleSnapshotListDataSchema
->;
-export type ArticleSnapshotListResponse = z.infer<
-  typeof articleSnapshotListResponseSchema
->;
+export type ArticleSnapshotListData = z.infer<typeof articleSnapshotListDataSchema>;
+export type ArticleSnapshotListResponse = z.infer<typeof articleSnapshotListResponseSchema>;
 
 export const previewTokenDataSchema = z
   .object({
@@ -362,9 +331,7 @@ export const previewTokenDataSchema = z
   })
   .strict();
 
-export const previewTokenResponseSchema = apiSuccessSchema(
-  previewTokenDataSchema,
-);
+export const previewTokenResponseSchema = apiSuccessSchema(previewTokenDataSchema);
 
 export type PreviewTokenData = z.infer<typeof previewTokenDataSchema>;
 export type PreviewTokenResponse = z.infer<typeof previewTokenResponseSchema>;

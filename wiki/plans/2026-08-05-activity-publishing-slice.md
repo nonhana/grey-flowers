@@ -21,23 +21,23 @@
 
 ## 一、决策记录（本切片定案，2026-08-05 与 Hana 讨论锁定）
 
-| 决策点 | 决定 | 理由 / 备注 |
-| --- | --- | --- |
-| Composer 形态 | **单组件 + AppDialog 统一**（桌面居中宽对话 / 移动全屏 sheet），创建与编辑复用同一 composer | 「最常用=最高频触达」+「多端一致」；`AppDialog` 本身已双端自适应，一份代码 |
-| 动态·图片关系 | **多对多（schema 已是）**：`ActivityImageAsset` 复合主键，一张图片资产可被多条动态引用 | `@@id([activityId, assetId])` 无跨动态排他；`position` 仅限单动态内排序 |
-| 动态·音乐关系 | **多对多（本次新增 `ActivityMusic` 连接表）**，替代 `Music.activityId` 单外键 | Hana 明确「一个音乐可被多个动态引用」；单外键表达不了 |
-| `ActivityMusic` 是否带 position | **不带**。展示顺序按 `music.id ASC` 稳定排序，不做音乐重排 | 与旧行为一致（从未持久化音乐顺序）；未来需要再加列 |
-| `Music.activityId` 处置 | **干净切离**：回填 `ActivityMusic` 后 `DROP COLUMN`，不留双写 | 符合 clean-cutover；避开「删列 vs 双写」不一致 |
-| `musicAdminSchema` 修订 | 去掉只读 `activityId`，**新增 `activityCount: number`**；`inActivity` 保留（= activityCount>0） | 切片 3 的「切片 4 放开 activityId 写」预售被 M2M 推翻，属本切片授权的契约演进；`music-card` 的 `inActivity` 角标不受影响 |
-| 图片输入 | 受管资产（`assetId`）与外部 URL（`url`）**混合有序数组**；`images[]` 存归一后的有序 deliveryUrl/外部 URL | 主站只读 `Activity.images`（裸 URL 数组，允许外部 URL）；外部 URL 不被静默重写（切片 2 纪律）；`ActivityImageAsset.position`=images 下标 |
-| 图片上限 | **9 张**（3×3 网格） | 与主站 PhotoGrid 1/2/3/4 布局兼容；超出禁用附加并提示 |
-| 音乐上限 | **12 首** | 拾取器可管理；无排序 |
-| 正文 | **受限 Markdown 移植**：禁 heading/html/image/table，15 标签白名单 + rehype-sanitize，`remark-mdc:false`、`rehype-raw:false`，8 192 字符上限，空正文 → `contentMarkdown=null` | 原样移植旧 `activity-markdown.ts`；8192 超限由 Zod 拦成 `VALIDATION_FAILED`（不再用 413）|
-| commentCount | **API 计算**（Comment `groupBy path` 只读投影，与主站现逻辑一字不差），公开 DTO 直接带 | 主站 adapter 纯透传、删净 Prisma 直读；评论完整读写仍归切片 5 |
-| 时间契约 | API 返回 ISO；主站 adapter 沿用 `formatDateTimeYmdHms` 转本地 `YYYY-MM-DD hh:mm:ss` | 切片 2 先例；API 契约中性 |
-| 删除语义 | 拒绝旧 `deleteImages` 参数；删动态 = 断音乐连接 + 删记录（级联清 `ActivityImageAsset`），资产留库 | 资产生命周期归切片 1；孤儿由资产库 `PENDING_CLEANUP` 治理 |
-| 导航 | 桌面 rail「内容」组加「动态」；移动 end tab 置换为 **文章/动态/资产/更多**，音乐库入「更多」sheet | 最常用功能保持一级触达 |
-| 明确不做 | 音乐排序/重排、定时/排期发布、草稿/版本/乐观锁（动态短内容编辑即改）、正文内嵌图片（受限 md 拒绝 image 语法）、评论读写、自动化测试框架 | 与内容发布切片刻意区分：动态不建 autosave/快照 |
+| 决策点                          | 决定                                                                                                                                                                          | 理由 / 备注                                                                                                                              |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Composer 形态                   | **单组件 + AppDialog 统一**（桌面居中宽对话 / 移动全屏 sheet），创建与编辑复用同一 composer                                                                                   | 「最常用=最高频触达」+「多端一致」；`AppDialog` 本身已双端自适应，一份代码                                                               |
+| 动态·图片关系                   | **多对多（schema 已是）**：`ActivityImageAsset` 复合主键，一张图片资产可被多条动态引用                                                                                        | `@@id([activityId, assetId])` 无跨动态排他；`position` 仅限单动态内排序                                                                  |
+| 动态·音乐关系                   | **多对多（本次新增 `ActivityMusic` 连接表）**，替代 `Music.activityId` 单外键                                                                                                 | Hana 明确「一个音乐可被多个动态引用」；单外键表达不了                                                                                    |
+| `ActivityMusic` 是否带 position | **不带**。展示顺序按 `music.id ASC` 稳定排序，不做音乐重排                                                                                                                    | 与旧行为一致（从未持久化音乐顺序）；未来需要再加列                                                                                       |
+| `Music.activityId` 处置         | **干净切离**：回填 `ActivityMusic` 后 `DROP COLUMN`，不留双写                                                                                                                 | 符合 clean-cutover；避开「删列 vs 双写」不一致                                                                                           |
+| `musicAdminSchema` 修订         | 去掉只读 `activityId`，**新增 `activityCount: number`**；`inActivity` 保留（= activityCount>0）                                                                               | 切片 3 的「切片 4 放开 activityId 写」预售被 M2M 推翻，属本切片授权的契约演进；`music-card` 的 `inActivity` 角标不受影响                 |
+| 图片输入                        | 受管资产（`assetId`）与外部 URL（`url`）**混合有序数组**；`images[]` 存归一后的有序 deliveryUrl/外部 URL                                                                      | 主站只读 `Activity.images`（裸 URL 数组，允许外部 URL）；外部 URL 不被静默重写（切片 2 纪律）；`ActivityImageAsset.position`=images 下标 |
+| 图片上限                        | **9 张**（3×3 网格）                                                                                                                                                          | 与主站 PhotoGrid 1/2/3/4 布局兼容；超出禁用附加并提示                                                                                    |
+| 音乐上限                        | **12 首**                                                                                                                                                                     | 拾取器可管理；无排序                                                                                                                     |
+| 正文                            | **受限 Markdown 移植**：禁 heading/html/image/table，15 标签白名单 + rehype-sanitize，`remark-mdc:false`、`rehype-raw:false`，8 192 字符上限，空正文 → `contentMarkdown=null` | 原样移植旧 `activity-markdown.ts`；8192 超限由 Zod 拦成 `VALIDATION_FAILED`（不再用 413）                                                |
+| commentCount                    | **API 计算**（Comment `groupBy path` 只读投影，与主站现逻辑一字不差），公开 DTO 直接带                                                                                        | 主站 adapter 纯透传、删净 Prisma 直读；评论完整读写仍归切片 5                                                                            |
+| 时间契约                        | API 返回 ISO；主站 adapter 沿用 `formatDateTimeYmdHms` 转本地 `YYYY-MM-DD hh:mm:ss`                                                                                           | 切片 2 先例；API 契约中性                                                                                                                |
+| 删除语义                        | 拒绝旧 `deleteImages` 参数；删动态 = 断音乐连接 + 删记录（级联清 `ActivityImageAsset`），资产留库                                                                             | 资产生命周期归切片 1；孤儿由资产库 `PENDING_CLEANUP` 治理                                                                                |
+| 导航                            | 桌面 rail「内容」组加「动态」；移动 end tab 置换为 **文章/动态/资产/更多**，音乐库入「更多」sheet                                                                             | 最常用功能保持一级触达                                                                                                                   |
+| 明确不做                        | 音乐排序/重排、定时/排期发布、草稿/版本/乐观锁（动态短内容编辑即改）、正文内嵌图片（受限 md 拒绝 image 语法）、评论读写、自动化测试框架                                       | 与内容发布切片刻意区分：动态不建 autosave/快照                                                                                           |
 
 ## 二、运营结果与完成边界
 
@@ -54,17 +54,17 @@
 
 ## 三、行为清单（旧 nuxt-admin 动态实现的采纳/调整/拒绝）
 
-| 旧行为 / 主站行为 | 处置 | 结论 |
-| --- | --- | --- |
-| 创建：`content ≤8192` + `images: z.url[]` + `musicIds` connect；`publishedAt/editedAt` 走 DB 默认 | 采纳（调整） | 保留字段与 DB 默认语义；`musicIds` 改 M2M 连接表写入；`images` 改 assetId/url 混合 + position；音乐不存在或资产非法 → 明确 `VALIDATION_FAILED`（旧实现 P2025→500）|
-| 受限 Markdown（禁 heading/html/image/table；15 标签白名单；空正文→null） | 采纳 | 逐字移植 `activity-markdown.ts` 到 API `modules/activities/activity-markdown.ts`；8192 由 Zod 拦（400）|
-| 列表：`content` insens 搜索 + `publishedAt desc` + 分页 | 采纳（调整） | 参数对齐项目 `page/pageSize`；音乐给完整 `Track`（旧列表只给 4 字段，现需可点播）|
-| 详情：完整 Activity + music | 采纳（调整） | 管理 DTO 不含 `contentMarkdown`（Admin 不渲染 AST）；公开 DTO 含（渲染需要）|
-| 更新：`musicIds` set:[]→connect；images 整组替换；content 成对写 contentMarkdown | 采纳（调整） | 同语义移入单事务；M2M 改为「删当前连接 + 重建」|
-| 删除 `deleteImages` 参数（删 R2 图） | **拒绝** | 资产生命周期归切片 1；删动态只断连接 + 删记录，图片/音源资产留库 |
-| `z.coerce.boolean` 的 `deleteImages` 布尔陷阱 | 拒绝 | 参数整体移除，无此问题 |
-| 主站 `ActivityItem`（id/content/contentMarkdown/images/music/commentCount/publishedAt/editedAt） | 采纳 | 公开 DTO 逐字段对齐；时间经 adapter 本地化 |
-| 主站 `commentCount` path 约定 `/recently?id=<id>` | 采纳 | API 以同一 `groupBy path` 只读投影计算 |
+| 旧行为 / 主站行为                                                                                 | 处置         | 结论                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 创建：`content ≤8192` + `images: z.url[]` + `musicIds` connect；`publishedAt/editedAt` 走 DB 默认 | 采纳（调整） | 保留字段与 DB 默认语义；`musicIds` 改 M2M 连接表写入；`images` 改 assetId/url 混合 + position；音乐不存在或资产非法 → 明确 `VALIDATION_FAILED`（旧实现 P2025→500） |
+| 受限 Markdown（禁 heading/html/image/table；15 标签白名单；空正文→null）                          | 采纳         | 逐字移植 `activity-markdown.ts` 到 API `modules/activities/activity-markdown.ts`；8192 由 Zod 拦（400）                                                            |
+| 列表：`content` insens 搜索 + `publishedAt desc` + 分页                                           | 采纳（调整） | 参数对齐项目 `page/pageSize`；音乐给完整 `Track`（旧列表只给 4 字段，现需可点播）                                                                                  |
+| 详情：完整 Activity + music                                                                       | 采纳（调整） | 管理 DTO 不含 `contentMarkdown`（Admin 不渲染 AST）；公开 DTO 含（渲染需要）                                                                                       |
+| 更新：`musicIds` set:[]→connect；images 整组替换；content 成对写 contentMarkdown                  | 采纳（调整） | 同语义移入单事务；M2M 改为「删当前连接 + 重建」                                                                                                                    |
+| 删除 `deleteImages` 参数（删 R2 图）                                                              | **拒绝**     | 资产生命周期归切片 1；删动态只断连接 + 删记录，图片/音源资产留库                                                                                                   |
+| `z.coerce.boolean` 的 `deleteImages` 布尔陷阱                                                     | 拒绝         | 参数整体移除，无此问题                                                                                                                                             |
+| 主站 `ActivityItem`（id/content/contentMarkdown/images/music/commentCount/publishedAt/editedAt）  | 采纳         | 公开 DTO 逐字段对齐；时间经 adapter 本地化                                                                                                                         |
+| 主站 `commentCount` path 约定 `/recently?id=<id>`                                                 | 采纳         | API 以同一 `groupBy path` 只读投影计算                                                                                                                             |
 
 ## 四、数据模型与数据库迁移
 
@@ -120,71 +120,93 @@ model ActivityMusic {                     // ← 新增（多对多，无 positi
 import { musicTrackSchema } from './music.js';
 
 // —— 图片输入项：受管资产 或 外部 URL（遗留图片保留，不重写）——
-export const activityImageItemSchema = z.union([
-  z.object({ assetId: z.number().int().positive() }).strict(),
-  z.object({ url: z.url() }).strict(),
-]).describe('受管资产或外部 URL，条目顺序即展示顺序');
+export const activityImageItemSchema = z
+  .union([
+    z.object({ assetId: z.number().int().positive() }).strict(),
+    z.object({ url: z.url() }).strict(),
+  ])
+  .describe('受管资产或外部 URL，条目顺序即展示顺序');
 export type ActivityImageItem = z.infer<typeof activityImageItemSchema>;
 
 // —— 创建输入 ——
-export const activityCreateInputSchema = z.object({
-  content: z.string().max(8192, '动态内容不能超过 8192 个字符').default(''),
-  images: z.array(activityImageItemSchema).max(9, '最多 9 张图片').optional(),
-  musicIds: z.array(z.number().int().positive()).max(12, '最多 12 首音乐').optional(),
-}).strict();
+export const activityCreateInputSchema = z
+  .object({
+    content: z.string().max(8192, '动态内容不能超过 8192 个字符').default(''),
+    images: z.array(activityImageItemSchema).max(9, '最多 9 张图片').optional(),
+    musicIds: z.array(z.number().int().positive()).max(12, '最多 12 首音乐').optional(),
+  })
+  .strict();
 export type ActivityCreateInput = z.infer<typeof activityCreateInputSchema>;
 
-export const activityUpdateInputSchema = z.object({
-  content: z.string().max(8192, '动态内容不能超过 8192 个字符').optional(),
-  images: z.array(activityImageItemSchema).max(9, '最多 9 张图片').optional(),
-  musicIds: z.array(z.number().int().positive()).max(12, '最多 12 首音乐').optional(),
-}).strict();
+export const activityUpdateInputSchema = z
+  .object({
+    content: z.string().max(8192, '动态内容不能超过 8192 个字符').optional(),
+    images: z.array(activityImageItemSchema).max(9, '最多 9 张图片').optional(),
+    musicIds: z.array(z.number().int().positive()).max(12, '最多 12 首音乐').optional(),
+  })
+  .strict();
 export type ActivityUpdateInput = z.infer<typeof activityUpdateInputSchema>;
 
 // —— 管理 DTO（列表/详情同款；Admin 不渲染 AST → 无 contentMarkdown）——
-export const activityImageOutputSchema = z.object({
-  assetId: z.number().int().positive().nullable(),   // 受管资产 id；外部 URL 为 null
-  url: z.url(),                                       // 展示 URL
-}).strict();
-export const activityAdminSchema = z.object({
-  id: z.number().int().positive(),
-  content: z.string(),
-  images: z.array(activityImageOutputSchema),
-  music: z.array(musicTrackSchema),                   // 顺序 = music.id asc
-  publishedAt: z.iso.datetime(),
-  editedAt: z.iso.datetime(),
-}).strict();
+export const activityImageOutputSchema = z
+  .object({
+    assetId: z.number().int().positive().nullable(), // 受管资产 id；外部 URL 为 null
+    url: z.url(), // 展示 URL
+  })
+  .strict();
+export const activityAdminSchema = z
+  .object({
+    id: z.number().int().positive(),
+    content: z.string(),
+    images: z.array(activityImageOutputSchema),
+    music: z.array(musicTrackSchema), // 顺序 = music.id asc
+    publishedAt: z.iso.datetime(),
+    editedAt: z.iso.datetime(),
+  })
+  .strict();
 export type ActivityAdmin = z.infer<typeof activityAdminSchema>;
 
-export const activityListQuerySchema = z.object({
-  search: z.string().max(100).optional(),             // 匹配 content（insensitive）
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(20),
-}).strict();
+export const activityListQuerySchema = z
+  .object({
+    search: z.string().max(100).optional(), // 匹配 content（insensitive）
+    page: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  })
+  .strict();
 export type ActivityListQuery = z.infer<typeof activityListQuerySchema>;
-export const activityListDataSchema = z.object({
-  items: z.array(activityAdminSchema), total: z.number().int().min(0),
-  page: z.number().int().min(1), pageSize: z.number().int().min(1).max(100),
-}).strict();
+export const activityListDataSchema = z
+  .object({
+    items: z.array(activityAdminSchema),
+    total: z.number().int().min(0),
+    page: z.number().int().min(1),
+    pageSize: z.number().int().min(1).max(100),
+  })
+  .strict();
 export const activityListResponseSchema = apiSuccessSchema(activityListDataSchema);
 export const activityAdminResponseSchema = apiSuccessSchema(activityAdminSchema);
 
 // —— 公开 DTO（主站 ActivityItem 逐字段对齐；列表与详情同款，因首页横轨把列表项直接喂详情弹窗渲染 markdown）——
-export const activityPublicSchema = z.object({
-  id: z.number().int().positive(),
-  content: z.string(),
-  contentMarkdown: z.any().nullable(),                // mdc AST（hast body/data/...）Json 透传
-  images: z.array(z.url()),                           // 裸 URL 数组（主站唯一读源）
-  music: z.array(musicTrackSchema),
-  commentCount: z.number().int().min(0),
-  publishedAt: z.iso.datetime(),
-  editedAt: z.iso.datetime(),
-}).strict();
+export const activityPublicSchema = z
+  .object({
+    id: z.number().int().positive(),
+    content: z.string(),
+    contentMarkdown: z.any().nullable(), // mdc AST（hast body/data/...）Json 透传
+    images: z.array(z.url()), // 裸 URL 数组（主站唯一读源）
+    music: z.array(musicTrackSchema),
+    commentCount: z.number().int().min(0),
+    publishedAt: z.iso.datetime(),
+    editedAt: z.iso.datetime(),
+  })
+  .strict();
 export type ActivityPublic = z.infer<typeof activityPublicSchema>;
-export const activityPublicListDataSchema = z.object({
-  items: z.array(activityPublicSchema), total: z.number().int().min(0),
-  page: z.number().int().min(1), pageSize: z.number().int().min(1).max(100),
-}).strict();
+export const activityPublicListDataSchema = z
+  .object({
+    items: z.array(activityPublicSchema),
+    total: z.number().int().min(0),
+    page: z.number().int().min(1),
+    pageSize: z.number().int().min(1).max(100),
+  })
+  .strict();
 export const activityPublicListResponseSchema = apiSuccessSchema(activityPublicListDataSchema);
 export const activityPublicResponseSchema = apiSuccessSchema(activityPublicSchema);
 ```
@@ -210,13 +232,13 @@ export const activityPublicResponseSchema = apiSuccessSchema(activityPublicSchem
 
 **路由表**
 
-| 管理（ADMIN，挂 `/activities`） | 公开（匿名，挂 `/public/activities`） |
-| --- | --- |
-| `POST /`（创建） | `GET /list?page&pageSize`（`ActivityItem[]`，publishedAt desc, id desc） |
-| `GET /`（列表：+search content + 分页） | `GET /:id`（单条，404） |
-| `GET /:id`（详情） | |
-| `PATCH /:id`（编辑：content/images/musicIds 各自可选整组替换） | |
-| `DELETE /:id`（删记录 + 断音乐连接；不动资产） | |
+| 管理（ADMIN，挂 `/activities`）                                | 公开（匿名，挂 `/public/activities`）                                    |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `POST /`（创建）                                               | `GET /list?page&pageSize`（`ActivityItem[]`，publishedAt desc, id desc） |
+| `GET /`（列表：+search content + 分页）                        | `GET /:id`（单条，404）                                                  |
+| `GET /:id`（详情）                                             |                                                                          |
+| `PATCH /:id`（编辑：content/images/musicIds 各自可选整组替换） |                                                                          |
+| `DELETE /:id`（删记录 + 断音乐连接；不动资产）                 |                                                                          |
 
 **service 要点（沿用 `ArticleService`/`MusicService` 的 `$transaction` + `ApiError` 风格）**
 
@@ -366,14 +388,14 @@ export const activityPublicResponseSchema = apiSuccessSchema(activityPublicSchem
 
 实机测试反馈：发布动态的 UI/UX 远未达到「类推特」的轻量自然标准。本切片 §一「Composer 形态：单组件 + AppDialog 统一」被推翻重做，动态发布是新上升的 UX 优先区，主体在 **apps/admin**。设计决策变更如下，其余（资产正确性、正文受限 Markdown、公开/管理分离、迁移、主站薄适配）保持 §一原定案：
 
-| 原定案（§一） | 二期重设计 | 理由 |
-| --- | --- | --- |
-| Composer：AppDialog 统一（移动端全屏 sheet） | **整页路由，全端一码**：`/activities/new` 与 `/activities/$activityId/edit`（`fullBleed`） | sheet/抽屉违背「像发推」；整页=移动端全屏、桌面端居中纸面，状态不丢、浏览器返回可用 |
-| 移动端发布入口：动态页内 FAB + 壳层文章 FAB 并存 | **统一圆形悬浮发布菜单**（`app/shell/compose-menu.tsx`）：右下角单一圆形 +，展开丝滑弹出两个纯图标圆形（发布动态 `PenLine` / 发布文章 `SquarePen`），仅移动端显示 | 入口收敛为一处，最频繁动作一级触达 |
-| 正文：auto-grow textarea | **沿用文章编辑 CodeMirror**（`activity-editor.tsx`）：同 `paperTheme`/`paperHighlight`，受限工具栏（加粗/斜体/链接/无序/有序/引用/代码），禁标题/表格/图片（schema 白名单一致）；Cmd/Ctrl+Enter 发布（DOM 层高优先级拦截——`Mod-Enter` keymap 在本构建产物不命中，见风险） | 编辑体验对齐文章 |
-| 图片：自研 onDrop / 原生 file input | **`react-dropzone@20`** 承接整页的图片投放（拖入任意位置即传 `ACTIVITY_IMAGE`，不再被浏览器接管）；投放遮罩用根元素 enter/leave 自追踪（dropzone 的 `isDragActive` 只在 dragleave 复位，drop 后会卡住） | 成熟组件库；CODE_STYLE 禁造轮子 |
-| 图片：仅直传 | **从资产库选 + 弹窗内直传**：复用 `AssetPickerDialog`（`purpose="ACTIVITY_IMAGE"`），新增可选 `onDone`/`selectionCount` 页脚（完成（已选 N））供多选 | 与音乐一致的资产选取体验，消除割裂 |
-| 动画实现 | `motion` 的挂载期初始动画在 React Compiler 下会被跳过（AnimatePresence 新挂载卡在 initial、退出卡住不卸载）。菜单改**常驻 DOM + animate 切换**（绝对定位，收起不占布局）；投放遮罩不用 AnimatePresence | 实测 A/B |
+| 原定案（§一）                                    | 二期重设计                                                                                                                                                                                                                                                                | 理由                                                                                |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Composer：AppDialog 统一（移动端全屏 sheet）     | **整页路由，全端一码**：`/activities/new` 与 `/activities/$activityId/edit`（`fullBleed`）                                                                                                                                                                                | sheet/抽屉违背「像发推」；整页=移动端全屏、桌面端居中纸面，状态不丢、浏览器返回可用 |
+| 移动端发布入口：动态页内 FAB + 壳层文章 FAB 并存 | **统一圆形悬浮发布菜单**（`app/shell/compose-menu.tsx`）：右下角单一圆形 +，展开丝滑弹出两个纯图标圆形（发布动态 `PenLine` / 发布文章 `SquarePen`），仅移动端显示                                                                                                         | 入口收敛为一处，最频繁动作一级触达                                                  |
+| 正文：auto-grow textarea                         | **沿用文章编辑 CodeMirror**（`activity-editor.tsx`）：同 `paperTheme`/`paperHighlight`，受限工具栏（加粗/斜体/链接/无序/有序/引用/代码），禁标题/表格/图片（schema 白名单一致）；Cmd/Ctrl+Enter 发布（DOM 层高优先级拦截——`Mod-Enter` keymap 在本构建产物不命中，见风险） | 编辑体验对齐文章                                                                    |
+| 图片：自研 onDrop / 原生 file input              | **`react-dropzone@20`** 承接整页的图片投放（拖入任意位置即传 `ACTIVITY_IMAGE`，不再被浏览器接管）；投放遮罩用根元素 enter/leave 自追踪（dropzone 的 `isDragActive` 只在 dragleave 复位，drop 后会卡住）                                                                   | 成熟组件库；CODE_STYLE 禁造轮子                                                     |
+| 图片：仅直传                                     | **从资产库选 + 弹窗内直传**：复用 `AssetPickerDialog`（`purpose="ACTIVITY_IMAGE"`），新增可选 `onDone`/`selectionCount` 页脚（完成（已选 N））供多选                                                                                                                      | 与音乐一致的资产选取体验，消除割裂                                                  |
+| 动画实现                                         | `motion` 的挂载期初始动画在 React Compiler 下会被跳过（AnimatePresence 新挂载卡在 initial、退出卡住不卸载）。菜单改**常驻 DOM + animate 切换**（绝对定位，收起不占布局）；投放遮罩不用 AnimatePresence                                                                    | 实测 A/B                                                                            |
 
 ### 验收证据（1440×900 与 375×780，本地 dev 库 + API）
 

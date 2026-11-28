@@ -1,62 +1,63 @@
-import type { ArticleSearchItem } from '@grey-flowers/contracts'
+import type { ArticleSearchItem } from '@grey-flowers/contracts';
 
-export function useArticleSearch() {
-  const apiClient = useApiClient()
-  const results = ref<ArticleSearchItem[]>([])
-  const loading = ref(false)
-  const error = ref<string | null>(null)
-  let activeRequestId = 0
+export const useArticleSearch = () => {
+  const apiClient = useApiClient();
+  const results = ref<Array<ArticleSearchItem>>([]);
+  const loading = ref(false);
+  const error = ref<string | null>(null);
+  let activeRequestId = 0;
 
-  function reset() {
-    activeRequestId += 1
-    results.value = []
-    loading.value = false
-    error.value = null
-  }
+  const reset = () => {
+    activeRequestId += 1;
+    results.value = [];
+    loading.value = false;
+    error.value = null;
+  };
 
-  async function search(query: string) {
-    const requestId = ++activeRequestId
+  const search = async (query: string) => {
+    const requestId = ++activeRequestId;
     if (!query) {
-      reset()
-      return
+      reset();
+      return;
     }
 
-    loading.value = true
-    error.value = null
+    loading.value = true;
+    error.value = null;
 
     try {
-      const response = await apiClient.mainRequest<ArticleSearchItem[]>('/api/articles/search', {
-        query: { q: query },
-      })
+      const response = await apiClient.mainRequest<Array<ArticleSearchItem>>(
+        '/api/articles/search',
+        {
+          query: { q: query },
+        },
+      );
 
       if (requestId !== activeRequestId) {
-        return
+        return;
       }
 
       if (!response.success) {
-        results.value = []
-        error.value = response.statusMessage || '搜索失败，请稍后重试。'
-        return
+        results.value = [];
+        error.value = response.statusMessage || '搜索失败，请稍后重试。';
+        return;
       }
 
-      results.value = response.payload ?? []
-    }
-    catch (fetchError) {
-      console.error('[ArticleSearch] search error:', fetchError)
+      results.value = response.payload ?? [];
+    } catch (fetchError) {
+      console.error('[ArticleSearch] search error:', fetchError);
 
       if (requestId !== activeRequestId) {
-        return
+        return;
       }
 
-      results.value = []
-      error.value = '搜索失败，请稍后重试。'
-    }
-    finally {
+      results.value = [];
+      error.value = '搜索失败，请稍后重试。';
+    } finally {
       if (requestId === activeRequestId) {
-        loading.value = false
+        loading.value = false;
       }
     }
-  }
+  };
 
   return {
     results: shallowReadonly(results),
@@ -64,5 +65,5 @@ export function useArticleSearch() {
     error: shallowReadonly(error),
     search,
     reset,
-  }
-}
+  };
+};

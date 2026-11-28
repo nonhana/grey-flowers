@@ -1,1 +1,1 @@
-export type DropdownCommand = string | number | object
+export type DropdownCommand = string | number | object;

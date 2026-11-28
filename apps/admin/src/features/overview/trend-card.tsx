@@ -1,8 +1,4 @@
-import type {
-  OverviewTrendDays,
-  OverviewTrendMetric,
-} from '@grey-flowers/contracts';
-
+import type { OverviewTrendDays, OverviewTrendMetric } from '@grey-flowers/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { CloudOff } from 'lucide-react';
@@ -15,7 +11,7 @@ import { EmptyState, Skeleton } from '@/ui/feedback';
 import { FilterChip } from '@/ui/form';
 import { Panel, SectionLabel } from '@/ui/surface';
 
-const METRIC_OPTIONS: readonly OverviewTrendMetric[] = [
+const METRIC_OPTIONS: ReadonlyArray<OverviewTrendMetric> = [
   'articles',
   'comments',
   'activities',
@@ -36,7 +32,7 @@ const METRIC_UNITS: Record<OverviewTrendMetric, string> = {
   users: '人',
 };
 
-const DAYS_OPTIONS: readonly OverviewTrendDays[] = ['7', '14', '30'];
+const DAYS_OPTIONS: ReadonlyArray<OverviewTrendDays> = ['7', '14', '30'];
 
 const PlotSkeleton = () => (
   <div aria-hidden className="flex min-h-0 flex-1 flex-col gap-2.5">
@@ -58,9 +54,7 @@ const PlotSkeleton = () => (
 export const TrendCard = ({ className }: { className?: string }) => {
   const [metric, setMetric] = useState<OverviewTrendMetric>('articles');
   const [days, setDays] = useState<OverviewTrendDays>('14');
-  const { data, error, isPending, refetch } = useQuery(
-    overviewTrendOptions({ days, metric }),
-  );
+  const { data, error, isPending, refetch } = useQuery(overviewTrendOptions({ days, metric }));
 
   return (
     <Panel
@@ -91,11 +85,7 @@ export const TrendCard = ({ className }: { className?: string }) => {
           ))}
           <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-rule" />
           {DAYS_OPTIONS.map((option) => (
-            <FilterChip
-              isSelected={days === option}
-              key={option}
-              onPress={() => setDays(option)}
-            >
+            <FilterChip isSelected={days === option} key={option} onPress={() => setDays(option)}>
               {option} 天
             </FilterChip>
           ))}
@@ -113,14 +103,14 @@ export const TrendCard = ({ className }: { className?: string }) => {
           >
             无法加载趋势，请稍后重试。
           </EmptyState>
-        ) : data ? (
+        ) : (
           <TrendPlot
             ariaLabel={`近 ${data.days} 天${METRIC_LABELS[data.metric]}逐日新增，共 ${data.total} ${METRIC_UNITS[data.metric]}。用左右方向键逐日读数。`}
             key={`${data.metric}|${data.days}`}
             points={data.points}
             unit={METRIC_UNITS[data.metric]}
           />
-        ) : null}
+        )}
       </div>
     </Panel>
   );

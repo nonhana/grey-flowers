@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { articlePageData } from '#shared/data/meta'
+import { articlePageData } from '#shared/data/meta';
 
 definePageMeta({
   name: 'articles',
-})
+});
 
 useHead({
   title: articlePageData.title,
@@ -13,7 +13,7 @@ useHead({
       content: articlePageData.description,
     },
   ],
-})
+});
 </script>
 
 <template>

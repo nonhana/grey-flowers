@@ -1,9 +1,8 @@
-/* oxlint-disable no-use-before-define */
-import bcrypt from 'bcryptjs';
 import { createHash, randomUUID } from 'node:crypto';
 
-import type { Prisma } from '../src/index.ts';
+import { hash } from 'bcryptjs';
 
+import type { Prisma } from '../src/index.ts';
 import { createPrismaClient } from '../src/index.ts';
 import { isLocalDatabaseUrl } from './guard-local-db.mts';
 
@@ -41,9 +40,9 @@ const run = async () => {
   const prisma = createPrismaClient(url);
 
   try {
-    const adminPasswordHash = await bcrypt.hash('20021209xiang', PASSWORD_COST);
+    const adminPasswordHash = await hash('20021209xiang', PASSWORD_COST);
     // 所有非管理员用户复用同一个哈希（假造数据，无需每人生成）。
-    const userPasswordHash = await bcrypt.hash('seed-password', PASSWORD_COST);
+    const userPasswordHash = await hash('seed-password', PASSWORD_COST);
 
     await prisma.$transaction(async (tx) => {
       // ---------- 清空（外键逆序；保证幂等，可反复执行） ----------
@@ -129,64 +128,37 @@ const run = async () => {
 
       // category-covers：IMAGE
       for (let i = 0; i < COUNTS.assetsCategoryCover; i += 1) {
-        assetRecords.push(
-          imageAsset(i % regularUserIds.length, regularUserIds, i),
-        );
+        assetRecords.push(imageAsset(i % regularUserIds.length, regularUserIds, i));
       }
       // article-covers：IMAGE
       for (let i = 0; i < COUNTS.assetsArticleCover; i += 1) {
         const status = i % 50 === 0 ? 'PENDING_CLEANUP' : 'AVAILABLE';
-        assetRecords.push(
-          imageAsset(i % regularUserIds.length, regularUserIds, i, status),
-        );
+        assetRecords.push(imageAsset(i % regularUserIds.length, regularUserIds, i, status));
       }
       // article-inline：IMAGE（含一部分 DELETED 覆盖状态筛选）
       for (let i = 0; i < COUNTS.assetsArticleInline; i += 1) {
-        const status =
-          i % 60 === 0
-            ? 'DELETED'
-            : i % 30 === 0
-              ? 'PENDING_CLEANUP'
-              : 'AVAILABLE';
-        assetRecords.push(
-          imageAsset(i % regularUserIds.length, regularUserIds, i, status),
-        );
+        const status = i % 60 === 0 ? 'DELETED' : i % 30 === 0 ? 'PENDING_CLEANUP' : 'AVAILABLE';
+        assetRecords.push(imageAsset(i % regularUserIds.length, regularUserIds, i, status));
       }
       // activity-images：IMAGE
       for (let i = 0; i < COUNTS.assetsActivityImage; i += 1) {
-        assetRecords.push(
-          imageAsset(i % regularUserIds.length, regularUserIds, i),
-        );
+        assetRecords.push(imageAsset(i % regularUserIds.length, regularUserIds, i));
       }
       // music-covers：IMAGE
       for (let i = 0; i < COUNTS.assetsMusicCover; i += 1) {
-        assetRecords.push(
-          imageAsset(i % regularUserIds.length, regularUserIds, i),
-        );
+        assetRecords.push(imageAsset(i % regularUserIds.length, regularUserIds, i));
       }
       // music-sources：AUDIO
       for (let i = 0; i < COUNTS.assetsMusicSource; i += 1) {
-        assetRecords.push(
-          audioAsset(i % regularUserIds.length, regularUserIds, i),
-        );
+        assetRecords.push(audioAsset(i % regularUserIds.length, regularUserIds, i));
       }
       // 每个 bucket 末尾追加若干「无引用」资产，供删除场景（非 409）验证。
       for (let i = 0; i < 8; i += 1) {
         assetRecords.push(
-          imageAsset(
-            i % regularUserIds.length,
-            regularUserIds,
-            9000 + i,
-            'AVAILABLE',
-          ),
+          imageAsset(i % regularUserIds.length, regularUserIds, 9000 + i, 'AVAILABLE'),
         );
         assetRecords.push(
-          imageAsset(
-            i % regularUserIds.length,
-            regularUserIds,
-            9100 + i,
-            'AVAILABLE',
-          ),
+          imageAsset(i % regularUserIds.length, regularUserIds, 9100 + i, 'AVAILABLE'),
         );
       }
 
@@ -198,21 +170,15 @@ const run = async () => {
         })
       ).map((row) => row.id);
       // 按创建顺序切出各用途区段 id。
-      const slice = (from: number, length: number) =>
-        assetIds.slice(from, from + length);
+      const slice = (from: number, length: number) => assetIds.slice(from, from + length);
       const categoryCoverIds = slice(0, COUNTS.assetsCategoryCover);
-      const articleCoverIds = slice(
-        COUNTS.assetsCategoryCover,
-        COUNTS.assetsArticleCover,
-      );
+      const articleCoverIds = slice(COUNTS.assetsCategoryCover, COUNTS.assetsArticleCover);
       const articleInlineIds = slice(
         COUNTS.assetsCategoryCover + COUNTS.assetsArticleCover,
         COUNTS.assetsArticleInline,
       );
       const activityImageIds = slice(
-        COUNTS.assetsCategoryCover +
-          COUNTS.assetsArticleCover +
-          COUNTS.assetsArticleInline,
+        COUNTS.assetsCategoryCover + COUNTS.assetsArticleCover + COUNTS.assetsArticleInline,
         COUNTS.assetsActivityImage,
       );
       const musicCoverIds = slice(
@@ -332,16 +298,14 @@ const run = async () => {
         }
       });
       const articleTagRows = [...articleTagPairs];
-      const tagChunks: string[] = [];
+      const tagChunks: Array<string> = [];
       for (let offset = 0; offset < articleTagRows.length; offset += 2000) {
         const chunk = articleTagRows.slice(offset, offset + 2000);
         tagChunks.push(
           `INSERT INTO "_ArticleTags" ("A","B") VALUES (${chunk.join('),(')}) ON CONFLICT DO NOTHING`,
         );
       }
-      await Promise.all(
-        tagChunks.map((statement) => tx.$executeRawUnsafe(statement)),
-      );
+      await Promise.all(tagChunks.map((statement) => tx.$executeRawUnsafe(statement)));
 
       // ---------- Category / Tag 的 articleCount 物化列 ----------
       // 这一列由 taxonomy 事务按 count(articles) 维护，口径是「全部文章（含草稿）」。
@@ -391,7 +355,7 @@ const run = async () => {
 
       // ---------- ArticleInlineAsset ----------
       const inlineRows: Array<{ articleId: number; assetId: number }> = [];
-      inlineExtraIds.concat(articleInlineIds).forEach((assetId, i) => {
+      [...inlineExtraIds, ...articleInlineIds].forEach((assetId, i) => {
         inlineRows.push({
           articleId: articleIds[i % articleIds.length],
           assetId,
@@ -413,8 +377,7 @@ const run = async () => {
         album: i % 20 === 0 ? '' : MUSIC_ALBUMS[i % MUSIC_ALBUMS.length],
         artist: i % 20 === 10 ? '' : MUSIC_ARTISTS[i % MUSIC_ARTISTS.length],
         cover: musicCover(musicCoverIds[i % musicCoverIds.length]),
-        coverAssetId:
-          i % 5 === 0 ? null : musicCoverIds[i % musicCoverIds.length],
+        coverAssetId: i % 5 === 0 ? null : musicCoverIds[i % musicCoverIds.length],
         createdAt: spreadDate(i, 800),
       }));
       await tx.music.createMany({ data: musicRows });
@@ -426,18 +389,15 @@ const run = async () => {
       ).map((row) => row.id);
 
       // ---------- Activity ----------
-      const activityRows = Array.from(
-        { length: COUNTS.activities },
-        (_, i) => ({
-          content: activityBody(i),
-          images: Array.from({ length: 1 + (i % 3) }, (_, k) =>
-            coverUrl(activityImageIds[(i * 3 + k) % activityImageIds.length]),
-          ),
-          // 约每 4 条动态取 1 条落在近 30 天窗口（趋势图/动态 last30d 可见）。
-          publishedAt: i % 7 === 0 ? recentDate(i) : spreadDate(i, 900),
-          contentMarkdown: { type: 'root', children: [] },
-        }),
-      );
+      const activityRows = Array.from({ length: COUNTS.activities }, (_, i) => ({
+        content: activityBody(i),
+        images: Array.from({ length: 1 + (i % 3) }, (_img, k) =>
+          coverUrl(activityImageIds[(i * 3 + k) % activityImageIds.length]),
+        ),
+        // 约每 4 条动态取 1 条落在近 30 天窗口（趋势图/动态 last30d 可见）。
+        publishedAt: i % 7 === 0 ? recentDate(i) : spreadDate(i, 900),
+        contentMarkdown: { type: 'root', children: [] },
+      }));
       await tx.activity.createMany({ data: activityRows });
       const activityIds = (
         await tx.activity.findMany({
@@ -447,8 +407,7 @@ const run = async () => {
       ).map((row) => row.id);
 
       // ---------- ActivityMusic ----------
-      const activityMusicRows: Array<{ activityId: number; musicId: number }> =
-        [];
+      const activityMusicRows: Array<{ activityId: number; musicId: number }> = [];
       activityIds.forEach((activityId, i) => {
         const trackCount = 1 + (i % 3);
         for (let k = 0; k < trackCount; k += 1) {
@@ -474,8 +433,7 @@ const run = async () => {
         for (let position = 0; position < imageCount; position += 1) {
           activityImageRows.push({
             activityId,
-            assetId:
-              activityImageIds[(i * 4 + position) % activityImageIds.length],
+            assetId: activityImageIds[(i * 4 + position) % activityImageIds.length],
             position,
           });
         }
@@ -494,7 +452,7 @@ const run = async () => {
         path: string;
         contentMarkdown: Prisma.InputJsonValue;
       }> = [];
-      const parentIds: number[] = [];
+      const parentIds: Array<number> = [];
 
       for (let i = 0; i < COUNTS.commentsParent; i += 1) {
         const articleId = articleIds[i % articleIds.length];
@@ -535,8 +493,7 @@ const run = async () => {
         const parentId = parentIds[i % parentIds.length];
         const articleIndex = (i * 5) % totalArticles;
         const authorId = regularUserIds[(i * 5 + 1) % regularUserIds.length];
-        const replyToUserId =
-          regularUserIds[(i * 7 + 2) % regularUserIds.length];
+        const replyToUserId = regularUserIds[(i * 7 + 2) % regularUserIds.length];
         const replyToCommentId = parentId;
         childRows.push({
           content: commentBody(CHILD_COMMENT_OPENERS, i),
@@ -595,13 +552,9 @@ const run = async () => {
             userId,
             refreshSecretHash: randomUUID(),
             expiresAt: new Date(Date.now() + 30 * 24 * 3600_000),
-            revokedAt: revoked
-              ? new Date(Date.now() - 10 * 24 * 3600_000)
-              : null,
+            revokedAt: revoked ? new Date(Date.now() - 10 * 24 * 3600_000) : null,
             revokeReason: revoked
-              ? (['LOGOUT', 'PASSWORD_CHANGED', 'ROLE_CHANGED'] as const)[
-                  (i + k) % 3
-                ]
+              ? (['LOGOUT', 'PASSWORD_CHANGED', 'ROLE_CHANGED'] as const)[(i + k) % 3]
               : null,
           });
         }
@@ -645,20 +598,11 @@ const run = async () => {
   }
 };
 
-run().catch((error: unknown) => {
-  process.stderr.write(
-    `${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`,
-  );
-  process.exitCode = 1;
-});
-
 // ==================== 工具函数 ====================
 
 const avatarUrl = (email: string) => {
-  const hash = createHash('sha256')
-    .update(email.trim().toLowerCase())
-    .digest('hex');
-  return `https://weavatar.com/avatar/${hash}`;
+  const digest = createHash('sha256').update(email.trim().toLowerCase()).digest('hex');
+  return `https://weavatar.com/avatar/${digest}`;
 };
 
 const spreadDate = (index: number, rangeDays: number): Date => {
@@ -683,8 +627,7 @@ const recentDate = (index: number, windowDays = 30): Date => {
   return date;
 };
 
-const futureDate = (index: number): Date =>
-  new Date(Date.now() + 86_400_000 * (1 + (index % 30)));
+const futureDate = (index: number): Date => new Date(Date.now() + 86_400_000 * (1 + (index % 30)));
 
 /**
  * 长尾抽样表：第 k 项权重 ≈ base/(k+1)，展开成可 `i % length` 取用的下标数组。
@@ -693,16 +636,14 @@ const futureDate = (index: number): Date =>
  * 「内容构成」排行会是一排等长的条 —— 读起来跟坏掉没有区别。
  * 真实博客的分类/标签本来就是齐夫分布，造数照着来才验得动排序与排行。
  */
-const longTailPicks = (size: number, base: number): number[] =>
-  Array.from({ length: size }, (_, k) => Math.ceil(base / (k + 1))).flatMap(
-    (weight, k) => Array.from({ length: weight }, () => k),
+const longTailPicks = (size: number, base: number): Array<number> =>
+  Array.from({ length: size }, (_, k) => Math.ceil(base / (k + 1))).flatMap((weight, k) =>
+    Array.from<number>({ length: weight }).fill(k),
   );
 
-const coverUrl = (assetId: number) =>
-  `https://img.example.com/seed/${assetId}.jpg`;
+const coverUrl = (assetId: number) => `https://img.example.com/seed/${assetId}.jpg`;
 
-const musicCover = (assetId: number) =>
-  `https://img.example.com/seed/${assetId}.jpg`;
+const musicCover = (assetId: number) => `https://img.example.com/seed/${assetId}.jpg`;
 
 const seedKeyPrefix = () => {
   const now = new Date();
@@ -711,7 +652,7 @@ const seedKeyPrefix = () => {
 
 const imageAsset = (
   seedIndex: number,
-  ownerIds: number[],
+  ownerIds: Array<number>,
   i: number,
   status: 'AVAILABLE' | 'PENDING_CLEANUP' | 'DELETED' = 'AVAILABLE',
 ) => {
@@ -727,12 +668,11 @@ const imageAsset = (
     status,
     createdById: ownerIds[seedIndex % ownerIds.length],
     createdAt: spreadDate(i, 900),
-    deletedAt:
-      status === 'DELETED' ? new Date(Date.now() - 5 * 86_400_000) : null,
+    deletedAt: status === 'DELETED' ? new Date(Date.now() - 5 * 86_400_000) : null,
   };
 };
 
-const audioAsset = (seedIndex: number, ownerIds: number[], i: number) => ({
+const audioAsset = (seedIndex: number, ownerIds: Array<number>, i: number) => ({
   storageKey: `${seedKeyPrefix()}/${randomUUID()}.mp3`,
   mediaType: 'AUDIO' as const,
   mimeType: ['audio/mpeg', 'audio/flac', 'audio/ogg'][i % 3],
@@ -867,7 +807,7 @@ const BODY_SNIPPETS = [
 ] as const;
 
 const articleBody = (i: number, part = 0): string => {
-  const paragraphs: string[] = [];
+  const paragraphs: Array<string> = [];
   paragraphs.push(`# ${articleTitle(i)}\n`);
   paragraphs.push(`${PARAGRAPH_HEAD[i % PARAGRAPH_HEAD.length]}\n`);
   const count = 8 + (i % 6);
@@ -882,9 +822,7 @@ const articleBody = (i: number, part = 0): string => {
       paragraphs.push('```ts\nconst result = compute(input);\n```\n');
     }
     if (p % 4 === 2) {
-      paragraphs.push(
-        '- 要点一：保持简单\n- 要点二：先度量\n- 要点三：再优化\n',
-      );
+      paragraphs.push('- 要点一：保持简单\n- 要点二：先度量\n- 要点三：再优化\n');
     }
   }
   if (part > 0) {
@@ -939,10 +877,12 @@ const COMMENT_TAIL = [
   '期待下一篇。',
 ] as const;
 
-const commentBody = (openers: readonly string[], i: number): string => {
+const TRAILING_PERIOD_RE = /。$/;
+
+const commentBody = (openers: ReadonlyArray<string>, i: number): string => {
   const opener = openers[i % openers.length];
   const topic = BODY_SNIPPETS[(i * 3) % BODY_SNIPPETS.length];
-  return `${opener}「${topic.replace(/。$/, '')}」的心得。再多说几句：${COMMENT_TAIL[i % COMMENT_TAIL.length]}`;
+  return `${opener}「${topic.replace(TRAILING_PERIOD_RE, '')}」的心得。再多说几句：${COMMENT_TAIL[i % COMMENT_TAIL.length]}`;
 };
 
 const MUSIC_TITLES = [
@@ -977,13 +917,13 @@ const MUSIC_ARTISTS = [
   '回声计划',
 ] as const;
 
-const MUSIC_ALBUMS = [
-  '四季',
-  '旅人',
-  '回声',
-  '留白',
-  '浮光',
-  '经纬',
-  '潮汐',
-  '扉页',
-] as const;
+const MUSIC_ALBUMS = ['四季', '旅人', '回声', '留白', '浮光', '经纬', '潮汐', '扉页'] as const;
+
+try {
+  await run();
+} catch (error: unknown) {
+  process.stderr.write(
+    `${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`,
+  );
+  process.exitCode = 1;
+}

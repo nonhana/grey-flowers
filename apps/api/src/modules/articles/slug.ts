@@ -34,7 +34,9 @@ export const slugifyTitle = (title: string): string => {
  * `slugSchema` 都放行）归一为文章路径 `/articles/<slug>`。
  * 已带 `articles/` 前缀的不再叠加，其余层级斜杠压成连字符。
  */
+const ARTICLES_PREFIX_RE = /^articles\/+/;
+
 export const normalizeArticleTo = (slug: string): string => {
-  const bare = slug.replace(/^\/+|\/+$/g, '').replace(/^articles\/+/, '');
+  const bare = slug.replace(/^\/+|\/+$/g, '').replace(ARTICLES_PREFIX_RE, '');
   return `/articles/${bare.replace(/\/+/g, '-')}`;
 };

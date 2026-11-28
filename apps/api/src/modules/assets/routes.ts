@@ -8,7 +8,6 @@ import { Hono } from 'hono';
 
 import type { AppDependencies } from '@/bootstrap/dependencies';
 import type { ApiEnvironment } from '@/http/context';
-
 import { createSuccess } from '@/http/errors';
 import { adminGuard } from '@/http/middleware/admin-guard';
 import { parseBody, parseId, parseQuery } from '@/lib/parser';
@@ -27,10 +26,7 @@ export const createAssetRoutes = (dependencies: AppDependencies) => {
   /** 直传第三步：PUT 完成后回执，服务端 HEAD 校验并落库。 */
   routes.post('/confirm', principal, admin, async (context) => {
     const input = await parseBody(context.req.raw, assetConfirmInputSchema);
-    const asset = await dependencies.assets.confirmUpload(
-      context.get('principal').userId,
-      input,
-    );
+    const asset = await dependencies.assets.confirmUpload(context.get('principal').userId, input);
     return createSuccess(context, asset, 201);
   });
 
@@ -41,9 +37,7 @@ export const createAssetRoutes = (dependencies: AppDependencies) => {
   });
 
   routes.get('/:id', principal, admin, async (context) => {
-    const data = await dependencies.assets.detail(
-      parseId(context.req.param('id')),
-    );
+    const data = await dependencies.assets.detail(parseId(context.req.param('id')));
     return createSuccess(context, data);
   });
 
@@ -57,9 +51,7 @@ export const createAssetRoutes = (dependencies: AppDependencies) => {
   });
 
   routes.delete('/:id', principal, admin, async (context) => {
-    const asset = await dependencies.assets.remove(
-      parseId(context.req.param('id')),
-    );
+    const asset = await dependencies.assets.remove(parseId(context.req.param('id')));
     return createSuccess(context, asset);
   });
 

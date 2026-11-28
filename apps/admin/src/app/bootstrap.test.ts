@@ -1,21 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const api = vi.hoisted(() => ({ setSessionExpiredHandler: vi.fn() }));
+import { bootstrapAdminApp } from './bootstrap';
 
-const restoreSession = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+const api = vi.hoisted(() => ({ setSessionExpiredHandler: vi.fn<() => void>() }));
+
+const restoreSession = vi.hoisted(() => vi.fn<() => Promise<void>>(() => Promise.resolve()));
 
 vi.mock('@/app/api/index', () => ({ apiClient: api }));
 
 vi.mock('@/store/auth', () => ({
   useAuthStore: {
     getState: () => ({
-      decideSessionExpired: vi.fn(),
+      decideSessionExpired: vi.fn<() => void>(),
       restoreSession,
     }),
   },
 }));
-
-import { bootstrapAdminApp } from './bootstrap';
 
 describe('bootstrapAdminApp', () => {
   beforeEach(() => {

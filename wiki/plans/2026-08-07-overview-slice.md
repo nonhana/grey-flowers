@@ -20,23 +20,23 @@
 
 ## 一、决策记录（本切片定案，2026-08-07 与 Hana 讨论锁定）
 
-| 决策点 | 决定 | 理由 / 备注 |
-| --- | --- | --- |
-| 图表实现 | **自绘 SVG 原语** `apps/admin/src/ui/charts.tsx`（新增系统级原语，零依赖） | 仓库无图表库；只有自绘能贴合「字盘」体例（mono 刻度、tabular 数值、hairline 基线、petal 强调、无网格线堆），直接对冲 PRODUCT.md「nobody asked for dashboard」反模式；避免引入重依赖（recharts/nivo）及其通用观感 |
-| 趋势图形态 | **单图**，「逐日新增」柱状图，同一张图内可切换**度量**（文章/评论/动态/用户）与**天数**（7/14/30，默认 14） | Hana 定案 「同一张图内可切换度量/天数」；不做多图、不做环形/热力等其它图表类型 |
-| 概览不含最近动态 | **不做**首屏「最近活动」胶囊；旧 `activities.get.ts` 端点 → **拒绝**（§三） | Hana 定案 2.2；单人语料下「最近 10 条动态」是噪音，概览聚焦统计 + 待处理 + 入口 |
-| 概览模块归属 | 新增 `apps/api/src/modules/overview/`，**只读聚合服务** `OverviewService(prisma)`，组合根注入；两个管理端点 `GET /overview` 与 `GET /overview/trends` | 投影只读、无写入、无事务、无跨资源写；路由薄、业务不进入 Admin；`/overview/trends` 单独端点使图表区可独立刷新 |
-| 业务真相边界 | 计数/待处理/趋势**只**从既有字段投影：`published`、`level`、`status`、`mediaType`、`createdAt`、`publishedAt`、`wordCount`、`seconds`、`artist`/`album` 空串；**不**发明「待回复」「活跃度」等不存在状态 | 切片文档硬约束「不新增业务真相」；`UserMessage` 不设一级统计 |
-| 读数卡集合 | 6 张，覆盖全部内容模型一族各一张：文章（已发布/草稿/已发布字数）、动态（总数/近 30 天）、评论（总数/父/子）、用户（总数/近 30 天）、资产（可用总数/图片/音频/待清理）、音乐（曲目/缺元数据/总时长）；**不含** tags/categories 计数 | 旧仪表盘统计 articles/comments/tags/categories；tags/categories **拒绝**（§三，低信息量、已有专用页）；6 卡恰配 `xl:grid-cols-6` 一行；趋势另有「逐日新增」视角 |
-| 待处理集合 | 3 项，均真实可深链：草稿文章（`/articles?status=draft`）、待清理资产（`/assets?status=PENDING_CLEANUP`）、缺元数据音乐（`/music?incomplete=true`，本切片新增过滤）；全零 → 安静「无待办」空态 | 只列已交付工作流的真实状态；Hana 定案 2.3（精确筛选）与 2.4（要空态） |
-| 音乐缺元数据过滤 | 复用 `musicListQuerySchema` 增 `incomplete`（`z.enum(['true']).optional()`），定义 **`artist='' OR album=''`**；admin `list` 应用，`listPublic` 忽略 | `artist`/`album` 在 create 输入可选、DTO 允许空串，空串 = 真实存在的「待补元数据」状态；仅 admin 列表页 + 概览深链使用，公开读语义不变 |
-| 深链可回溯性 | 音乐列表页新增「缺元数据」`FilterChip` + 路由 `validateSearch`，URL 进入可复位；沿用文章 `status` 的「深链 + 可见 chip」模式 | 概览深链不是藏在 URL 里的魔法参数；运营可从 chip 复位 |
-| 趋势序列口径 | articles 按 `publishedAt`、comments 按 `publishedAt`、activities 按 `publishedAt`、users 按 `createdAt`；返回全窗口逐日（含零值） | 语义 = 「逐日新增」；见 §十一 已知妥协（文章无 `createdAt`，`publishedAt` 即入库/发布时刻） |
-| 时区口径 | 按 **API 服务器本地时区**逐日（本地午夜为界，JS 本地日键桶化填零） | 与评论列表 `startDate` 的既有语义一致（`new Date('YYYY-MM-DDT00:00:00')` 本地解析）；不加时区配置 |
-| 大数/BigInt | 概览 DTO 全部 `z.number().int().min(0)`；资产**不**展示合计字节（`byteSize` 是 BigInt，避免序列化取舍）、音乐展示 `secondsTotal` 整数求和 | 单人语料下字节合计无信息量；音乐时长以秒整数进 DTO，展示层转 `mm:ss` |
-| 错误码 | **不新增**：非法 metric/days → `VALIDATION_FAILED`；非管理员 → `AUTH_FORBIDDEN` | 切片 5/6「无新增错误码」纪律一致 |
-| 导航与落地页 | `/` = 概览页（替换 `RedirectToArticles`）；rail 顶部新增独立「总览」小节（`LayoutDashboard`）；移动端纳入 `MoreSheet`，底部 tab 三目标不变 | Hana 期望首页即概览；单滚动所有者随 PageBody `scroll="child"` 落实 |
-| 明确不做 | 最近活动流、发布日历热力、多图、其它图表类型、概览任意写入/导出/邮件、`apps/main` 改动、schema 迁移、自动化测试框架 | 与切片边界清晰；不超主站运营需求 |
+| 决策点           | 决定                                                                                                                                                                                                                               | 理由 / 备注                                                                                                                                                                                                      |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 图表实现         | **自绘 SVG 原语** `apps/admin/src/ui/charts.tsx`（新增系统级原语，零依赖）                                                                                                                                                         | 仓库无图表库；只有自绘能贴合「字盘」体例（mono 刻度、tabular 数值、hairline 基线、petal 强调、无网格线堆），直接对冲 PRODUCT.md「nobody asked for dashboard」反模式；避免引入重依赖（recharts/nivo）及其通用观感 |
+| 趋势图形态       | **单图**，「逐日新增」柱状图，同一张图内可切换**度量**（文章/评论/动态/用户）与**天数**（7/14/30，默认 14）                                                                                                                        | Hana 定案 「同一张图内可切换度量/天数」；不做多图、不做环形/热力等其它图表类型                                                                                                                                   |
+| 概览不含最近动态 | **不做**首屏「最近活动」胶囊；旧 `activities.get.ts` 端点 → **拒绝**（§三）                                                                                                                                                        | Hana 定案 2.2；单人语料下「最近 10 条动态」是噪音，概览聚焦统计 + 待处理 + 入口                                                                                                                                  |
+| 概览模块归属     | 新增 `apps/api/src/modules/overview/`，**只读聚合服务** `OverviewService(prisma)`，组合根注入；两个管理端点 `GET /overview` 与 `GET /overview/trends`                                                                              | 投影只读、无写入、无事务、无跨资源写；路由薄、业务不进入 Admin；`/overview/trends` 单独端点使图表区可独立刷新                                                                                                    |
+| 业务真相边界     | 计数/待处理/趋势**只**从既有字段投影：`published`、`level`、`status`、`mediaType`、`createdAt`、`publishedAt`、`wordCount`、`seconds`、`artist`/`album` 空串；**不**发明「待回复」「活跃度」等不存在状态                           | 切片文档硬约束「不新增业务真相」；`UserMessage` 不设一级统计                                                                                                                                                     |
+| 读数卡集合       | 6 张，覆盖全部内容模型一族各一张：文章（已发布/草稿/已发布字数）、动态（总数/近 30 天）、评论（总数/父/子）、用户（总数/近 30 天）、资产（可用总数/图片/音频/待清理）、音乐（曲目/缺元数据/总时长）；**不含** tags/categories 计数 | 旧仪表盘统计 articles/comments/tags/categories；tags/categories **拒绝**（§三，低信息量、已有专用页）；6 卡恰配 `xl:grid-cols-6` 一行；趋势另有「逐日新增」视角                                                  |
+| 待处理集合       | 3 项，均真实可深链：草稿文章（`/articles?status=draft`）、待清理资产（`/assets?status=PENDING_CLEANUP`）、缺元数据音乐（`/music?incomplete=true`，本切片新增过滤）；全零 → 安静「无待办」空态                                      | 只列已交付工作流的真实状态；Hana 定案 2.3（精确筛选）与 2.4（要空态）                                                                                                                                            |
+| 音乐缺元数据过滤 | 复用 `musicListQuerySchema` 增 `incomplete`（`z.enum(['true']).optional()`），定义 **`artist='' OR album=''`**；admin `list` 应用，`listPublic` 忽略                                                                               | `artist`/`album` 在 create 输入可选、DTO 允许空串，空串 = 真实存在的「待补元数据」状态；仅 admin 列表页 + 概览深链使用，公开读语义不变                                                                           |
+| 深链可回溯性     | 音乐列表页新增「缺元数据」`FilterChip` + 路由 `validateSearch`，URL 进入可复位；沿用文章 `status` 的「深链 + 可见 chip」模式                                                                                                       | 概览深链不是藏在 URL 里的魔法参数；运营可从 chip 复位                                                                                                                                                            |
+| 趋势序列口径     | articles 按 `publishedAt`、comments 按 `publishedAt`、activities 按 `publishedAt`、users 按 `createdAt`；返回全窗口逐日（含零值）                                                                                                  | 语义 = 「逐日新增」；见 §十一 已知妥协（文章无 `createdAt`，`publishedAt` 即入库/发布时刻）                                                                                                                      |
+| 时区口径         | 按 **API 服务器本地时区**逐日（本地午夜为界，JS 本地日键桶化填零）                                                                                                                                                                 | 与评论列表 `startDate` 的既有语义一致（`new Date('YYYY-MM-DDT00:00:00')` 本地解析）；不加时区配置                                                                                                                |
+| 大数/BigInt      | 概览 DTO 全部 `z.number().int().min(0)`；资产**不**展示合计字节（`byteSize` 是 BigInt，避免序列化取舍）、音乐展示 `secondsTotal` 整数求和                                                                                          | 单人语料下字节合计无信息量；音乐时长以秒整数进 DTO，展示层转 `mm:ss`                                                                                                                                             |
+| 错误码           | **不新增**：非法 metric/days → `VALIDATION_FAILED`；非管理员 → `AUTH_FORBIDDEN`                                                                                                                                                    | 切片 5/6「无新增错误码」纪律一致                                                                                                                                                                                 |
+| 导航与落地页     | `/` = 概览页（替换 `RedirectToArticles`）；rail 顶部新增独立「总览」小节（`LayoutDashboard`）；移动端纳入 `MoreSheet`，底部 tab 三目标不变                                                                                         | Hana 期望首页即概览；单滚动所有者随 PageBody `scroll="child"` 落实                                                                                                                                               |
+| 明确不做         | 最近活动流、发布日历热力、多图、其它图表类型、概览任意写入/导出/邮件、`apps/main` 改动、schema 迁移、自动化测试框架                                                                                                                | 与切片边界清晰；不超主站运营需求                                                                                                                                                                                 |
 
 ## 二、运营结果与完成边界
 
@@ -54,13 +54,13 @@
 
 ## 三、行为清单（旧 nuxt-admin 仪表盘与主站的采纳/调整/拒绝）
 
-| 旧行为 / 主站行为 | 处置 | 结论 |
-| --- | --- | --- |
-| 首页 `index.vue`：`/api/admin/dashboard/stats` 计数卡 + 快捷操作 + `/activities` 最近活动列表 | 采纳（调整）/ 拒绝 | 计数卡与快捷操作语义照迁（概览页）；最近活动 **拒绝**（Hana 定案 2.2，单人语料噪音）；整体从 Nuxt `useFetch` 迁入 React feature + 统一信封 |
-| 统计 `stats.get.ts`：articles/comments/**tags/categories** 四计数（Prisma 直连） | 采纳（调整）+ 拒绝 | articles/comments 计数采纳并扩充（已发布/草稿、父/子）；**tags/categories 拒绝**（低信息量、已有专业页面，概览聚焦产出与待办）；新增资产/音乐/用户与待处理投影 |
-| 最近活动 `activities.get.ts`：取最近 articles/comments/activities/music 各 3 条合并 10 条，相对时间 | **拒绝** | 概览不含最近动态胶囊（Hana 定案 2.2）；`Music` 无时间字段致旧实现 `createdAt: '刚刚'` 属硬编码噪音，一并拒绝 |
-| 快捷操作区块 | 采纳（调整） | 概览页头「常用入口」actions，One Solid Rule 下唯一 solid = 新建文章 |
-| 图表 / 趋势 / 待处理 / 精确筛选 | 新增 | 旧后台无；按 §一 决策新增，自绘柱图 + 待处理深链 |
+| 旧行为 / 主站行为                                                                                   | 处置               | 结论                                                                                                                                                           |
+| --------------------------------------------------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 首页 `index.vue`：`/api/admin/dashboard/stats` 计数卡 + 快捷操作 + `/activities` 最近活动列表       | 采纳（调整）/ 拒绝 | 计数卡与快捷操作语义照迁（概览页）；最近活动 **拒绝**（Hana 定案 2.2，单人语料噪音）；整体从 Nuxt `useFetch` 迁入 React feature + 统一信封                     |
+| 统计 `stats.get.ts`：articles/comments/**tags/categories** 四计数（Prisma 直连）                    | 采纳（调整）+ 拒绝 | articles/comments 计数采纳并扩充（已发布/草稿、父/子）；**tags/categories 拒绝**（低信息量、已有专业页面，概览聚焦产出与待办）；新增资产/音乐/用户与待处理投影 |
+| 最近活动 `activities.get.ts`：取最近 articles/comments/activities/music 各 3 条合并 10 条，相对时间 | **拒绝**           | 概览不含最近动态胶囊（Hana 定案 2.2）；`Music` 无时间字段致旧实现 `createdAt: '刚刚'` 属硬编码噪音，一并拒绝                                                   |
+| 快捷操作区块                                                                                        | 采纳（调整）       | 概览页头「常用入口」actions，One Solid Rule 下唯一 solid = 新建文章                                                                                            |
+| 图表 / 趋势 / 待处理 / 精确筛选                                                                     | 新增               | 旧后台无；按 §一 决策新增，自绘柱图 + 待处理深链                                                                                                               |
 
 ## 四、数据模型与数据库迁移
 
@@ -70,26 +70,26 @@
 
 ### 指标 → 字段映射（全部既有，服务端只读）
 
-| 指标 | 来源字段 / 语义 |
-| --- | --- |
-| 文章 已发布 / 草稿 | `Article.published = true / false` 计数（与 `/public/articles/count` 的 published 语义一致） |
-| 文章 已发布字数 | `aggregate _sum.wordCount` where `published = true` |
-| 动态 总数 / 近 30 天 | `Activity` 计数；`publishedAt >= 本地 now-30d 零点`（创建即发布语义，字段即 `publishedAt`） |
-| 评论 总数 / 父 / 子 | `Comment` 计数 + `groupBy level`（`PARENT`/`CHILD`） |
-| 用户 总数 / 近 30 天 | `User` 计数；`createdAt >= 本地 now-30d 零点` |
-| 资产 可用总数 / 图片 / 音频 / 待清理 | 计数 where `status != 'DELETED'` + `groupBy [status, mediaType]`；`PENDING_CLEANUP` 计数 |
-| 音乐 曲目 / 缺元数据 / 总时长 | `Music` 计数；`artist='' OR album=''` 计数；`aggregate _sum.seconds` |
-| 待处理 draft_articles | 同「文章草稿」计数 |
-| 待处理 pending_cleanup_assets | 同「资产待清理」计数 |
-| 待处理 incomplete_music | 同「音乐缺元数据」计数 |
-| 趋势 逐日新增 | 见下表，服务端本地日桶化填零 |
+| 指标                                 | 来源字段 / 语义                                                                              |
+| ------------------------------------ | -------------------------------------------------------------------------------------------- |
+| 文章 已发布 / 草稿                   | `Article.published = true / false` 计数（与 `/public/articles/count` 的 published 语义一致） |
+| 文章 已发布字数                      | `aggregate _sum.wordCount` where `published = true`                                          |
+| 动态 总数 / 近 30 天                 | `Activity` 计数；`publishedAt >= 本地 now-30d 零点`（创建即发布语义，字段即 `publishedAt`）  |
+| 评论 总数 / 父 / 子                  | `Comment` 计数 + `groupBy level`（`PARENT`/`CHILD`）                                         |
+| 用户 总数 / 近 30 天                 | `User` 计数；`createdAt >= 本地 now-30d 零点`                                                |
+| 资产 可用总数 / 图片 / 音频 / 待清理 | 计数 where `status != 'DELETED'` + `groupBy [status, mediaType]`；`PENDING_CLEANUP` 计数     |
+| 音乐 曲目 / 缺元数据 / 总时长        | `Music` 计数；`artist='' OR album=''` 计数；`aggregate _sum.seconds`                         |
+| 待处理 draft_articles                | 同「文章草稿」计数                                                                           |
+| 待处理 pending_cleanup_assets        | 同「资产待清理」计数                                                                         |
+| 待处理 incomplete_music              | 同「音乐缺元数据」计数                                                                       |
+| 趋势 逐日新增                        | 见下表，服务端本地日桶化填零                                                                 |
 
-| metric | model | 时间字段 |
-| --- | --- | --- |
-| `articles` | Article | `publishedAt` |
-| `comments` | Comment | `publishedAt` |
+| metric       | model    | 时间字段      |
+| ------------ | -------- | ------------- |
+| `articles`   | Article  | `publishedAt` |
+| `comments`   | Comment  | `publishedAt` |
 | `activities` | Activity | `publishedAt` |
-| `users` | User | `createdAt` |
+| `users`      | User     | `createdAt`   |
 
 ## 五、Contracts 变更（`packages/contracts/src/`）
 
@@ -99,37 +99,51 @@
 // ============ 概览（只读投影，管理端） ============
 
 // —— 读数卡计数 ——
-export const overviewCountsSchema = z.object({
-  articles: z.object({
-    published: z.number().int().min(0),   // published = true
-    drafts: z.number().int().min(0),      // published = false
-    wordTotal: z.number().int().min(0),   // _sum.wordCount, published = true
-  }).strict(),
-  activities: z.object({
-    total: z.number().int().min(0),
-    last30d: z.number().int().min(0),     // publishedAt >= now-30d
-  }).strict(),
-  comments: z.object({
-    total: z.number().int().min(0),
-    parents: z.number().int().min(0),     // level = PARENT
-    children: z.number().int().min(0),    // level = CHILD
-  }).strict(),
-  users: z.object({
-    total: z.number().int().min(0),
-    joined30d: z.number().int().min(0),   // createdAt >= now-30d
-  }).strict(),
-  assets: z.object({
-    total: z.number().int().min(0),       // status != 'DELETED'
-    images: z.number().int().min(0),
-    audio: z.number().int().min(0),
-    pendingCleanup: z.number().int().min(0), // status = PENDING_CLEANUP
-  }).strict(),
-  music: z.object({
-    total: z.number().int().min(0),
-    missingMetadata: z.number().int().min(0), // artist='' OR album=''
-    secondsTotal: z.number().int().min(0),    // _sum.seconds
-  }).strict(),
-}).strict();
+export const overviewCountsSchema = z
+  .object({
+    articles: z
+      .object({
+        published: z.number().int().min(0), // published = true
+        drafts: z.number().int().min(0), // published = false
+        wordTotal: z.number().int().min(0), // _sum.wordCount, published = true
+      })
+      .strict(),
+    activities: z
+      .object({
+        total: z.number().int().min(0),
+        last30d: z.number().int().min(0), // publishedAt >= now-30d
+      })
+      .strict(),
+    comments: z
+      .object({
+        total: z.number().int().min(0),
+        parents: z.number().int().min(0), // level = PARENT
+        children: z.number().int().min(0), // level = CHILD
+      })
+      .strict(),
+    users: z
+      .object({
+        total: z.number().int().min(0),
+        joined30d: z.number().int().min(0), // createdAt >= now-30d
+      })
+      .strict(),
+    assets: z
+      .object({
+        total: z.number().int().min(0), // status != 'DELETED'
+        images: z.number().int().min(0),
+        audio: z.number().int().min(0),
+        pendingCleanup: z.number().int().min(0), // status = PENDING_CLEANUP
+      })
+      .strict(),
+    music: z
+      .object({
+        total: z.number().int().min(0),
+        missingMetadata: z.number().int().min(0), // artist='' OR album=''
+        secondsTotal: z.number().int().min(0), // _sum.seconds
+      })
+      .strict(),
+  })
+  .strict();
 export type OverviewCounts = z.infer<typeof overviewCountsSchema>;
 
 // —— 待处理条目：key 是契约，label/深链映射在 Admin 展示层 ——
@@ -140,53 +154,57 @@ export const overviewPendingKeySchema = z.enum([
 ]);
 export type OverviewPendingKey = z.infer<typeof overviewPendingKeySchema>;
 
-export const overviewPendingItemSchema = z.object({
-  key: overviewPendingKeySchema,
-  count: z.number().int().min(0),
-}).strict();
+export const overviewPendingItemSchema = z
+  .object({
+    key: overviewPendingKeySchema,
+    count: z.number().int().min(0),
+  })
+  .strict();
 export type OverviewPendingItem = z.infer<typeof overviewPendingItemSchema>;
 
-export const overviewDataSchema = z.object({
-  counts: overviewCountsSchema,
-  pending: z.array(overviewPendingItemSchema).strict(),
-}).strict();
+export const overviewDataSchema = z
+  .object({
+    counts: overviewCountsSchema,
+    pending: z.array(overviewPendingItemSchema).strict(),
+  })
+  .strict();
 export type OverviewData = z.infer<typeof overviewDataSchema>;
 export const overviewResponseSchema = apiSuccessSchema(overviewDataSchema);
 export type OverviewResponse = z.infer<typeof overviewResponseSchema>;
 
 // —— 趋势查询：metric/days 是查询串，经 z.enum 严格校验 ——
-export const overviewTrendMetricSchema = z.enum([
-  'articles',
-  'comments',
-  'activities',
-  'users',
-]);
+export const overviewTrendMetricSchema = z.enum(['articles', 'comments', 'activities', 'users']);
 export type OverviewTrendMetric = z.infer<typeof overviewTrendMetricSchema>;
 
-export const overviewTrendQuerySchema = z.object({
-  metric: overviewTrendMetricSchema.default('articles'),
-  days: z.enum(['7', '14', '30']).default('14'),
-}).strict();
+export const overviewTrendQuerySchema = z
+  .object({
+    metric: overviewTrendMetricSchema.default('articles'),
+    days: z.enum(['7', '14', '30']).default('14'),
+  })
+  .strict();
 export type OverviewTrendQuery = z.infer<typeof overviewTrendQuerySchema>;
 
 // 逐日点：date 为服务端本地日 'YYYY-MM-DD'；含零值，前端直绘。
-export const overviewTrendPointSchema = z.object({
-  date: z.string(),
-  count: z.number().int().min(0),
-}).strict();
+export const overviewTrendPointSchema = z
+  .object({
+    date: z.string(),
+    count: z.number().int().min(0),
+  })
+  .strict();
 export type OverviewTrendPoint = z.infer<typeof overviewTrendPointSchema>;
 
-export const overviewTrendDataSchema = z.object({
-  metric: overviewTrendMetricSchema,
-  days: z.enum(['7', '14', '30']),
-  /** 窗口内每一天一个点，未命中填 0；长度恒等于 days */
-  points: z.array(overviewTrendPointSchema).strict(),
-  /** 窗口内合计（调试/角标用） */
-  total: z.number().int().min(0),
-}).strict();
+export const overviewTrendDataSchema = z
+  .object({
+    metric: overviewTrendMetricSchema,
+    days: z.enum(['7', '14', '30']),
+    /** 窗口内每一天一个点，未命中填 0；长度恒等于 days */
+    points: z.array(overviewTrendPointSchema).strict(),
+    /** 窗口内合计（调试/角标用） */
+    total: z.number().int().min(0),
+  })
+  .strict();
 export type OverviewTrendData = z.infer<typeof overviewTrendDataSchema>;
-export const overviewTrendResponseSchema =
-  apiSuccessSchema(overviewTrendDataSchema);
+export const overviewTrendResponseSchema = apiSuccessSchema(overviewTrendDataSchema);
 export type OverviewTrendResponse = z.infer<typeof overviewTrendResponseSchema>;
 ```
 
@@ -196,14 +214,16 @@ export type OverviewTrendResponse = z.infer<typeof overviewTrendResponseSchema>;
 ### 5.2 `music.ts`：列表查询追加 `incomplete`
 
 ```ts
-export const musicListQuerySchema = z.object({
-  /** 匹配 title/artist/album，不区分大小写。 */
-  search: z.string().max(100).optional(),
-  /** 管理端：仅返回 artist='' OR album='' 的曲目（缺元数据）；公开读忽略。 */
-  incomplete: z.enum(['true']).optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(20),
-}).strict();
+export const musicListQuerySchema = z
+  .object({
+    /** 匹配 title/artist/album，不区分大小写。 */
+    search: z.string().max(100).optional(),
+    /** 管理端：仅返回 artist='' OR album='' 的曲目（缺元数据）；公开读忽略。 */
+    incomplete: z.enum(['true']).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  })
+  .strict();
 ```
 
 `musicListQuerySchema` 为 admin `/music` 与 `/public/music` 共用：admin `list` 应用 `incomplete`，`listPublic` 不应用（§六.4）。
@@ -218,9 +238,9 @@ export const musicListQuerySchema = z.object({
 
 ### 6.2 路由表
 
-| 端点 | 认证 | 输入 | 成功 `data` | 特殊规则 |
-| --- | --- | --- | --- | --- |
-| `GET /overview` | ADMIN | 无 | `overviewDataSchema` | 6 组读数 + 3 项待处理；并行计数/聚合 |
+| 端点                   | 认证  | 输入                       | 成功 `data`               | 特殊规则                                         |
+| ---------------------- | ----- | -------------------------- | ------------------------- | ------------------------------------------------ |
+| `GET /overview`        | ADMIN | 无                         | `overviewDataSchema`      | 6 组读数 + 3 项待处理；并行计数/聚合             |
 | `GET /overview/trends` | ADMIN | `overviewTrendQuerySchema` | `overviewTrendDataSchema` | metric/days 严格校验；非法 → `VALIDATION_FAILED` |
 
 挂载（`apps/api/src/app.ts`）：
@@ -410,15 +430,15 @@ export const createOverviewApi = (http: Http) => ({
 
 ### API 人工验收（本地 dev：admin token = nonhana@outlook.com / 20021209xiang）
 
-| 检查 | 结果 |
-| --- | --- |
-| `GET /overview` 未登录 | `401 AUTH_REQUIRED` ✅ |
-| `GET /overview`（admin） | 六组读数与直查 DB 完全一致：articles 640/160/972480、activities 180/0、comments 2100/1400/700、users 320/0、assets 1471/1191/280/11、music 260/0/57070；`pending` 三项结构稳定 ✅ |
-| `GET /overview/trends` 各 metric/days | window 长度恒等于 days；`metric=articles&days=7` 返回 7 点全 0（测试库近 30 天无新数据，符合预期）；`days=30` 起 30 天边界点 `2026-07-09…2026-08-07` ✅ |
-| trends 校验 | `metric=foo` → `400 VALIDATION_FAILED fields.metric`；`days=10` → `400`；默认 `metric=articles days=14` ✅ |
-| 权限 | 普通用户 `/overview` 与 `/overview/trends` → `403 AUTH_FORBIDDEN` ✅ |
-| `GET /music?incomplete=true` | 只返回 `artist='' OR album=''`（临时插入 2 条验证后清理）；与 `search` 组合 AND ✅ |
-| `GET /public/music?incomplete=true` | 忽略参数，返回全部 ✅ |
+| 检查                                  | 结果                                                                                                                                                                              |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /overview` 未登录                | `401 AUTH_REQUIRED` ✅                                                                                                                                                            |
+| `GET /overview`（admin）              | 六组读数与直查 DB 完全一致：articles 640/160/972480、activities 180/0、comments 2100/1400/700、users 320/0、assets 1471/1191/280/11、music 260/0/57070；`pending` 三项结构稳定 ✅ |
+| `GET /overview/trends` 各 metric/days | window 长度恒等于 days；`metric=articles&days=7` 返回 7 点全 0（测试库近 30 天无新数据，符合预期）；`days=30` 起 30 天边界点 `2026-07-09…2026-08-07` ✅                           |
+| trends 校验                           | `metric=foo` → `400 VALIDATION_FAILED fields.metric`；`days=10` → `400`；默认 `metric=articles days=14` ✅                                                                        |
+| 权限                                  | 普通用户 `/overview` 与 `/overview/trends` → `403 AUTH_FORBIDDEN` ✅                                                                                                              |
+| `GET /music?incomplete=true`          | 只返回 `artist='' OR album=''`（临时插入 2 条验证后清理）；与 `search` 组合 AND ✅                                                                                                |
+| `GET /public/music?incomplete=true`   | 忽略参数，返回全部 ✅                                                                                                                                                             |
 
 ### Admin 浏览器人工验收（1440×900 与 375×780）
 
@@ -430,4 +450,3 @@ export const createOverviewApi = (http: Http) => ({
 - 音乐列表「缺元数据」chip：点击 → `/music?incomplete=true` 且请求带参、取消 → URL 回 `/music` 与 chip 同步 ✅。
 - 移动 375px：读数卡单列、底部拇指栏（文章/资产/更多）、页面单滚动所有者、趋势卡与待处理行可读可点 ✅。
 - DB 清净：所有临时验证数据（音乐/动态/用户）均已清理，`music total 260 missing 0`、`activity total 180` = 种子原值 ✅。
-

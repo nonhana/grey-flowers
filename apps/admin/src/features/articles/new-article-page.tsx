@@ -1,5 +1,4 @@
 import type { ArticleCreateInput } from '@grey-flowers/contracts';
-
 import { articleCreateInputSchema } from '@grey-flowers/contracts';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
@@ -16,6 +15,8 @@ import { TextField } from '@/ui/form';
 import { PageBody, PageHeader, Panel } from '@/ui/surface';
 
 import { articleErrorMessage } from './display';
+
+const LEADING_SLASHES_RE = /^\/+/;
 
 const suggestSlug = (title: string) =>
   title
@@ -69,10 +70,7 @@ export const NewArticlePage = () => {
     <PageBody width="narrow">
       <PageHeader
         leading={
-          <IconButton
-            label="返回文章列表"
-            onPress={() => void navigate({ to: '/articles' })}
-          >
+          <IconButton label="返回文章列表" onPress={() => void navigate({ to: '/articles' })}>
             <ArrowLeft aria-hidden />
           </IconButton>
         }
@@ -84,7 +82,7 @@ export const NewArticlePage = () => {
           className="grid gap-5"
           onSubmit={(event) => {
             event.preventDefault();
-            void create();
+            create();
           }}
         >
           <TextField
@@ -102,7 +100,7 @@ export const NewArticlePage = () => {
             description="留空则按标题自动生成（小写、空格与标点转连字符）。仅支持小写字母、数字与连字符。"
             label="路径"
             onChange={(value) => {
-              setSlug(value.replace(/^\/+/, ''));
+              setSlug(value.replace(LEADING_SLASHES_RE, ''));
               setError(null);
             }}
             placeholder={suggestSlug(title) || 'my-article'}

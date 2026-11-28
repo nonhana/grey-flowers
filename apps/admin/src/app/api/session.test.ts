@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createSession } from './session';
+import { createTransport } from './transport';
+
 const kyHandlers = vi.hoisted(() => ({
   get: vi.fn<(path: string, options?: unknown) => Promise<unknown>>(),
   post: vi.fn<(path: string, options?: unknown) => Promise<unknown>>(),
@@ -7,14 +10,11 @@ const kyHandlers = vi.hoisted(() => ({
   delete: vi.fn<(path: string, options?: unknown) => Promise<unknown>>(),
 }));
 
-const delayModule = vi.hoisted(() => ({ readApiDelayMs: vi.fn(() => 0) }));
+const delayModule = vi.hoisted(() => ({ readApiDelayMs: vi.fn<() => number>(() => 0) }));
 
-vi.mock('ky', () => ({ default: { create: vi.fn(() => kyHandlers) } }));
+vi.mock('ky', () => ({ default: { create: vi.fn<() => typeof kyHandlers>(() => kyHandlers) } }));
 
 vi.mock('./delay', () => delayModule);
-
-import { createSession } from './session';
-import { createTransport } from './transport';
 
 const requestId = '11111111-1111-4111-8111-111111111111';
 
@@ -121,10 +121,6 @@ describe('createSession auth retry', () => {
       code: 'AUTH_REQUIRED',
     });
     expect(kyHandlers.post).toHaveBeenCalledOnce();
-    expect(kyHandlers.get.mock.calls.map(([path]) => path)).toEqual([
-      '/a',
-      '/b',
-      '/b',
-    ]);
+    expect(kyHandlers.get.mock.calls.map(([path]) => path)).toEqual(['/a', '/b', '/b']);
   });
 });

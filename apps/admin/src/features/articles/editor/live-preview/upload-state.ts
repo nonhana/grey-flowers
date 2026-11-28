@@ -16,7 +16,7 @@ export const updateUpload = StateEffect.define<{
 export const removeUpload = StateEffect.define<string>();
 
 /** 上传不写进文档（避免污染自动保存）：占位塞进这个 UI-only field 在插入点渲染带进度幽灵图，成功后才把最终 Markdown 插进文档 */
-export const uploadField = StateField.define<UploadEntry[]>({
+export const uploadField = StateField.define<Array<UploadEntry>>({
   create: () => [],
   update(entries, transaction) {
     let next = entries;
@@ -38,9 +38,7 @@ export const uploadField = StateField.define<UploadEntry[]>({
       } else if (effect.is(updateUpload)) {
         const { id, progress } = effect.value;
         next = next.map((entry) =>
-          entry.id === id && entry.progress !== progress
-            ? { ...entry, progress }
-            : entry,
+          entry.id === id && entry.progress !== progress ? { ...entry, progress } : entry,
         );
         changed = true;
       } else if (effect.is(removeUpload)) {

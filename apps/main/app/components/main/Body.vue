@@ -1,31 +1,30 @@
 <script setup lang="ts">
-import { Newspaper } from '@lucide/vue'
+import { Newspaper } from '@lucide/vue';
 
 const { data: fetchArticleData } = await useFetch('/api/articles/list', {
   query: { page: 1, pageSize: 5 },
-})
-const articleData = computed(() => fetchArticleData.value
-  ? fetchArticleData.value.payload ?? []
-  : [])
+});
+const articleData = computed(() =>
+  fetchArticleData.value ? (fetchArticleData.value.payload ?? []) : [],
+);
 
-const articleCards = computed<ArticleCardProps[]>(() =>
-  articleData.value.map((article) => {
-    return {
-      to: article.to,
-      title: article.title,
-      description: article.description || '暂无简介',
-      image: article.displayImage,
-      imageSource: article.displayImageSource,
-      tags: article.tags,
-      publishedAt: article.publishedAt,
-      editedAt: article.editedAt,
-      wordCount: article.wordCount,
-    }
-  }),
-)
+const articleCards = computed<Array<ArticleCardProps>>(() =>
+  articleData.value.map((article) => ({
+    to: article.to,
+    title: article.title,
+    description:
+      article.description === null || article.description === '' ? '暂无简介' : article.description,
+    image: article.displayImage,
+    imageSource: article.displayImageSource,
+    tags: article.tags,
+    publishedAt: article.publishedAt,
+    editedAt: article.editedAt,
+    wordCount: article.wordCount,
+  })),
+);
 
-const featuredArticle = computed(() => articleCards.value[0] ?? null)
-const secondaryArticleCards = computed(() => articleCards.value.slice(1))
+const featuredArticle = computed(() => articleCards.value[0] ?? null);
+const secondaryArticleCards = computed(() => articleCards.value.slice(1));
 </script>
 
 <template>

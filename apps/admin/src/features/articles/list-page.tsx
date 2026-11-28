@@ -1,5 +1,4 @@
 import type { ArticleListAdmin } from '@grey-flowers/contracts';
-
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearch } from '@tanstack/react-router';
 import { cn } from 'cn';
@@ -66,7 +65,7 @@ const ArticleRow = ({ article }: { article: ArticleListAdmin }) => (
       <PublishBadge published={article.published} />
     </div>
     <p className="truncate text-base text-ink-dim">
-      {article.description || '无简介'}
+      {article.description && article.description.length > 0 ? article.description : '无简介'}
     </p>
     <MetaLine>
       <span>{article.category ?? '未分类'}</span>
@@ -110,13 +109,7 @@ const EmptyArticles = ({ status }: { status: ArticleStatusFilter }) => (
   </EmptyState>
 );
 
-const EmptySearch = ({
-  onClear,
-  query,
-}: {
-  onClear: () => void;
-  query: string;
-}) => (
+const EmptySearch = ({ onClear, query }: { onClear: () => void; query: string }) => (
   <EmptyState
     action={<Button onPress={onClear}>清除搜索</Button>}
     icon={<SearchX aria-hidden />}
@@ -225,10 +218,7 @@ export const ArticlesListPage = () => {
         inert={placeholder}
         ref={listRef}
         className={cn(
-          `
-            mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain
-            transition-opacity
-          `,
+          `mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain transition-opacity`,
           placeholder && 'opacity-60',
         )}
       >
@@ -273,9 +263,7 @@ export const ArticlesListPage = () => {
         <Paginator
           className="mt-5"
           isBusy={placeholder}
-          onChange={(next) =>
-            navigateSearch({ page: next > 1 ? next : undefined })
-          }
+          onChange={(next) => navigateSearch({ page: next > 1 ? next : undefined })}
           page={page}
           total={total}
           totalPages={totalPages}

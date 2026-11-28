@@ -1,50 +1,66 @@
 <script setup lang="ts">
-import { ArrowRight, ChevronsDown, ChevronsUp, FileTerminal } from '@lucide/vue'
+import { ArrowRight, ChevronsDown, ChevronsUp, FileTerminal } from '@lucide/vue';
 
-const props = withDefaults(defineProps<{
-  code?: string
-  language?: string
-  filename?: string
-  highlights?: number[]
-  meta?: string
-  class?: string
-}>(), {
-  code: '',
-  highlights: () => [],
-})
+const props = withDefaults(
+  defineProps<{
+    code?: string;
+    language?: string;
+    filename?: string;
+    highlights?: Array<number>;
+    meta?: string;
+    class?: string;
+  }>(),
+  {
+    code: '',
+    language: undefined,
+    filename: undefined,
+    highlights: () => [],
+    meta: undefined,
+    class: undefined,
+  },
+);
 
-const { headerStatusStore } = useStore()
+defineSlots<{
+  default?: () => unknown;
+}>();
 
-const codeBlockVisibleRows = 12 // 超过 12 行代码就会折叠
+const { headerStatusStore } = useStore();
 
-const rows = computed(() => props.code.split('\n').length)
-const collapsibleHeight = computed(() => `${codeBlockVisibleRows}rem`)
-const collapsible = computed(() => rows.value > codeBlockVisibleRows)
-const [isCollapsed, toggleCollapsed] = useToggle(collapsible.value)
+const codeBlockVisibleRows = 12; // 超过 12 行代码就会折叠
 
-const figureRef = useTemplateRef('figureRef')
-const figcaptionRef = useTemplateRef('figcaptionRef')
+const rows = computed(() => props.code.split('\n').length);
+const collapsibleHeight = computed(() => `${codeBlockVisibleRows}rem`);
+const collapsible = computed(() => rows.value > codeBlockVisibleRows);
+const [isCollapsed, toggleCollapsed] = useToggle(collapsible.value);
 
-const { y: windowScrollY } = useWindowScroll()
-const { bottom: figureBottom } = useElementBounding(figureRef)
-const { top: figcaptionTop, height: figcaptionHeight } = useElementBounding(figcaptionRef)
+const figureRef = useTemplateRef<HTMLElement>('figureRef');
+const figcaptionRef = useTemplateRef<HTMLElement>('figcaptionRef');
 
-const stickyTopPx = computed(() => (headerStatusStore.hidden ? 8 : 56))
+const { y: windowScrollY } = useWindowScroll();
+const { bottom: figureBottom } = useElementBounding(figureRef);
+const { top: figcaptionTop, height: figcaptionHeight } = useElementBounding(figcaptionRef);
+
+const stickyTopPx = computed(() => (headerStatusStore.hidden ? 8 : 56));
 const isStickyActive = computed(() => {
-  void windowScrollY.value
+  if (Number.isNaN(windowScrollY.value)) {
+    return false;
+  }
 
-  return figcaptionTop.value <= stickyTopPx.value + 1
-    && figureBottom.value > stickyTopPx.value + figcaptionHeight.value
-})
+  return (
+    figcaptionTop.value <= stickyTopPx.value + 1 &&
+    figureBottom.value > stickyTopPx.value + figcaptionHeight.value
+  );
+});
 
-const { callHanaMessage } = useMessage()
-const debouncedCallHanaMessage = useDebounceFn(callHanaMessage, 50)
+const { callHanaMessage } = useMessage();
+const debouncedCallHanaMessage = useDebounceFn(callHanaMessage, 50);
 
-function copyCode() {
-  navigator.clipboard.writeText(props.code)
+const copyCode = () => {
+  navigator.clipboard
+    .writeText(props.code)
     .then(() => debouncedCallHanaMessage({ type: 'success', message: '复制成功' }))
-    .catch(() => debouncedCallHanaMessage({ type: 'error', message: '复制失败' }))
-}
+    .catch(() => debouncedCallHanaMessage({ type: 'error', message: '复制失败' }));
+};
 </script>
 
 <template>
@@ -69,6 +85,7 @@ function copyCode() {
         </span>
       </div>
       <button
+        type="button"
         class="cursor-pointer rounded-lg px-4 py-2 transition-colors duration-300"
         :class="isStickyActive ? 'bg-hana-blue-150 dark:bg-hana-black-800' : 'bg-transparent'"
         @click="copyCode"
@@ -83,6 +100,7 @@ function copyCode() {
     ><slot /></pre>
     <button
       v-if="collapsible"
+      type="button"
       class="absolute bottom-0 h-10 w-full flex items-center justify-center rounded-lg text-text/40 transition-colors from-[#ffffff00] to-[#ffffff] bg-gradient-to-b dark:text-hana-white-700/40 hover:text-text dark:from-[#3d3d3d00] dark:to-[#3d3d3d] dark:hover:dark:text-hana-white-700"
       :class="{ 'bg-none': !isCollapsed }"
       @click="toggleCollapsed()"

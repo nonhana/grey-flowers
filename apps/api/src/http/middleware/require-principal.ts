@@ -1,21 +1,17 @@
 import type { MiddlewareHandler } from 'hono';
 
 import type { ApiEnvironment } from '@/env';
-
 import { findActivePrincipal } from '@/modules/auth/principal';
 import { verifyAccessToken } from '@/modules/auth/tokens';
 
 import type { ApiEnvironment as ContextEnvironment } from '../context';
-
 import { ApiError } from '../errors';
 
-const bearerTokenPattern =
-  /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/;
+const bearerTokenPattern = /^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/;
 
-export const requirePrincipal = (
-  environment: ApiEnvironment,
-): MiddlewareHandler<ContextEnvironment> => {
-  return async (context, next) => {
+export const requirePrincipal =
+  (environment: ApiEnvironment): MiddlewareHandler<ContextEnvironment> =>
+  async (context, next) => {
     const authorization = context.req.header('Authorization');
     const match = authorization?.match(bearerTokenPattern);
     if (!match) throw new ApiError('AUTH_REQUIRED');
@@ -33,4 +29,3 @@ export const requirePrincipal = (
     context.set('principal', principal);
     await next();
   };
-};

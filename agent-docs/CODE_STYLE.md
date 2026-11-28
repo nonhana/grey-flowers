@@ -21,4 +21,4 @@
 ## apps/main Nuxt Rules
 
 - Rely on Nuxt auto-imports for framework values (Vue APIs, composables/utils exports, top-level stores, @vueuse functions) and never write them explicitly; explicit imports are reserved for what auto-imports cannot reach — type imports, non-preset runtime values (`createVNode`/`render`), component references used outside `<template>`, and symbols from unscanned locations (non-utils/types `#shared` files, `stores/modules/*`, `.d.ts` declarations, constants).
-- When using `useTemplateRef`, rely on automatic inference instead of explicitly passing the generic type.
+- When using `useTemplateRef`, pass an explicit element/component generic type (e.g. `useTemplateRef<HTMLElement>('...')`) whenever the ref is dereferenced in `<script setup>`, so type-aware lint (`oxlint-tsgolint`) resolves it cleanly alongside TS 7.1.

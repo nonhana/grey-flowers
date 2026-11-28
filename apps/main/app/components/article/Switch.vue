@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight } from '@lucide/vue'
+import { ArrowLeft, ArrowRight } from '@lucide/vue';
 
 const props = defineProps<{
-  prev: NeighborItem
-  next: NeighborItem
-}>()
-const { prev, next } = toRefs(props)
+  prev: NeighborItem;
+  next: NeighborItem;
+}>();
+const { prev, next } = toRefs(props);
 </script>
 
 <template>

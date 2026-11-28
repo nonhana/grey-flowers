@@ -1,8 +1,7 @@
 import type { OverviewCalendarDay } from '@grey-flowers/contracts';
-import type { KeyboardEvent } from 'react';
-
 import { getDayOfWeek, parseDate, startOfWeek } from '@internationalized/date';
 import { cn } from 'cn';
+import type { KeyboardEvent } from 'react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 
 import { monthDay } from './shared';
@@ -10,15 +9,9 @@ import { monthDay } from './shared';
 const CAL_LOCALE = 'zh-CN';
 const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日'] as const;
 
-const LEVEL_FILL = [
-  'bg-well',
-  'bg-accent-wash-hover',
-  'bg-accent-rule',
-  'bg-accent',
-] as const;
+const LEVEL_FILL = ['bg-well', 'bg-accent-wash-hover', 'bg-accent-rule', 'bg-accent'] as const;
 
-const levelOf = (count: number) =>
-  count === 0 ? 0 : count === 1 ? 1 : count <= 3 ? 2 : 3;
+const levelOf = (count: number) => (count === 0 ? 0 : count === 1 ? 1 : count <= 3 ? 2 : 3);
 
 const MIN_LABEL_GAP = 4;
 
@@ -27,7 +20,7 @@ export const CalendarHeatmap = ({
   days,
 }: {
   ariaLabel: string;
-  days: readonly OverviewCalendarDay[];
+  days: ReadonlyArray<OverviewCalendarDay>;
 }) => {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const [cursorIndex, setCursorIndex] = useState<number | null>(null);
@@ -40,11 +33,11 @@ export const CalendarHeatmap = ({
     if (node) node.scrollLeft = node.scrollWidth;
   }, [days]);
 
-  const last = days.length - 1;
-  const activeIndex = hoverIndex ?? cursorIndex ?? last;
-  const active = days[activeIndex];
+  if (days.length === 0) return null;
 
-  if (!active) return null;
+  const last = days.length - 1;
+  const activeIndex = Math.min(last, Math.max(0, hoverIndex ?? cursorIndex ?? last));
+  const active = days[activeIndex];
 
   const first = parseDate(days[0].date);
   const gridStart = startOfWeek(first, CAL_LOCALE);
@@ -82,11 +75,7 @@ export const CalendarHeatmap = ({
 
   return (
     <figure className="grid gap-2.5">
-      <figcaption
-        className="
-          flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1
-        "
-      >
+      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p className="font-mono text-md text-ink-strong" aria-live="polite">
           <span className="text-ink-dim">
             {monthDay(active.date)} 周{WEEKDAYS[(padStart + activeIndex) % 7]}
@@ -112,6 +101,8 @@ export const CalendarHeatmap = ({
       </figcaption>
 
       <div className="gf-scroll-x min-w-0" ref={scrollRef}>
+        {/* 键盘方向键巡检热力图容器，需可聚焦并携带 role="group" */}
+        {/* oxlint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex, jsx-a11y/prefer-tag-over-role */}
         <div
           aria-label={ariaLabel}
           className="grid gap-0.75"
@@ -129,21 +120,22 @@ export const CalendarHeatmap = ({
           }}
           tabIndex={0}
         >
+          {/* oxlint-enable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex, jsx-a11y/prefer-tag-over-role */}
           {Array.from({ length: columns }, (_, column) => (
             <Fragment key={column}>
               <span
                 aria-hidden
                 className="
-                  justify-self-start overflow-visible font-mono text-2xs
-                  whitespace-nowrap text-ink-dim
+                  justify-self-start overflow-visible font-mono text-2xs whitespace-nowrap
+                  text-ink-dim
                 "
               >
                 {labels.get(column) ?? ''}
               </span>
-              {Array.from({ length: 7 }, (_, row) => {
+              {Array.from({ length: 7 }, (_cell, row) => {
                 const index = column * 7 + row - padStart;
+                if (index < 0 || index >= days.length) return <span aria-hidden key={row} />;
                 const day = days[index];
-                if (!day) return <span aria-hidden key={row} />;
 
                 const total = day.articles + day.activities;
                 return (
@@ -152,8 +144,7 @@ export const CalendarHeatmap = ({
                     className={cn(
                       'aspect-square w-full transition-colors duration-150',
                       LEVEL_FILL[levelOf(total)],
-                      index === activeIndex &&
-                        'outline-2 outline-offset-1 outline-accent-rule',
+                      index === activeIndex && 'outline-2 outline-offset-1 outline-accent-rule',
                     )}
                     data-index={index}
                     key={row}

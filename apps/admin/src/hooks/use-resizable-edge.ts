@@ -3,7 +3,6 @@ import type {
   PointerEvent as ReactPointerEvent,
   RefObject,
 } from 'react';
-
 import { useState } from 'react';
 
 /** 把手方向：right/bottom 向外拖（+x/+y）尺寸增大，left/top 相反；键盘 Arrow→大、Home→min、End→max */
@@ -37,8 +36,7 @@ export interface ResizeHandleProps {
   style: { touchAction: 'none' };
 }
 
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(Math.max(value, min), max);
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 const isHorizontal = (edge: ResizeEdge) => edge === 'top' || edge === 'bottom';
 
@@ -87,8 +85,7 @@ export const useResizableEdge = ({
     document.body.style.userSelect = 'none';
     event.preventDefault();
 
-    const onPointerMove = (move: PointerEvent) =>
-      apply(move.clientX, move.clientY);
+    const onPointerMove = (move: PointerEvent) => apply(move.clientX, move.clientY);
     const finish = () => {
       handle.removeEventListener('pointermove', onPointerMove);
       handle.removeEventListener('pointerup', finish);

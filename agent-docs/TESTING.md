@@ -16,9 +16,9 @@ pnpm test && pnpm typecheck && pnpm lint && pnpm build
 ```
 
 - `pnpm test` = `vitest run` for `apps/api` and `apps/admin`.
-- `pnpm typecheck` = root `tsc -p tsconfig.json --noEmit` (root `*.ts` only) + per-package `typecheck`. Nuxt `nuxt typecheck` for `apps/main`, `tsc --noEmit` for the others.
-- `pnpm lint` = ESLint (Antfu) for `apps/main`; oxlint for `apps/api`, `apps/admin`, `packages/contracts`, `packages/db`. Generated Prisma code under `packages/db/prisma/generated/` is not linted.
-- `pnpm fmt:check` = oxfmt for every workspace except `apps/main` (ESLint owns formatting there); `pnpm fmt` rewrites in place.
+- `pnpm typecheck` = root `tsc -p tsconfig.json --noEmit` (root configs & `lint/*.mts`) + per-package `typecheck` (`tsc -b --runExternalCode --noEmit` via TypeScript 7.1 + Vize Content Mapper for `apps/main`, `tsc --noEmit` for the others).
+- `pnpm lint` = root SSOT `oxlint-vize --type-aware --deny-warnings` covering all five workspace packages + root configs (`oxlint-plugin-vize` for `apps/main` SFCs, `eslint-plugin-better-tailwindcss` + React Compiler rules for `apps/admin`). Generated Prisma code under `packages/db/prisma/generated/` is not linted.
+- `pnpm fmt:check` = `oxfmt . --check` covering the entire repository including `apps/main`; `pnpm fmt` rewrites in place.
 - Do not report a suite as passing when only static checks have run.
 
 ## Writing tests here

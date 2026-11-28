@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { TocLink } from '@nuxtjs/mdc'
+import type { TocLink } from '@nuxtjs/mdc';
 
 const props = defineProps<{
-  link: TocLink
-  activatedId: string
-}>()
+  link: TocLink;
+  activatedId: string;
+}>();
 
-const isActive = computed(() => props.activatedId === props.link.id)
+const isActive = computed(() => props.activatedId === props.link.id);
 </script>
 
 <template>
@@ -20,12 +20,7 @@ const isActive = computed(() => props.activatedId === props.link.id)
       <span class="line-clamp-2">{{ link.text }}</span>
     </NuxtLink>
     <div class="flex flex-col gap-1 pl-4">
-      <ArticleTocItem
-        v-for="child in link.children"
-        :key="child.id"
-        :link="child"
-        :activated-id="activatedId"
-      />
+      <ArticleTocItem v-for="child in link.children" :key="child.id" :link="child" :activated-id />
     </div>
   </div>
 </template>

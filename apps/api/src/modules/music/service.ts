@@ -10,17 +10,11 @@ import type {
 import type { Prisma, PrismaClient } from '@grey-flowers/db';
 
 import type { ApiEnvironment } from '@/env';
-
 import { ApiError } from '@/http/errors';
 import { concatUrl } from '@/lib/concat-url';
 import { pagination } from '@/lib/pagination';
 
-import {
-  musicAdminSelect,
-  musicTrackSelect,
-  toMusicAdmin,
-  toMusicTrack,
-} from './contracts';
+import { musicAdminSelect, musicTrackSelect, toMusicAdmin, toMusicTrack } from './contracts';
 
 type Client = PrismaClient | Prisma.TransactionClient;
 
@@ -62,10 +56,7 @@ export class MusicService {
           coverAssetId,
           seconds,
           sourceAssetId: input.sourceAssetId,
-          src: concatUrl(
-            this.environment.ASSET_PUBLIC_URL,
-            sourceAsset.storageKey,
-          ),
+          src: concatUrl(this.environment.ASSET_PUBLIC_URL, sourceAsset.storageKey),
           title: input.title.trim(),
         },
         select: musicAdminSelect,
@@ -82,28 +73,21 @@ export class MusicService {
       });
       if (!existing) throw new ApiError('NOT_FOUND');
 
-      const title =
-        input.title !== undefined ? input.title.trim() : existing.title;
+      const title = input.title !== undefined ? input.title.trim() : existing.title;
 
       let sourceAssetId = existing.sourceAssetId;
       let src = existing.src;
       let seconds = existing.seconds;
       if (input.sourceAssetId !== undefined) {
-        const sourceAsset = await this.assertSourceAsset(
-          tx,
-          input.sourceAssetId,
-        );
+        const sourceAsset = await this.assertSourceAsset(tx, input.sourceAssetId);
         sourceAssetId = input.sourceAssetId;
-        src = concatUrl(
-          this.environment.ASSET_PUBLIC_URL,
-          sourceAsset.storageKey,
-        );
+        src = concatUrl(this.environment.ASSET_PUBLIC_URL, sourceAsset.storageKey);
         seconds = this.resolveSeconds(sourceAsset, input.seconds ?? 0);
       }
 
       let cover = existing.cover;
       let coverAssetId = existing.coverAssetId;
-      if (input.coverAssetId !== undefined && input.coverAssetId !== null) {
+      if (input.coverAssetId !== undefined) {
         const normalized = await this.assertCoverAsset(tx, input.coverAssetId);
         cover = normalized.cover;
         coverAssetId = normalized.coverAssetId;
@@ -119,8 +103,8 @@ export class MusicService {
 
       const record = await tx.music.update({
         data: {
-          album: input.album !== undefined ? input.album : existing.album,
-          artist: input.artist !== undefined ? input.artist : existing.artist,
+          album: input.album ?? existing.album,
+          artist: input.artist ?? existing.artist,
           cover,
           coverAssetId,
           seconds,
@@ -149,10 +133,7 @@ export class MusicService {
   // ==================== 管理读 ====================
 
   async list(input: MusicListQuery): Promise<MusicListData> {
-    const where = this.buildListWhere(
-      input.search,
-      input.incomplete !== undefined,
-    );
+    const where = this.buildListWhere(input.search, input.incomplete !== undefined);
     const [items, total] = await Promise.all([
       this.prisma.music.findMany({
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -163,9 +144,7 @@ export class MusicService {
       this.prisma.music.count({ where }),
     ]);
     return {
-      items: items.map((record) =>
-        toMusicAdmin(record, this.environment.ASSET_PUBLIC_URL),
-      ),
+      items: items.map((record) => toMusicAdmin(record, this.environment.ASSET_PUBLIC_URL)),
       page: input.page,
       pageSize: input.pageSize,
       total,
@@ -218,7 +197,7 @@ export class MusicService {
     tx: Client,
     input: Pick<MusicCreateInput, 'cover' | 'coverAssetId'>,
   ): Promise<{ cover: string; coverAssetId: number | null }> {
-    if (input.coverAssetId !== undefined && input.coverAssetId !== null) {
+    if (input.coverAssetId !== undefined) {
       return await this.assertCoverAsset(tx, input.coverAssetId);
     }
     if (input.cover !== undefined && input.cover.trim().length > 0) {
@@ -228,14 +207,11 @@ export class MusicService {
   }
 
   /** 音源必须是 AVAILABLE 的 AUDIO；否则 VALIDATION_FAILED。 */
-  private async assertSourceAsset(
-    client: Client,
-    sourceAssetId: number,
-  ): Promise<SourceAssetView> {
+  private async assertSourceAsset(client: Client, sourceAssetId: number): Promise<SourceAssetView> {
     const asset = await client.asset.findUnique({
       where: { id: sourceAssetId },
     });
-    if (!asset || asset.status !== 'AVAILABLE' || asset.mediaType !== 'AUDIO') {
+    if (asset?.status !== 'AVAILABLE' || asset.mediaType !== 'AUDIO') {
       throw new ApiError('VALIDATION_FAILED', {
         fields: { sourceAssetId: ['该音源不是可用的受管音乐音频'] },
       });
@@ -251,7 +227,7 @@ export class MusicService {
     const asset = await client.asset.findUnique({
       where: { id: coverAssetId },
     });
-    if (!asset || asset.status !== 'AVAILABLE' || asset.mediaType !== 'IMAGE') {
+    if (asset?.status !== 'AVAILABLE' || asset.mediaType !== 'IMAGE') {
       throw new ApiError('VALIDATION_FAILED', {
         fields: { coverAssetId: ['该封面不是可用的受管音乐封面'] },
       });
@@ -266,24 +242,15 @@ export class MusicService {
    * 时长决策：音源资产 durationMs（直传 confirm 上报）优先，
    * 否则用客户端解析上报的声明值（0 = 未知）。服务端不再解析媒体。
    */
-  private resolveSeconds(
-    sourceAsset: SourceAssetView,
-    declaredSeconds: number,
-  ): number {
-    if (
-      typeof sourceAsset.durationMs === 'number' &&
-      sourceAsset.durationMs > 0
-    ) {
+  private resolveSeconds(sourceAsset: SourceAssetView, declaredSeconds: number): number {
+    if (typeof sourceAsset.durationMs === 'number' && sourceAsset.durationMs > 0) {
       return Math.round(sourceAsset.durationMs / 1000);
     }
     return declaredSeconds;
   }
 
-  private buildListWhere(
-    search: string | undefined,
-    incomplete: boolean,
-  ): Prisma.MusicWhereInput {
-    const clauses: Prisma.MusicWhereInput[] = [];
+  private buildListWhere(search: string | undefined, incomplete: boolean): Prisma.MusicWhereInput {
+    const clauses: Array<Prisma.MusicWhereInput> = [];
     if (search) {
       clauses.push({
         OR: [
@@ -296,10 +263,6 @@ export class MusicService {
     if (incomplete) {
       clauses.push({ OR: [{ artist: '' }, { album: '' }] });
     }
-    return clauses.length === 1
-      ? clauses[0]
-      : clauses.length > 1
-        ? { AND: clauses }
-        : {};
+    return clauses.length === 1 ? clauses[0] : clauses.length > 1 ? { AND: clauses } : {};
   }
 }

@@ -4,15 +4,15 @@ import { buildManagedAssetKey, isManagedAssetKey } from './managed-key';
 
 describe('buildManagedAssetKey', () => {
   it('生成 assets/{YYYY}/{MM}/{id}.{ext} 日期形态', () => {
-    expect(
-      buildManagedAssetKey(new Date('2026-09-25T03:04:05Z'), 'uuid-1', 'jpg'),
-    ).toBe('assets/2026/09/uuid-1.jpg');
+    expect(buildManagedAssetKey(new Date('2026-09-25T03:04:05Z'), 'uuid-1', 'jpg')).toBe(
+      'assets/2026/09/uuid-1.jpg',
+    );
   });
 
   it('月份补零，UTC 取值', () => {
-    expect(
-      buildManagedAssetKey(new Date('2027-01-05T00:30:00Z'), 'id', 'mp3'),
-    ).toBe('assets/2027/01/id.mp3');
+    expect(buildManagedAssetKey(new Date('2027-01-05T00:30:00Z'), 'id', 'mp3')).toBe(
+      'assets/2027/01/id.mp3',
+    );
   });
 });
 

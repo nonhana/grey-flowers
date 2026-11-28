@@ -19,31 +19,29 @@ const activityMd = createRestrictedMarkdown({
 interface AstNode {
   tag?: string;
   props?: Record<string, unknown>;
-  children?: AstNode[];
+  children?: Array<AstNode>;
 }
 
 /** 收集 MDC body 树上出现的全部标签名。 */
-function collectTags(node: AstNode, found = new Set<string>()): Set<string> {
+const collectTags = (node: AstNode, found = new Set<string>()): Set<string> => {
   if (node.tag) found.add(node.tag);
   for (const child of node.children ?? []) collectTags(child, found);
   return found;
-}
+};
 
 /** 取第一个匹配标签的节点。 */
-function findTag(node: AstNode, tag: string): AstNode | undefined {
+const findTag = (node: AstNode, tag: string): AstNode | undefined => {
   if (node.tag === tag) return node;
   for (const child of node.children ?? []) {
     const hit = findTag(child, tag);
     if (hit) return hit;
   }
   return undefined;
-}
+};
 
 describe('createRestrictedMarkdown · 白名单放行', () => {
   it('放行段落/强调/行内代码/链接等白名单标签', async () => {
-    const res = await commentMd.parse(
-      '**粗体** `x` [链接](https://caelum.moe)',
-    );
+    const res = await commentMd.parse('**粗体** `x` [链接](https://caelum.moe)');
     expect(res.success).toBe(true);
     if (!res.success || !res.payload) return;
 
@@ -52,9 +50,7 @@ describe('createRestrictedMarkdown · 白名单放行', () => {
   });
 
   it('放行代码块与引用/列表结构', async () => {
-    const res = await commentMd.parse(
-      '> 引用\n\n- 甲\n- 乙\n\n```ts\nconst a = 1\n```',
-    );
+    const res = await commentMd.parse('> 引用\n\n- 甲\n- 乙\n\n```ts\nconst a = 1\n```');
     expect(res.success).toBe(true);
     if (!res.success || !res.payload) return;
 
@@ -74,12 +70,7 @@ describe('createRestrictedMarkdown · 白名单放行', () => {
     expect(anchor).toBeDefined();
     expect(anchor?.props?.href).toBe('https://caelum.moe');
     expect(anchor?.props?.target).toBe('_blank');
-    expect(anchor?.props?.rel).toStrictEqual([
-      'nofollow',
-      'noopener',
-      'noreferrer',
-      'ugc',
-    ]);
+    expect(anchor?.props?.rel).toStrictEqual(['nofollow', 'noopener', 'noreferrer', 'ugc']);
   });
 
   it('javascript: 协议链接被消毒掉 href', async () => {
@@ -124,28 +115,25 @@ describe('createRestrictedMarkdown · 拒绝受限类型', () => {
   it('拒绝 heading', async () => {
     const res = await commentMd.parse('# 一级标题\n\n正文');
     expect(res.success).toBe(false);
-    if (!res.success) {
-      expect(res.statusCode).toBe(400);
-      expect(res.statusMessage).toContain('评论不支持标题');
-    }
+    if (res.success) return;
+    expect(res.statusCode).toBe(400);
+    expect(res.statusMessage).toContain('评论不支持标题');
   });
 
   it('拒绝原生 HTML', async () => {
     const res = await commentMd.parse('<script>alert(1)</script>');
     expect(res.success).toBe(false);
-    if (!res.success) {
-      expect(res.statusCode).toBe(400);
-      expect(res.statusMessage).toContain('HTML');
-    }
+    if (res.success) return;
+    expect(res.statusCode).toBe(400);
+    expect(res.statusMessage).toContain('HTML');
   });
 
   it('拒绝图片', async () => {
     const res = await commentMd.parse('![x](https://cdn.example.com/a.png)');
     expect(res.success).toBe(false);
-    if (!res.success) {
-      expect(res.statusCode).toBe(400);
-      expect(res.statusMessage).toContain('图片');
-    }
+    if (res.success) return;
+    expect(res.statusCode).toBe(400);
+    expect(res.statusMessage).toContain('图片');
   });
 
   it('拒绝表格', async () => {
@@ -156,9 +144,10 @@ describe('createRestrictedMarkdown · 拒绝受限类型', () => {
   it('activity 与 comment 报错资源名不同', async () => {
     const comment = await commentMd.parse('# t');
     const activity = await activityMd.parse('# t');
-    if (!comment.success && !activity.success) {
-      expect(comment.statusMessage).toContain('评论');
-      expect(activity.statusMessage).toContain('动态');
-    }
+    expect(comment.success).toBe(false);
+    expect(activity.success).toBe(false);
+    if (comment.success || activity.success) return;
+    expect(comment.statusMessage).toContain('评论');
+    expect(activity.statusMessage).toContain('动态');
   });
 });

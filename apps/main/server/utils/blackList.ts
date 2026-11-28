@@ -3,4 +3,4 @@ export const blackList = [
   '/api/comments/delete',
   '/api/user/comments',
   '/api/user/messages',
-]
+];

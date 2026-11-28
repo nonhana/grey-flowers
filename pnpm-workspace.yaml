@@ -37,17 +37,19 @@ trustPolicyExclude:
   - prisma@7.10.1
   - solid-js@1.9.20
 catalog:
+  '@e18e/eslint-plugin': ^0.8.1
   '@types/node': ^26.6.11
-  '@vue/language-server': ^3.3.14
+  bcryptjs: ^3.0.3
   eslint-plugin-better-tailwindcss: ^4.11.0
+  eslint-plugin-regexp: ^3.3.3
   oxfmt: ^0.80.0
   oxlint: ^1.95.0
+  oxlint-plugin-vize: ^0.813.0
   oxlint-tsgolint: ^7.0.2009
-  typescript: 6.0.3
-  typescript-language-server: ^6.1.0
-  bcryptjs: ^3.0.3
   tsdown: ^0.23.7
   tsx: ^4.23.15
+  typescript: 7.1.0-beta
+  vize: ^0.813.0
   zod: ^4.6.7
 
 catalogs:
@@ -119,7 +121,6 @@ catalogs:
     vitest: ^5.1.2
 
   main:
-    '@golar/vue': ^0.1.11
     '@lucide/vue': ^1.83.0
     '@nuxt/fonts': ^1.2.1
     '@nuxt/image': ^2.2.1
@@ -129,15 +130,14 @@ catalogs:
     '@pinia/nuxt': ^1.0.3
     '@takumi-rs/core': ^2.22.1
     '@types/vivus': ^0.4.7
-    '@unocss/eslint-plugin': ^66.13.0
     '@unocss/nuxt': ^66.13.0
     '@unocss/preset-rem-to-px': ^66.13.0
     '@unocss/reset': ^66.13.0
+    '@vizejs/nuxt': ^0.813.0
     '@vueuse/core': ^15.1.0
     '@vueuse/nuxt': ^15.1.0
     '@vueuse/router': ^15.1.0
     feed: ^6.0.0
-    golar: ^0.1.11
     gsap: ^3.15.1
     hana-img-viewer: ^6.0.0
     nuxt: ^4.7.0
@@ -149,8 +149,6 @@ catalogs:
     vivus: ^0.4.6
     vue: ^3.5.46
     vue-router: ^5.5.3
-    '@antfu/eslint-config': ^10.0.0
-    eslint: ^10.16.0
 
   db:
     '@prisma/adapter-pg': ^7.10.1
@@ -160,6 +158,8 @@ catalogs:
     prisma: ^7.10.1
 
 peerDependencyRules:
+  ignoreMissing:
+    - eslint
   allowedVersions:
     '@unhead/vue': '2'
     '@vite-pwa/assets-generator': '2'

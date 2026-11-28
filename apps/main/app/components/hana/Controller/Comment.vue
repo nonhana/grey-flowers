@@ -1,23 +1,39 @@
 <script lang="ts" setup>
-function scrollToComments() {
-  const commentsElement = document.querySelector('#comments')
+const scrollToComments = () => {
+  const commentsElement = document.querySelector('#comments');
   if (commentsElement) {
-    commentsElement.scrollIntoView({ behavior: 'smooth' })
+    commentsElement.scrollIntoView({ behavior: 'smooth' });
   }
-}
+};
 </script>
 
 <template>
   <div class="relative hana-card">
     <HanaTooltip content="滚到评论" position="left" animation="slide">
-      <div class="size-10 hana-button items-center justify-center" @click="scrollToComments">
-        <svg class="absolute" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button
+        type="button"
+        aria-label="滚到评论"
+        class="size-10 hana-button items-center justify-center"
+        @click="scrollToComments"
+      >
+        <svg
+          class="absolute"
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
           <path d="M8 12h.01" />
           <path d="M12 12h.01" />
           <path d="M16 12h.01" />
         </svg>
-      </div>
+      </button>
     </HanaTooltip>
   </div>
 </template>

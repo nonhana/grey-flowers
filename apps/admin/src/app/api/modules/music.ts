@@ -1,17 +1,8 @@
-import type {
-  MusicCreateInput,
-  MusicListQuery,
-  MusicUpdateInput,
-} from '@grey-flowers/contracts';
-
-import {
-  musicAdminResponseSchema,
-  musicListResponseSchema,
-} from '@grey-flowers/contracts';
-
-import type { Channel } from '../transport';
+import type { MusicCreateInput, MusicListQuery, MusicUpdateInput } from '@grey-flowers/contracts';
+import { musicAdminResponseSchema, musicListResponseSchema } from '@grey-flowers/contracts';
 
 import { toSearchParams } from '../shared';
+import type { Channel } from '../transport';
 
 export const createMusicApi = (channel: Channel) => ({
   list: (query: MusicListQuery, signal?: AbortSignal) =>
@@ -25,8 +16,7 @@ export const createMusicApi = (channel: Channel) => ({
     channel.post('/music', musicAdminResponseSchema, { json: input }),
   update: (id: number, input: MusicUpdateInput) =>
     channel.patch(`/music/${id}`, musicAdminResponseSchema, { json: input }),
-  remove: (id: number) =>
-    channel.delete(`/music/${id}`, musicAdminResponseSchema),
+  remove: (id: number) => channel.delete(`/music/${id}`, musicAdminResponseSchema),
 });
 
 export type MusicApi = ReturnType<typeof createMusicApi>;

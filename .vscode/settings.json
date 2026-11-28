@@ -1,5 +1,21 @@
 {
+  "prettier.enable": false,
+  "eslint.enable": false,
+  "oxc.enable": true,
+  "oxc.typeAware": true,
+  "oxc.fmt.configPath": "oxfmt.config.mts",
   "editor.defaultFormatter": "oxc.oxc-vscode",
+  "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "file",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.oxc": "always",
+    "source.fixAll.eslint": "never",
+    "source.fixAll.prettier": "never",
+    "source.organizeImports": "never"
+  },
+  "[vue]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
   "[typescript]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },
@@ -15,26 +31,33 @@
   "[json]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },
+  "[jsonc]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
   "[yaml]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },
   "[markdown]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },
+  "[toml]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[scss]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
   "[html]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },
-  "editor.formatOnSave": true,
-  "editor.formatOnSaveMode": "file",
-  "oxc.enable.oxfmt": true,
-  "oxc.enable.oxlint": true,
-  "editor.codeActionsOnSave": {
-    "source.fixAll.oxc": "explicit",
-    "source.fixAll.eslint": "never",
-    "source.fixAll.prettier": "never",
-    "source.organizeImports": "never"
+  "[prisma]": {
+    "editor.defaultFormatter": "Prisma.prisma"
   },
-  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "js/ts.experimental.useTsgo": true,
+  "js/ts.contentMappers.enabled": true,
+  "js/ts.tsdk.path": "node_modules/typescript",
   "css.customData": [".vscode/tailwind.json"],
   "tailwindCSS.classFunctions": ["cn", "cva"],
   "tailwindCSS.lint.suggestCanonicalClasses": "ignore"

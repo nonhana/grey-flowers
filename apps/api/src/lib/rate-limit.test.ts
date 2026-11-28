@@ -77,8 +77,7 @@ describe('createRateLimiter · key 数量上界', () => {
       now: () => clock,
     });
 
-    for (let index = 0; index < 5000; index += 1)
-      limiter.check(`ip:forged-${index}`);
+    for (let index = 0; index < 5000; index += 1) limiter.check(`ip:forged-${index}`);
 
     expect(limiter.size()).toBe(16);
   });

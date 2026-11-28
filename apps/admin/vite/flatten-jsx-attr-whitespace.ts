@@ -1,4 +1,5 @@
-import { types as t, type PluginTarget } from '@babel/core';
+import type { PluginTarget } from '@babel/core';
+import { types as t } from '@babel/core';
 
 const flattenAttrWhitespace = (value: string): string => {
   if (!value.includes('\n')) return value;
@@ -28,10 +29,7 @@ export const flattenJsxAttrWhitespace = (): PluginTarget => () => ({
         }
         return;
       }
-      if (
-        expression.type === 'TemplateLiteral' &&
-        expression.expressions.length === 0
-      ) {
+      if (expression.type === 'TemplateLiteral' && expression.expressions.length === 0) {
         const raw = expression.quasis[0]?.value.cooked ?? '';
         const flat = flattenAttrWhitespace(raw);
         if (flat !== raw) {

@@ -3,33 +3,25 @@ import { describe, expect, it } from 'vitest';
 
 import { findMusicDirectives, formatMusicDirective } from './music-directive';
 
-const find = (
-  source: string,
-  inCode: (position: number) => boolean = () => false,
-) => findMusicDirectives(Text.of(source.split('\n')), inCode);
+const find = (source: string, inCode: (position: number) => boolean = () => false) =>
+  findMusicDirectives(Text.of(source.split('\n')), inCode);
 
 describe('findMusicDirectives', () => {
   it('把独占行首的叶子指令识别成一段，区间覆盖开头行与闭合行', () => {
     const source = '正文\n\n::music-player{ids="3,5"}\n::\n\n后文';
     const [directive] = find(source);
 
-    expect(directive?.ids).toEqual([3, 5]);
-    expect(source.slice(directive?.from, directive?.to)).toBe(
-      '::music-player{ids="3,5"}\n::',
-    );
-    expect(source.slice(directive?.attrFrom, directive?.attrTo)).toBe(
-      'ids="3,5"',
-    );
+    expect(directive.ids).toEqual([3, 5]);
+    expect(source.slice(directive.from, directive.to)).toBe('::music-player{ids="3,5"}\n::');
+    expect(source.slice(directive.attrFrom, directive.attrTo)).toBe('ids="3,5"');
   });
 
   it('属性区间只含 ids，其余属性、引号写法与闭合行尾空白都不影响识别', () => {
     const source = "::music-player{class=wide ids='7' title=x}  \n::  ";
     const [directive] = find(source);
 
-    expect(directive?.ids).toEqual([7]);
-    expect(source.slice(directive?.attrFrom, directive?.attrTo)).toBe(
-      "ids='7'",
-    );
+    expect(directive.ids).toEqual([7]);
+    expect(source.slice(directive.attrFrom, directive.attrTo)).toBe("ids='7'");
   });
 
   it('不带引号的单个 id 也能识别', () => {
@@ -39,13 +31,11 @@ describe('findMusicDirectives', () => {
   it('格式化出来的指令能被原样识别回来', () => {
     const [directive] = find(formatMusicDirective([4, 9, 2]));
 
-    expect(directive?.ids).toEqual([4, 9, 2]);
+    expect(directive.ids).toEqual([4, 9, 2]);
   });
 
   it('相邻的两段指令各自识别，互不吞并', () => {
-    const found = find(
-      '::music-player{ids="1"}\n::\n::music-player{ids="2"}\n::',
-    );
+    const found = find('::music-player{ids="1"}\n::\n::music-player{ids="2"}\n::');
 
     expect(found.map((directive) => directive.ids)).toEqual([[1], [2]]);
   });

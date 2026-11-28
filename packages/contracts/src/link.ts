@@ -3,7 +3,7 @@ import { z } from 'zod';
 // 主站 /links 卡片（友链/作品）共用约束
 export const linkColorSchema = z
   .string()
-  .regex(/^#[0-9a-fA-F]{6}$/, { message: '颜色需为 #RRGGBB 格式' });
+  .regex(/^#[0-9a-f]{6}$/i, { message: '颜色需为 #RRGGBB 格式' });
 
 export const linkUrlSchema = z
   .url({ message: '需为合法 URL' })

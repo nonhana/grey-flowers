@@ -1,10 +1,6 @@
 import { z } from 'zod';
 
-import {
-  apiSuccessSchema,
-  nonNegativeIntSchema,
-  positiveIntSchema,
-} from './common';
+import { apiSuccessSchema, nonNegativeIntSchema, positiveIntSchema } from './common';
 
 export const publicTagSchema = z
   .object({
@@ -79,9 +75,7 @@ export const categoryListDataSchema = z
   })
   .strict();
 
-export const categoryListResponseSchema = apiSuccessSchema(
-  categoryListDataSchema,
-);
+export const categoryListResponseSchema = apiSuccessSchema(categoryListDataSchema);
 
 export type CategoryListData = z.infer<typeof categoryListDataSchema>;
 export type CategoryListResponse = z.infer<typeof categoryListResponseSchema>;
@@ -121,14 +115,10 @@ export const categoryResponseSchema = apiSuccessSchema(categoryAdminSchema);
 
 export type CategoryResponse = z.infer<typeof categoryResponseSchema>;
 
-export const categoryDeleteResponseSchema = apiSuccessSchema(
-  deleteResultDataSchema,
-);
+export const categoryDeleteResponseSchema = apiSuccessSchema(deleteResultDataSchema);
 
 export type CategoryDeleteData = z.infer<typeof deleteResultDataSchema>;
-export type CategoryDeleteResponse = z.infer<
-  typeof categoryDeleteResponseSchema
->;
+export type CategoryDeleteResponse = z.infer<typeof categoryDeleteResponseSchema>;
 
 export const publicTagListDataSchema = z
   .object({
@@ -136,9 +126,7 @@ export const publicTagListDataSchema = z
   })
   .strict();
 
-export const publicTagListResponseSchema = apiSuccessSchema(
-  publicTagListDataSchema,
-);
+export const publicTagListResponseSchema = apiSuccessSchema(publicTagListDataSchema);
 
 export type PublicTagListData = z.infer<typeof publicTagListDataSchema>;
 export type PublicTagListResponse = z.infer<typeof publicTagListResponseSchema>;
@@ -149,13 +137,7 @@ export const publicCategoryListDataSchema = z
   })
   .strict();
 
-export const publicCategoryListResponseSchema = apiSuccessSchema(
-  publicCategoryListDataSchema,
-);
+export const publicCategoryListResponseSchema = apiSuccessSchema(publicCategoryListDataSchema);
 
-export type PublicCategoryListData = z.infer<
-  typeof publicCategoryListDataSchema
->;
-export type PublicCategoryListResponse = z.infer<
-  typeof publicCategoryListResponseSchema
->;
+export type PublicCategoryListData = z.infer<typeof publicCategoryListDataSchema>;
+export type PublicCategoryListResponse = z.infer<typeof publicCategoryListResponseSchema>;

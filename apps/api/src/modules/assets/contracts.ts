@@ -1,8 +1,4 @@
-import type {
-  AssetDto,
-  AssetMediaType,
-  AssetStatus,
-} from '@grey-flowers/contracts';
+import type { AssetDto, AssetMediaType, AssetStatus } from '@grey-flowers/contracts';
 
 import { concatUrl } from '@/lib/concat-url';
 
@@ -39,25 +35,20 @@ export const assetProjection = {
   width: true,
 } as const;
 
-export const toAssetDto = (
-  record: AssetRecord,
-  assetPublicUrl: string,
-): AssetDto => {
-  return {
-    byteSize: Number(record.byteSize),
-    createdAt: record.createdAt.toISOString(),
-    deliveryUrl: concatUrl(assetPublicUrl, record.storageKey),
-    durationMs: record.durationMs ?? undefined,
-    height: record.height ?? undefined,
-    id: record.id,
-    mediaType: record.mediaType,
-    mimeType: record.mimeType,
-    status: record.status,
-    storageKey: record.storageKey,
-    updatedAt: record.updatedAt.toISOString(),
-    width: record.width ?? undefined,
-  };
-};
+export const toAssetDto = (record: AssetRecord, assetPublicUrl: string): AssetDto => ({
+  byteSize: Number(record.byteSize),
+  createdAt: record.createdAt.toISOString(),
+  deliveryUrl: concatUrl(assetPublicUrl, record.storageKey),
+  durationMs: record.durationMs ?? undefined,
+  height: record.height ?? undefined,
+  id: record.id,
+  mediaType: record.mediaType,
+  mimeType: record.mimeType,
+  status: record.status,
+  storageKey: record.storageKey,
+  updatedAt: record.updatedAt.toISOString(),
+  width: record.width ?? undefined,
+});
 
 export interface AssetReferenceCounts {
   activityImages: number;

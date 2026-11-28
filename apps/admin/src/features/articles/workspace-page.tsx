@@ -1,26 +1,11 @@
 import type { CategoryAdmin, TagAdmin } from '@grey-flowers/contracts';
-
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { cn } from 'cn';
-import {
-  AlertTriangle,
-  ArrowLeft,
-  ChevronDown,
-  Loader2,
-  PanelRight,
-  WifiOff,
-} from 'lucide-react';
-import { useState, type Dispatch, type SetStateAction } from 'react';
-import {
-  Button as AriaButton,
-  Menu,
-  MenuItem,
-  MenuTrigger,
-  Popover,
-} from 'react-aria-components';
-
-import type { Editor } from '@/store/article-editor';
+import { AlertTriangle, ArrowLeft, ChevronDown, Loader2, PanelRight, WifiOff } from 'lucide-react';
+import type { Dispatch, SetStateAction } from 'react';
+import { useState } from 'react';
+import { Button as AriaButton, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components';
 
 import { articlesListOptions } from '@/app/server-state/modules/articles';
 import {
@@ -29,6 +14,7 @@ import {
 } from '@/app/server-state/modules/taxonomy';
 import { useIsDesktop } from '@/hooks/use-media-query';
 import { formatDateTime } from '@/lib/format';
+import type { Editor } from '@/store/article-editor';
 import { useArticleEditor } from '@/store/article-editor';
 import { Button, buttonClass, IconButton } from '@/ui/button';
 import { Alert, StatusReadout } from '@/ui/feedback';
@@ -69,12 +55,14 @@ const saveStatus = (editor: Editor) => {
         label: '离线 · 草稿存在本机',
         tone: 'warn' as const,
       };
-    default:
+    case 'idle':
       return {
         icon: undefined,
         label: '未保存',
         tone: 'warn' as const,
       };
+    default:
+      return editor.phase satisfies never;
   }
 };
 
@@ -84,38 +72,29 @@ const TitleSwitcher = ({
   title,
 }: {
   articleId: number | null;
-  recent: RecentArticle[];
+  recent: Array<RecentArticle>;
   title: string;
 }) => {
   const navigate = useNavigate();
   const others = recent.filter((item) => item.id !== articleId);
 
   if (others.length === 0) {
-    return (
-      <span className="truncate text-base font-bold text-ink-strong">
-        {title}
-      </span>
-    );
+    return <span className="truncate text-base font-bold text-ink-strong">{title}</span>;
   }
 
   return (
     <MenuTrigger>
       <AriaButton
         className="
-          flex min-w-0 items-center gap-1 rounded-control px-1.5 py-1 text-base
-          font-bold text-ink-strong transition-colors
+          flex min-w-0 items-center gap-1 rounded-control px-1.5 py-1 text-base font-bold
+          text-ink-strong transition-colors
           hover:bg-accent-wash hover:text-accent-text
         "
       >
         <span className="truncate">{title}</span>
         <ChevronDown aria-hidden className="size-3.5 shrink-0" />
       </AriaButton>
-      <Popover
-        className="
-          max-h-80 w-72 overflow-y-auto rounded-panel bg-case-raised p-1
-          shadow-float
-        "
-      >
+      <Popover className="max-h-80 w-72 overflow-y-auto rounded-panel bg-case-raised p-1 shadow-float">
         <Menu
           className="grid gap-0.5 outline-none"
           onAction={(key) => {
@@ -128,8 +107,7 @@ const TitleSwitcher = ({
           {others.map((item) => (
             <MenuItem
               className="
-                cursor-pointer truncate rounded-control px-2.5 py-2 text-base
-                text-ink outline-none
+                cursor-pointer truncate rounded-control px-2.5 py-2 text-base text-ink outline-none
                 data-focused:bg-accent-wash data-focused:text-accent-text
               "
               id={item.id}
@@ -145,28 +123,14 @@ const TitleSwitcher = ({
   );
 };
 
-const ConflictDialog = ({
-  editor,
-  revision,
-}: {
-  editor: Editor;
-  revision: number | null;
-}) => (
-  <AppDialog
-    isDismissable={false}
-    isOpen
-    onOpenChange={() => undefined}
-    size="sm"
-    title="内容冲突"
-  >
+const ConflictDialog = ({ editor, revision }: { editor: Editor; revision: number | null }) => (
+  <AppDialog isDismissable={false} isOpen onOpenChange={() => undefined} size="sm" title="内容冲突">
     {revision === null ? (
       <>
         <p className="text-base/relaxed text-ink">
           这篇文章在另一个窗口被改过，但服务端版本暂时拉取失败。
         </p>
-        {editor.lastError ? (
-          <p className="mt-2 text-sm text-ink-dim">{editor.lastError}</p>
-        ) : null}
+        {editor.lastError ? <p className="mt-2 text-sm text-ink-dim">{editor.lastError}</p> : null}
         <div className="mt-5 flex justify-end gap-2">
           <Button onPress={() => void editor.retryConflict()} tone="solid">
             重试加载
@@ -189,13 +153,8 @@ const ConflictDialog = ({
           </li>
         </ul>
         <div className="mt-5 flex justify-end gap-2">
-          <Button onPress={() => void editor.resolveConflict('take-server')}>
-            采用服务端
-          </Button>
-          <Button
-            onPress={() => void editor.resolveConflict('keep-mine')}
-            tone="solid"
-          >
+          <Button onPress={() => void editor.resolveConflict('take-server')}>采用服务端</Button>
+          <Button onPress={() => void editor.resolveConflict('keep-mine')} tone="solid">
             保留我的
           </Button>
         </div>
@@ -215,15 +174,14 @@ const WorkspacePage = ({
 }) => {
   const editor = useArticleEditor(numericId);
   const isDesktop = useIsDesktop();
-  const recentQuery = useQuery(
-    articlesListOptions({ page: 1, pageSize: 20, status: 'all' }),
-  );
+  const recentQuery = useQuery(articlesListOptions({ page: 1, pageSize: 20, status: 'all' }));
   const categoriesQuery = useQuery(taxonomyCategoriesOptions());
   const tagsQuery = useQuery(taxonomyTagsOptions(false));
-  const recent: RecentArticle[] = (recentQuery.data?.items ?? []).map(
-    (item) => ({ id: item.id, title: item.title }),
-  );
-  const options: { categories: CategoryAdmin[]; tags: TagAdmin[] } | null =
+  const recent: Array<RecentArticle> = (recentQuery.data?.items ?? []).map((item) => ({
+    id: item.id,
+    title: item.title,
+  }));
+  const options: { categories: Array<CategoryAdmin>; tags: Array<TagAdmin> } | null =
     categoriesQuery.data && tagsQuery.data
       ? {
           categories: categoriesQuery.data.items,
@@ -257,9 +215,7 @@ const WorkspacePage = ({
     return (
       <div className="grid h-full place-items-center p-6">
         <div className="grid max-w-sm justify-items-center gap-4 text-center">
-          <p className="text-md text-ink">
-            文章分类或标签加载失败，编辑器元数据不可用。
-          </p>
+          <p className="text-md text-ink">文章分类或标签加载失败，编辑器元数据不可用。</p>
           <div className="flex items-center gap-2">
             <Button
               onPress={() => {
@@ -295,8 +251,8 @@ const WorkspacePage = ({
     <div className="flex h-full min-h-0 flex-col bg-paper">
       <header
         className="
-          relative z-10 flex min-h-12 shrink-0 items-center justify-between
-          gap-3 bg-case px-2 pt-[env(safe-area-inset-top)] shadow-case-down
+          relative z-10 flex min-h-12 shrink-0 items-center justify-between gap-3 bg-case px-2
+          pt-[env(safe-area-inset-top)] shadow-case-down
           md:border-b md:border-rule md:px-3 md:shadow-none
         "
       >
@@ -304,8 +260,7 @@ const WorkspacePage = ({
           <Link
             aria-label="返回文章列表"
             className="
-              grid size-9 shrink-0 place-items-center rounded-control
-              text-ink-dim transition-colors
+              grid size-9 shrink-0 place-items-center rounded-control text-ink-dim transition-colors
               hover:bg-accent-wash hover:text-accent-text
             "
             to="/articles"
@@ -319,16 +274,10 @@ const WorkspacePage = ({
           />
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <StatusReadout
-            icon={status.icon}
-            label={status.label}
-            tone={status.tone}
-          />
+          <StatusReadout icon={status.icon} label={status.label} tone={status.tone} />
           <Hint label={inspectorOpen ? '收起元数据' : '展开元数据'}>
             <IconButton
-              className={cn(
-                inspectorOpen && isDesktop && 'bg-accent-wash text-accent-text',
-              )}
+              className={cn(inspectorOpen && isDesktop && 'bg-accent-wash text-accent-text')}
               label={inspectorOpen ? '收起元数据' : '展开元数据'}
               onPress={() => setInspectorOpen((open) => !open)}
               size="sm"
@@ -343,18 +292,10 @@ const WorkspacePage = ({
         <Alert
           action={
             <div className="flex gap-2">
-              <Button
-                onPress={() => void editor.discardRestored()}
-                size="sm"
-                tone="ghost"
-              >
+              <Button onPress={() => void editor.discardRestored()} size="sm" tone="ghost">
                 放弃
               </Button>
-              <Button
-                onPress={() => editor.applyRestored(restoreCandidate)}
-                size="sm"
-                tone="solid"
-              >
+              <Button onPress={() => editor.applyRestored(restoreCandidate)} size="sm" tone="solid">
                 恢复
               </Button>
             </div>
@@ -384,29 +325,24 @@ const WorkspacePage = ({
       </div>
 
       {isDesktop ? null : (
-        <BottomSheet
-          isOpen={inspectorOpen}
-          onOpenChange={setInspectorOpen}
-          title="元数据"
-        >
+        <BottomSheet isOpen={inspectorOpen} onOpenChange={setInspectorOpen} title="元数据">
           {inspector}
         </BottomSheet>
       )}
 
       {editor.phase === 'conflict' ? (
-        <ConflictDialog
-          editor={editor}
-          revision={editor.conflict?.server.revision ?? null}
-        />
+        <ConflictDialog editor={editor} revision={editor.conflict?.server.revision ?? null} />
       ) : null}
     </div>
   );
 };
 
+const ARTICLE_ID_RE = /^\d+$/;
+
 /** 外壳持有关键切换后要存活的 UI 状态；内层按文章 id 作 key 重挂载即重新拉取（React 官方「key 重置全部状态」模式） */
 export const ArticleWorkspacePage = () => {
   const { articleId } = useParams({ from: '/articles/$articleId' });
-  const valid = /^\d+$/.test(articleId) && Number(articleId) > 0;
+  const valid = ARTICLE_ID_RE.test(articleId) && Number(articleId) > 0;
   const numericId = valid ? Number(articleId) : null;
   const isDesktop = useIsDesktop();
   const [inspectorOpen, setInspectorOpen] = useState(isDesktop);

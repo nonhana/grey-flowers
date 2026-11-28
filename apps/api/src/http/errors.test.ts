@@ -1,31 +1,23 @@
 import type { ApiErrorCode, ApiFailure } from '@grey-flowers/contracts';
-
 import { Hono } from 'hono';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import type { AppDependencies } from '@/bootstrap/dependencies';
 import type { ApiEnvironment } from '@/http/context';
-
-import {
-  ApiError,
-  createSuccess,
-  handleError,
-  validationError,
-} from '@/http/errors';
+import { ApiError, createSuccess, handleError, validationError } from '@/http/errors';
 import { requestId } from '@/http/middleware/request-id';
+
+const LOWERCASE_ALPHA_RE = /^[a-z]+$/;
 
 /** 只有 handleError 用得到 logger，其余依赖在本测试里不参与。 */
 const createDependenciesStub = () => {
-  const error = vi.fn();
+  const error = vi.fn<(...args: Array<unknown>) => void>();
   const dependencies = { logger: { error } } as unknown as AppDependencies;
   return { dependencies, error };
 };
 
-const createTestApp = (
-  handler: () => unknown,
-  dependencies: AppDependencies,
-) => {
+const createTestApp = (handler: () => unknown, dependencies: AppDependencies) => {
   const app = new Hono<ApiEnvironment>();
   app.use('*', requestId());
   app.use('*', async (context, next) => {
@@ -40,9 +32,7 @@ const createTestApp = (
   return app;
 };
 
-const readFailure = async (response: Response) => {
-  return (await response.json()) as ApiFailure;
-};
+const readFailure = async (response: Response) => (await response.json()) as ApiFailure;
 
 describe('成功 envelope', () => {
   it('形如 { success: true, data, requestId }，并回带 X-Request-Id', async () => {
@@ -65,7 +55,7 @@ describe('成功 envelope', () => {
 });
 
 describe('失败 envelope 与状态码映射', () => {
-  const cases: [ApiErrorCode, number][] = [
+  const cases: Array<[ApiErrorCode, number]> = [
     ['ARTICLE_STALE', 409],
     ['ASSET_PAYLOAD_TOO_LARGE', 413],
     ['ASSET_REFERENCED', 409],
@@ -144,24 +134,18 @@ describe('validationError', () => {
 
     const error = validationError(parsed.error);
     expect(error.code).toBe('VALIDATION_FAILED');
-    expect(Object.keys(error.fields ?? {}).toSorted()).toStrictEqual([
-      'page',
-      'title',
-    ]);
-    expect(error.fields?.page?.length).toBeGreaterThan(0);
+    expect(Object.keys(error.fields ?? {}).toSorted()).toStrictEqual(['page', 'title']);
+    expect(error.fields?.page.length).toBeGreaterThan(0);
   });
 
   it('同一字段的多条 issue 合并到同一个数组', () => {
     const multi = z.object({
-      title: z
-        .string()
-        .min(5)
-        .regex(/^[a-z]+$/),
+      title: z.string().min(5).regex(LOWERCASE_ALPHA_RE),
     });
     const parsed = multi.safeParse({ title: '1' });
     if (parsed.success) return;
 
-    expect(validationError(parsed.error).fields?.title?.length).toBe(2);
+    expect(validationError(parsed.error).fields?.title.length).toBe(2);
   });
 
   it('未知键（unrecognized_keys）不产出字段级报错', () => {

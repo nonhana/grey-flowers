@@ -1,29 +1,24 @@
-import type { Context } from 'hono';
-
 import {
   authLoginInputSchema,
   authRegisterInputSchema,
   authUpdateMeInputSchema,
 } from '@grey-flowers/contracts';
 import { getConnInfo } from '@hono/node-server/conninfo';
+import type { Context } from 'hono';
 import { Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 
 import type { AppDependencies } from '@/bootstrap/dependencies';
 import type { ApiEnvironment } from '@/http/context';
-
 import { ApiError, createSuccess } from '@/http/errors';
 import { requireAllowedOrigin } from '@/http/middleware/require-allowed-origin';
 import { requirePrincipal } from '@/http/middleware/require-principal';
 import { resolveClientIp } from '@/lib/client-ip';
 import { parseBody } from '@/lib/parser';
-import { createRateLimiter, type RateLimiter } from '@/lib/rate-limit';
+import type { RateLimiter } from '@/lib/rate-limit';
+import { createRateLimiter } from '@/lib/rate-limit';
 
-import {
-  ACCESS_TOKEN_TTL_SECONDS,
-  REFRESH_COOKIE_NAME,
-  refreshCookieOptions,
-} from './tokens';
+import { ACCESS_TOKEN_TTL_SECONDS, REFRESH_COOKIE_NAME, refreshCookieOptions } from './tokens';
 
 // /auth/* 无登录限流 → 账号可被定向爆破（bcrypt 只拖慢不阻断）。
 // 单实例部署下用内存窗口即可：IP 维度（注册/登录/刷新）防止单源爆破，
@@ -62,16 +57,12 @@ const remoteAddressOf = (context: Context<ApiEnvironment>) => {
 };
 
 /** 客户端 IP：按可信反代跳数解析，杜绝 XFF 伪造绕过（见 lib/client-ip.ts）。 */
-const clientIp = (
-  context: Context<ApiEnvironment>,
-  trustedProxyHops: number,
-) => {
-  return resolveClientIp({
+const clientIp = (context: Context<ApiEnvironment>, trustedProxyHops: number) =>
+  resolveClientIp({
     forwardedFor: context.req.header('X-Forwarded-For'),
     remoteAddress: remoteAddressOf(context),
     trustedProxyHops,
   });
-};
 
 const throwIfRateLimited = (key: string, limiter: RateLimiter) => {
   if (!limiter.check(key)) throw new ApiError('RATE_LIMITED');
@@ -104,15 +95,9 @@ export const createAuthRoutes = (dependencies: AppDependencies) => {
   routes.post('/login', requireOrigin, async (context) => {
     const input = await parseBody(context.req.raw, authLoginInputSchema);
     throwIfRateLimited(`ip:${clientIp(context, trustedProxyHops)}`, ipLimiter);
-    throwIfRateLimited(
-      `account:${input.account.trim().toLowerCase()}`,
-      accountLimiter,
-    );
+    throwIfRateLimited(`account:${input.account.trim().toLowerCase()}`, accountLimiter);
 
-    const login = await dependencies.auth.login(
-      input,
-      getCookie(context, REFRESH_COOKIE_NAME),
-    );
+    const login = await dependencies.auth.login(input, getCookie(context, REFRESH_COOKIE_NAME));
     setCookie(
       context,
       REFRESH_COOKIE_NAME,
@@ -129,9 +114,7 @@ export const createAuthRoutes = (dependencies: AppDependencies) => {
   routes.post('/refresh', requireOrigin, async (context) => {
     throwIfRateLimited(`ip:${clientIp(context, trustedProxyHops)}`, ipLimiter);
 
-    const refreshed = await dependencies.auth.refresh(
-      getCookie(context, REFRESH_COOKIE_NAME),
-    );
+    const refreshed = await dependencies.auth.refresh(getCookie(context, REFRESH_COOKIE_NAME));
     if (!refreshed) {
       clearRefreshCookie(context, dependencies);
       throw new ApiError('AUTH_REQUIRED');
@@ -166,16 +149,13 @@ export const createAuthRoutes = (dependencies: AppDependencies) => {
     return createSuccess(context, {});
   });
 
-  routes.get('/session', principal, (context) => {
-    return createSuccess(context, { principal: context.get('principal') });
-  });
+  routes.get('/session', principal, (context) =>
+    createSuccess(context, { principal: context.get('principal') }),
+  );
 
   routes.patch('/me', requireOrigin, principal, async (context) => {
     const input = await parseBody(context.req.raw, authUpdateMeInputSchema);
-    const result = await dependencies.auth.updateMe(
-      context.get('principal'),
-      input,
-    );
+    const result = await dependencies.auth.updateMe(context.get('principal'), input);
     return createSuccess(context, result);
   });
 

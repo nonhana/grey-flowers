@@ -3,6 +3,7 @@ import { cn } from 'cn';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   Button as AriaButton,
+  DatePicker as AriaDatePicker,
   Calendar,
   CalendarCell,
   CalendarGrid,
@@ -11,7 +12,6 @@ import {
   CalendarHeaderCell,
   CalendarHeading,
   DateInput,
-  DatePicker as AriaDatePicker,
   DateSegment,
   Group,
   Popover,
@@ -23,8 +23,8 @@ const dateGroupClass = cn(
   controlClass,
   `
     flex min-w-0 items-center gap-1 px-2
-    focus-within:border-accent focus-within:outline-2
-    focus-within:outline-offset-1 focus-within:outline-focus
+    focus-within:border-accent focus-within:outline-2 focus-within:outline-offset-1
+    focus-within:outline-focus
   `,
 );
 
@@ -61,8 +61,7 @@ export const DatePicker = ({
       <AriaButton
         aria-label={`打开${label}日历`}
         className="
-          grid size-8 shrink-0 place-items-center rounded-control text-ink-dim
-          transition-colors
+          grid size-8 shrink-0 place-items-center rounded-control text-ink-dim transition-colors
           hover:bg-accent-wash hover:text-accent-text
         "
         slot="trigger"
@@ -73,8 +72,7 @@ export const DatePicker = ({
 
     <Popover
       className="
-        w-[min(20rem,calc(100vw-2rem))] rounded-panel bg-case-raised p-3
-        shadow-float outline-none
+        w-[min(20rem,calc(100vw-2rem))] rounded-panel bg-case-raised p-3 shadow-float outline-none
       "
       offset={8}
       placement="bottom start"
@@ -84,8 +82,7 @@ export const DatePicker = ({
           <AriaButton
             aria-label="上个月"
             className="
-              grid size-8 place-items-center rounded-control text-ink-dim
-              transition-colors
+              grid size-8 place-items-center rounded-control text-ink-dim transition-colors
               hover:bg-accent-wash hover:text-accent-text
             "
             slot="previous"
@@ -96,8 +93,7 @@ export const DatePicker = ({
           <AriaButton
             aria-label="下个月"
             className="
-              grid size-8 place-items-center rounded-control text-ink-dim
-              transition-colors
+              grid size-8 place-items-center rounded-control text-ink-dim transition-colors
               hover:bg-accent-wash hover:text-accent-text
             "
             slot="next"
@@ -120,8 +116,8 @@ export const DatePicker = ({
                 className={({ isSelected, isToday }) =>
                   cn(
                     `
-                      mx-auto grid size-9 place-items-center rounded-control
-                      font-mono text-xs transition-colors
+                      mx-auto grid size-9 place-items-center rounded-control font-mono text-xs
+                      transition-colors
                     `,
                     isSelected
                       ? 'bg-accent text-accent-on'

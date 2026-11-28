@@ -39,14 +39,14 @@ describe('musicSearchSchema', () => {
   });
 
   it('未声明的键被剥离，不进 URL 状态', () => {
-    expect(
-      musicSearchSchema.parse({ intruder: 'x', incomplete: true }),
-    ).toEqual({ search: undefined, incomplete: true, page: undefined });
+    expect(musicSearchSchema.parse({ intruder: 'x', incomplete: true })).toEqual({
+      search: undefined,
+      incomplete: true,
+      page: undefined,
+    });
   });
 
   it('超长 search 按 DTO 上限降级为 undefined', () => {
-    expect(
-      musicSearchSchema.parse({ search: 'a'.repeat(101) }).search,
-    ).toBeUndefined();
+    expect(musicSearchSchema.parse({ search: 'a'.repeat(101) }).search).toBeUndefined();
   });
 });

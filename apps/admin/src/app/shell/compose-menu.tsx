@@ -1,10 +1,9 @@
-import type { LucideIcon } from 'lucide-react';
-import type { ComponentProps } from 'react';
-
 import { Link } from '@tanstack/react-router';
 import { cn } from 'cn';
+import type { LucideIcon } from 'lucide-react';
 import { PenLine, SquarePen } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
+import type { ComponentProps } from 'react';
 import { useEffect } from 'react';
 
 const MENU_ITEMS = [
@@ -33,7 +32,7 @@ export const ComposeMenu = ({ onOpenChange, open }: ComposeMenuProps) => {
 
   // 外部系统同步：菜单开着时在 window 上监听 Escape 关闭（全局键盘监听）
   useEffect(() => {
-    if (!open) return;
+    if (!open) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onOpenChange(false);
     };
@@ -74,11 +73,7 @@ export const ComposeMenu = ({ onOpenChange, open }: ComposeMenuProps) => {
       >
         {MENU_ITEMS.map((item, index) => (
           <motion.span
-            animate={
-              open
-                ? { opacity: 1, scale: 1, y: 0 }
-                : { opacity: 0, scale: 0.5, y: 14 }
-            }
+            animate={open ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.5, y: 14 }}
             className={cn(
               'absolute inset-x-0 grid size-12 place-items-center',
               open ? 'pointer-events-auto' : 'pointer-events-none',
@@ -86,22 +81,18 @@ export const ComposeMenu = ({ onOpenChange, open }: ComposeMenuProps) => {
             initial={false}
             key={item.label}
             style={{
-              bottom:
-                nearestBottom + (MENU_ITEMS.length - 1 - index) * stackStep,
+              bottom: nearestBottom + (MENU_ITEMS.length - 1 - index) * stackStep,
             }}
             transition={{
               ...spring,
-              delay: open
-                ? index * 0.045
-                : (MENU_ITEMS.length - 1 - index) * 0.03,
+              delay: open ? index * 0.045 : (MENU_ITEMS.length - 1 - index) * 0.03,
             }}
           >
             <Link
               aria-label={item.label}
               className="
-                grid size-12 place-items-center rounded-full border border-rule
-                bg-case-raised text-ink-strong shadow-float transition-colors
-                duration-150
+                grid size-12 place-items-center rounded-full border border-rule bg-case-raised
+                text-ink-strong shadow-float transition-colors duration-150
                 hover:bg-accent-wash hover:text-accent-text
               "
               onClick={() => onOpenChange(false)}

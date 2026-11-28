@@ -1,8 +1,8 @@
-import {
-  createRestrictedMarkdown,
-  type RestrictedMarkdownFailure,
-  type RestrictedMarkdownPayload,
+import type {
+  RestrictedMarkdownFailure,
+  RestrictedMarkdownPayload,
 } from '@/lib/restricted-markdown';
+import { createRestrictedMarkdown } from '@/lib/restricted-markdown';
 
 export type CommentMarkdownPayload = RestrictedMarkdownPayload;
 
@@ -18,13 +18,11 @@ const commentMarkdown = createRestrictedMarkdown({
 });
 
 /** 内容长度校验上移到契约 Zod（VALIDATION_FAILED），本函数不再返回 413 分支。 */
-export async function parseCommentMarkdown(
-  content: string,
-): Promise<CommentMarkdownParseRes> {
+export const parseCommentMarkdown = async (content: string): Promise<CommentMarkdownParseRes> => {
   const parsed = await commentMarkdown.parse(content);
   if (!parsed.success) return parsed;
 
   // 评论正文强制非空内容，工厂不会返回 null payload。
   const { payload } = parsed;
   return { success: true, payload: payload as CommentMarkdownPayload };
-}
+};

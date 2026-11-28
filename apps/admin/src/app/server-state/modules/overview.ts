@@ -1,5 +1,4 @@
 import type { OverviewTrendQuery } from '@grey-flowers/contracts';
-
 import { queryOptions } from '@tanstack/react-query';
 
 import { apiClient } from '@/app/api/index';
@@ -9,8 +8,7 @@ import { overviewRoot } from '../roots';
 export const overviewKeys = {
   counts: [...overviewRoot, 'counts'] as const,
   trendRoot: [...overviewRoot, 'trend'] as const,
-  trend: (query: OverviewTrendQuery) =>
-    [...overviewRoot, 'trend', query] as const,
+  trend: (query: OverviewTrendQuery) => [...overviewRoot, 'trend', query] as const,
   calendar: [...overviewRoot, 'calendar'] as const,
 };
 

@@ -1,9 +1,5 @@
 import type { ActivityAdmin, MusicTrack } from '@grey-flowers/contracts';
-
-import {
-  activityCreateInputSchema,
-  activityUpdateInputSchema,
-} from '@grey-flowers/contracts';
+import { activityCreateInputSchema, activityUpdateInputSchema } from '@grey-flowers/contracts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { cn } from 'cn';
@@ -33,18 +29,14 @@ import { AssetPickerDialog } from '@/widgets/asset-picker';
 import { MusicPickerDialog } from '@/widgets/music-picker';
 
 import { ActivityEditor } from './activity-editor';
-import {
-  ImageStrip,
-  MAX_IMAGES,
-  toImageItem,
-  type ComposerImage,
-} from './image-strip';
+import type { ComposerImage } from './image-strip';
+import { ImageStrip, MAX_IMAGES, toImageItem } from './image-strip';
 
 const MAX_MUSIC = 12;
 const CONTENT_LIMIT = 8192;
 const CONTENT_WARN_AT = 7900;
 
-const toComposerImage = (activity: ActivityAdmin): ComposerImage[] =>
+const toComposerImage = (activity: ActivityAdmin): Array<ComposerImage> =>
   activity.images.map((image) => ({
     assetId: image.assetId,
     error: '',
@@ -61,16 +53,17 @@ const ActivityComposer = ({ activity }: { activity: ActivityAdmin | null }) => {
   const editingId = activity?.id ?? null;
   // 卸载守卫：卸载后的迟到上传结果不再触碰任何状态
   const disposedRef = useRef(false);
-  useEffect(() => {
-    return () => {
+  useEffect(
+    () => () => {
       disposedRef.current = true;
-    };
-  }, []);
+    },
+    [],
+  );
   const [content, setContent] = useState(activity?.content ?? '');
-  const [images, setImages] = useState<ComposerImage[]>(
+  const [images, setImages] = useState<Array<ComposerImage>>(
     activity ? toComposerImage(activity) : [],
   );
-  const [music, setMusic] = useState<MusicTrack[]>(activity?.music ?? []);
+  const [music, setMusic] = useState<Array<MusicTrack>>(activity?.music ?? []);
   const [error, setError] = useState('');
   const [musicPickerOpen, setMusicPickerOpen] = useState(false);
   const [assetOpen, setAssetOpen] = useState(false);
@@ -80,8 +73,8 @@ const ActivityComposer = ({ activity }: { activity: ActivityAdmin | null }) => {
   const submitMutation = useMutation({
     mutationFn: (input: {
       content: string;
-      images: ReturnType<typeof toImageItem>[];
-      musicIds: number[];
+      images: Array<ReturnType<typeof toImageItem>>;
+      musicIds: Array<number>;
     }) =>
       editingId !== null
         ? apiClient.activities.update(editingId, input)
@@ -100,19 +93,17 @@ const ActivityComposer = ({ activity }: { activity: ActivityAdmin | null }) => {
 
   const patchImage = (id: string, patch: Partial<ComposerImage>) => {
     setImages((current) =>
-      current.map((image) =>
-        image.id === id ? { ...image, ...patch } : image,
-      ),
+      current.map((image) => (image.id === id ? { ...image, ...patch } : image)),
     );
   };
 
   const uploadOne = (id: string, file: File) => {
-    void apiClient.assets
-      .upload({ file }, (progress) => {
-        if (disposedRef.current) return;
-        patchImage(id, { progress });
-      })
-      .then((asset) => {
+    const run = async () => {
+      try {
+        const asset = await apiClient.assets.upload({ file }, (progress) => {
+          if (disposedRef.current) return;
+          patchImage(id, { progress });
+        });
         if (disposedRef.current) return;
         setImages((current) => {
           // 插入前校验图片仍在列表：已被用户移除的槽位不复活
@@ -129,24 +120,21 @@ const ActivityComposer = ({ activity }: { activity: ActivityAdmin | null }) => {
               : image,
           );
         });
-      })
-      .catch(() => {
+      } catch {
         if (disposedRef.current) return;
         patchImage(id, { error: '上传失败', status: 'error' });
-      });
+      }
+    };
+    void run();
   };
 
-  const addUploads = (files: File[]) => {
+  const addUploads = (files: Array<File>) => {
     const slots = MAX_IMAGES - images.length;
     if (slots <= 0) return;
     // 选入即校验：0 字节/超限图片直接拒收，不等必败请求；dropzone 拖入与剪贴板粘贴都汇到这里
-    const sized = files.filter(
-      (file) => uploadSizeError(file, 'IMAGE') === null,
-    );
+    const sized = files.filter((file) => uploadSizeError(file, 'IMAGE') === null);
     if (sized.length < files.length) {
-      setError(
-        `部分图片为空文件或超出 ${maxUploadMb('IMAGE')} MB 上限，已拒收。`,
-      );
+      setError(`部分图片为空文件或超出 ${maxUploadMb('IMAGE')} MB 上限，已拒收。`);
     }
     const batch = sized.slice(0, slots).map((file) => ({
       assetId: null,
@@ -200,14 +188,10 @@ const ActivityComposer = ({ activity }: { activity: ActivityAdmin | null }) => {
   const atImageLimit = images.length >= MAX_IMAGES;
 
   const hasUploading = images.some((image) => image.status === 'uploading');
-  const committedImages = images.filter(
-    (image) => image.status === 'committed',
-  );
+  const committedImages = images.filter((image) => image.status === 'committed');
   const canSubmit =
     !hasUploading &&
-    (content.trim().length > 0 ||
-      committedImages.length > 0 ||
-      music.length > 0) &&
+    (content.trim().length > 0 || committedImages.length > 0 || music.length > 0) &&
     content.length <= CONTENT_LIMIT;
 
   const submit = () => {
@@ -257,9 +241,7 @@ const ActivityComposer = ({ activity }: { activity: ActivityAdmin | null }) => {
   usePasteFiles({
     enabled: true,
     onFiles: (files) => {
-      const imageFiles = files.filter((file) =>
-        fileMatchesAccept(IMAGE_ACCEPT_MAP, file),
-      );
+      const imageFiles = files.filter((file) => fileMatchesAccept(IMAGE_ACCEPT_MAP, file));
       if (imageFiles.length > 0) addUploads(imageFiles);
     },
   });
@@ -318,59 +300,45 @@ const ActivityComposer = ({ activity }: { activity: ActivityAdmin | null }) => {
           </Button>
         </div>
         {music.length === 0 ? (
-          <p className="text-xs text-ink-dim">
-            从音乐库挑选音乐关联到这条动态。
-          </p>
+          <p className="text-xs text-ink-dim">从音乐库挑选音乐关联到这条动态。</p>
         ) : (
           <ul
             className="
-              m-0 grid list-none divide-y divide-rule rounded-panel border
-              border-rule bg-case-raised
-              md:grid-cols-3 md:gap-3 md:divide-y-0 md:rounded-none md:border-0
-              md:bg-transparent
+              m-0 grid list-none divide-y divide-rule rounded-panel border border-rule
+              bg-case-raised
+              md:grid-cols-3 md:gap-3 md:divide-y-0 md:rounded-none md:border-0 md:bg-transparent
             "
           >
             {music.map((track) => (
               <li
                 className="
                   flex items-center gap-3 px-3 py-2
-                  md:rounded-panel md:border md:border-rule md:bg-case-raised
-                  md:p-3
+                  md:rounded-panel md:border md:border-rule md:bg-case-raised md:p-3
                 "
                 key={track.id}
               >
                 <span
                   className="
-                    grid size-9 shrink-0 place-items-center overflow-hidden
-                    rounded-control bg-well
+                    grid size-9 shrink-0 place-items-center overflow-hidden rounded-control bg-well
                     md:size-12
                   "
                 >
                   {track.cover ? (
-                    <AssetImage
-                      alt=""
-                      className="size-full object-cover"
-                      src={track.cover}
-                    />
+                    <AssetImage alt="" className="size-full object-cover" src={track.cover} />
                   ) : (
                     <Music2 aria-hidden className="size-4 text-ink-dim" />
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-base text-ink-strong">
-                    {track.title}
-                  </span>
+                  <span className="block truncate text-base text-ink-strong">{track.title}</span>
                   <span className="block truncate font-mono text-2xs text-ink-dim">
-                    {track.artist || '未知艺术家'} ·{' '}
-                    {formatDuration(track.seconds)}
+                    {track.artist || '未知艺术家'} · {formatDuration(track.seconds)}
                   </span>
                 </span>
                 <IconButton
                   label={`移除 ${track.title}`}
                   onPress={() =>
-                    setMusic((current) =>
-                      current.filter((item) => item.id !== track.id),
-                    )
+                    setMusic((current) => current.filter((item) => item.id !== track.id))
                   }
                   size="sm"
                   tone="warnish"
@@ -401,8 +369,8 @@ const ActivityComposer = ({ activity }: { activity: ActivityAdmin | null }) => {
       <input {...getInputProps()} />
       <header
         className="
-          relative z-10 flex min-h-12 shrink-0 items-center justify-between
-          gap-3 bg-case px-2 pt-[env(safe-area-inset-top)] shadow-case-down
+          relative z-10 flex min-h-12 shrink-0 items-center justify-between gap-3 bg-case px-2
+          pt-[env(safe-area-inset-top)] shadow-case-down
           md:border-b md:border-rule md:px-3 md:shadow-none
         "
       >
@@ -410,8 +378,7 @@ const ActivityComposer = ({ activity }: { activity: ActivityAdmin | null }) => {
           <Link
             aria-label="返回动态列表"
             className="
-              grid size-9 shrink-0 place-items-center rounded-control
-              text-ink-dim transition-colors
+              grid size-9 shrink-0 place-items-center rounded-control text-ink-dim transition-colors
               hover:bg-accent-wash hover:text-accent-text
             "
             to="/activities"
@@ -434,7 +401,7 @@ const ActivityComposer = ({ activity }: { activity: ActivityAdmin | null }) => {
           <Button
             isDisabled={!canSubmit}
             isLoading={submitMutation.isPending}
-            onPress={() => void submit()}
+            onPress={() => submit()}
             size="md"
             tone="solid"
           >
@@ -444,16 +411,10 @@ const ActivityComposer = ({ activity }: { activity: ActivityAdmin | null }) => {
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col">
-        <ActivityEditor
-          onChange={setContent}
-          onSubmit={() => void submit()}
-          value={content}
-        />
+        <ActivityEditor onChange={setContent} onSubmit={() => submit()} value={content} />
         <aside
           aria-label="动态资源"
-          className="
-            max-h-[46dvh] shrink-0 overflow-y-auto bg-case shadow-case-up
-          "
+          className="max-h-[46dvh] shrink-0 overflow-y-auto bg-case shadow-case-up"
         >
           {resources}
         </aside>
@@ -462,18 +423,15 @@ const ActivityComposer = ({ activity }: { activity: ActivityAdmin | null }) => {
       <AnimatePresence>
         {showDropOverlay ? (
           <motion.div
-            className="
-              pointer-events-none fixed inset-0 z-40 grid place-items-center
-              bg-scrim/40
-            "
+            className="pointer-events-none fixed inset-0 z-40 grid place-items-center bg-scrim/40"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
             <span
               className="
-                rounded-panel bg-case-raised px-6 py-3 font-mono text-base
-                text-ink-strong shadow-float
+                rounded-panel bg-case-raised px-6 py-3 font-mono text-base text-ink-strong
+                shadow-float
               "
             >
               松开以添加图片
@@ -519,9 +477,7 @@ const ActivityComposer = ({ activity }: { activity: ActivityAdmin | null }) => {
             <div className="flex justify-end">
               <Button
                 icon={<ExternalLink aria-hidden />}
-                onPress={() =>
-                  window.open(images[lightbox]?.url, '_blank', 'noopener')
-                }
+                onPress={() => window.open(images[lightbox]?.url, '_blank', 'noopener')}
                 size="sm"
                 tone="ghost"
               >
@@ -535,15 +491,15 @@ const ActivityComposer = ({ activity }: { activity: ActivityAdmin | null }) => {
   );
 };
 
+const ACTIVITY_ID_RE = /^\d+$/;
+
 export const ActivityComposePage = () => {
   const navigate = useNavigate();
   const params = useParams({ strict: false });
   // 无 id=新建；有 id 但非 /^\d+$/ 或 ≤0=内联无效态（复用 loadError 视觉），不静默变新建；合法 id=编辑
   const rawId = params.activityId ?? null;
   const editingId =
-    rawId !== null && /^\d+$/.test(rawId) && Number(rawId) > 0
-      ? Number(rawId)
-      : null;
+    rawId !== null && ACTIVITY_ID_RE.test(rawId) && Number(rawId) > 0 ? Number(rawId) : null;
   const invalid = rawId !== null && editingId === null;
 
   const detailQuery = useQuery(activityDetailOptions(editingId));

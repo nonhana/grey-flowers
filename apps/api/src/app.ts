@@ -3,18 +3,11 @@ import { cors } from 'hono/cors';
 
 import type { AppDependencies } from './bootstrap/dependencies';
 import type { ApiEnvironment } from './http/context';
-
 import { createFailure, createSuccess, handleError } from './http/errors';
 import { requestId } from './http/middleware/request-id';
 import { requestLogger } from './http/middleware/request-logger';
-import {
-  createActivityPublicRoutes,
-  createActivityRoutes,
-} from './modules/activities/routes';
-import {
-  createArticleAdminRoutes,
-  createArticlePublicRoutes,
-} from './modules/articles/routes';
+import { createActivityPublicRoutes, createActivityRoutes } from './modules/activities/routes';
+import { createArticleAdminRoutes, createArticlePublicRoutes } from './modules/articles/routes';
 import { createAssetRoutes } from './modules/assets/routes';
 import { createAuthRoutes } from './modules/auth/routes';
 import {
@@ -22,14 +15,8 @@ import {
   createCommentRoutes,
   createCommentUserRoutes,
 } from './modules/comments/routes';
-import {
-  createFriendPublicRoutes,
-  createFriendRoutes,
-} from './modules/friends/routes';
-import {
-  createMusicPublicRoutes,
-  createMusicRoutes,
-} from './modules/music/routes';
+import { createFriendPublicRoutes, createFriendRoutes } from './modules/friends/routes';
+import { createMusicPublicRoutes, createMusicRoutes } from './modules/music/routes';
 import { createOverviewRoutes } from './modules/overview/routes';
 import {
   createCategoryRoutes,
@@ -37,10 +24,7 @@ import {
   createTagRoutes,
 } from './modules/taxonomy/routes';
 import { createUserRoutes } from './modules/users/routes';
-import {
-  createWorkPublicRoutes,
-  createWorkRoutes,
-} from './modules/works/routes';
+import { createWorkPublicRoutes, createWorkRoutes } from './modules/works/routes';
 
 export const createApp = (dependencies: AppDependencies) => {
   const app = new Hono<ApiEnvironment>();
@@ -59,15 +43,11 @@ export const createApp = (dependencies: AppDependencies) => {
       credentials: true,
       exposeHeaders: ['X-Request-Id'],
       origin: (origin) =>
-        dependencies.environment.AUTH_ALLOWED_ORIGINS.includes(origin)
-          ? origin
-          : null,
+        dependencies.environment.AUTH_ALLOWED_ORIGINS.includes(origin) ? origin : null,
     }),
   );
   app.onError(handleError);
-  app.get('/', (c) =>
-    createSuccess(c, 'Welcome to GreyFlowers Hono API Service'),
-  );
+  app.get('/', (c) => createSuccess(c, 'Welcome to GreyFlowers Hono API Service'));
   app.route('/auth', createAuthRoutes(dependencies));
   app.route('/assets', createAssetRoutes(dependencies));
   app.route('/activities', createActivityRoutes(dependencies));

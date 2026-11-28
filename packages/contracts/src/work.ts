@@ -34,9 +34,7 @@ export const workAdminSchema = workSchema
 export type WorkAdmin = z.infer<typeof workAdminSchema>;
 
 // 创建：color 可选（不传即入库为 NULL，不发明默认值）；image 可为 ''（暂无 Logo）；字段集来自 link 基
-export const workCreateInputSchema = linkCreateBaseSchema
-  .extend({ image: imageSchema })
-  .strict();
+export const workCreateInputSchema = linkCreateBaseSchema.extend({ image: imageSchema }).strict();
 
 export type WorkCreateInput = z.infer<typeof workCreateInputSchema>;
 
@@ -72,9 +70,7 @@ export type WorkResponse = z.infer<typeof workResponseSchema>;
 const workWriteResultDataSchema = z.object({ id: positiveIntSchema }).strict();
 
 /** 删除/排序响应：返回受影响的 id（删除）或新顺序（排序）。 */
-export const workDeleteResponseSchema = apiSuccessSchema(
-  workWriteResultDataSchema,
-);
+export const workDeleteResponseSchema = apiSuccessSchema(workWriteResultDataSchema);
 
 export type WorkDeleteData = z.infer<typeof workWriteResultDataSchema>;
 export type WorkDeleteResponse = z.infer<typeof workDeleteResponseSchema>;
@@ -91,14 +87,10 @@ export const workPublicListDataSchema = z
   })
   .strict();
 
-export const workPublicListResponseSchema = apiSuccessSchema(
-  workPublicListDataSchema,
-);
+export const workPublicListResponseSchema = apiSuccessSchema(workPublicListDataSchema);
 
 export type WorkPublicListData = z.infer<typeof workPublicListDataSchema>;
-export type WorkPublicListResponse = z.infer<
-  typeof workPublicListResponseSchema
->;
+export type WorkPublicListResponse = z.infer<typeof workPublicListResponseSchema>;
 
 /** Logo 允许的内容类型：assets 图片档 + svg/avif（原资产桶为站长自营公开域）。 */
 export const WORK_LOGO_CONTENT_TYPES = [
@@ -122,9 +114,7 @@ export const workLogoUploadUrlInputSchema = z
   })
   .strict();
 
-export type WorkLogoUploadUrlInput = z.infer<
-  typeof workLogoUploadUrlInputSchema
->;
+export type WorkLogoUploadUrlInput = z.infer<typeof workLogoUploadUrlInputSchema>;
 
 export const workLogoUploadUrlDataSchema = z
   .object({
@@ -137,14 +127,10 @@ export const workLogoUploadUrlDataSchema = z
   })
   .strict();
 
-export const workLogoUploadUrlResponseSchema = apiSuccessSchema(
-  workLogoUploadUrlDataSchema,
-);
+export const workLogoUploadUrlResponseSchema = apiSuccessSchema(workLogoUploadUrlDataSchema);
 
 export type WorkLogoUploadUrlData = z.infer<typeof workLogoUploadUrlDataSchema>;
-export type WorkLogoUploadUrlResponse = z.infer<
-  typeof workLogoUploadUrlResponseSchema
->;
+export type WorkLogoUploadUrlResponse = z.infer<typeof workLogoUploadUrlResponseSchema>;
 
 /** 直传第三步：PUT 完成后回执，服务端 HEAD 校验对象存在后换取 deliveryUrl。 */
 export const workLogoConfirmInputSchema = z
@@ -161,21 +147,13 @@ export const workLogoConfirmDataSchema = z
   })
   .strict();
 
-export const workLogoConfirmResponseSchema = apiSuccessSchema(
-  workLogoConfirmDataSchema,
-);
+export const workLogoConfirmResponseSchema = apiSuccessSchema(workLogoConfirmDataSchema);
 
 export type WorkLogoConfirmData = z.infer<typeof workLogoConfirmDataSchema>;
-export type WorkLogoConfirmResponse = z.infer<
-  typeof workLogoConfirmResponseSchema
->;
+export type WorkLogoConfirmResponse = z.infer<typeof workLogoConfirmResponseSchema>;
 
 /** 移除 Logo：真删 R2 对象（works-logo/ 前缀内时）并把 image 置空。 */
-export const workLogoRemoveResponseSchema = apiSuccessSchema(
-  workWriteResultDataSchema,
-);
+export const workLogoRemoveResponseSchema = apiSuccessSchema(workWriteResultDataSchema);
 
 export type WorkLogoRemoveData = z.infer<typeof workWriteResultDataSchema>;
-export type WorkLogoRemoveResponse = z.infer<
-  typeof workLogoRemoveResponseSchema
->;
+export type WorkLogoRemoveResponse = z.infer<typeof workLogoRemoveResponseSchema>;

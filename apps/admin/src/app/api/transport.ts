@@ -1,37 +1,24 @@
-import type {
-  Options,
-  StandardSchemaV1,
-  StandardSchemaV1InferOutput,
-} from 'ky';
-
 import { apiErrorStatus, apiFailureSchema } from '@grey-flowers/contracts';
+import type { Options, StandardSchemaV1, StandardSchemaV1InferOutput } from 'ky';
 import ky from 'ky';
 
 import { readApiDelayMs } from './delay';
 import {
+  abortError,
   ApiNetworkError,
   ApiRequestError,
   ApiResponseError,
-  abortError,
   isAbortError,
 } from './errors';
 
 type ApiSchema<TData> = StandardSchemaV1<unknown, { data: TData }>;
 
 type ResponseData<TSchema extends ApiSchema<unknown>> =
-  StandardSchemaV1InferOutput<TSchema> extends { data: infer TData }
-    ? TData
-    : never;
+  StandardSchemaV1InferOutput<TSchema> extends { data: infer TData } ? TData : never;
 
 type HttpRequestOptions = Omit<
   Options,
-  | 'baseUrl'
-  | 'credentials'
-  | 'headers'
-  | 'method'
-  | 'prefix'
-  | 'retry'
-  | 'throwHttpErrors'
+  'baseUrl' | 'credentials' | 'headers' | 'method' | 'prefix' | 'retry' | 'throwHttpErrors'
 >;
 
 /** 唯一事实源：支持的 HTTP method 清单，类型与运行时同源 */
@@ -78,10 +65,7 @@ const delay = async (ms: number, signal: AbortSignal | null | undefined) => {
   return promise.finally(() => signal?.removeEventListener('abort', onAbort));
 };
 
-const rethrowIfAborted = (
-  error: unknown,
-  signal: AbortSignal | null | undefined,
-) => {
+const rethrowIfAborted = (error: unknown, signal: AbortSignal | null | undefined) => {
   if (isAbortError(error) || signal?.aborted) {
     throw isAbortError(error) ? error : abortError();
   }

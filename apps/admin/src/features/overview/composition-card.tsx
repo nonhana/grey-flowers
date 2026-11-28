@@ -1,8 +1,4 @@
-import type {
-  OverviewComposition,
-  OverviewRankGroup,
-} from '@grey-flowers/contracts';
-
+import type { OverviewComposition, OverviewRankGroup } from '@grey-flowers/contracts';
 import { Link } from '@tanstack/react-router';
 import { cn } from 'cn';
 import { ChevronRight } from 'lucide-react';
@@ -25,8 +21,7 @@ const RankSection = ({
   <section className="grid gap-2.5">
     <Link
       className="
-        flex w-fit items-center gap-1 font-mono text-xs text-ink-dim
-        transition-colors
+        flex w-fit items-center gap-1 font-mono text-xs text-ink-dim transition-colors
         hover:text-accent-text
       "
       to={to}
@@ -41,9 +36,7 @@ const RankSection = ({
       <RankBars ariaLabel={`${label}文章数排行`} items={group.items} />
     )}
 
-    {footnote ? (
-      <p className="font-mono text-2xs text-ink-dim">{footnote}</p>
-    ) : null}
+    {footnote ? <p className="font-mono text-2xs text-ink-dim">{footnote}</p> : null}
   </section>
 );
 
@@ -60,9 +53,7 @@ export const CompositionCard = ({
   composition: OverviewComposition;
 }) => {
   const categoryNotes = [
-    composition.uncategorized > 0
-      ? `未分类 ${composition.uncategorized} 篇`
-      : '',
+    composition.uncategorized > 0 ? `未分类 ${composition.uncategorized} 篇` : '',
     restNote(composition.categories, '篇'),
   ].filter(Boolean);
 
@@ -101,17 +92,9 @@ export const CompositionCard = ({
 };
 
 const RankRowsSkeleton = ({ rows }: { rows: number }) => (
-  <div
-    className="
-      grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)_auto] items-center gap-x-3
-      gap-y-2
-    "
-  >
+  <div className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2">
     {Array.from({ length: rows }, (_, index) => (
-      <div
-        className="col-span-3 grid grid-cols-subgrid items-center"
-        key={index}
-      >
+      <div className="col-span-3 grid grid-cols-subgrid items-center" key={index}>
         <Skeleton className="h-[1.55em] w-full text-base" />
         <div className="h-2.5 w-full animate-pulse bg-rule" />
         <Skeleton className="h-[1.55em] w-6 text-base" />
@@ -120,11 +103,7 @@ const RankRowsSkeleton = ({ rows }: { rows: number }) => (
   </div>
 );
 
-export const CompositionCardSkeleton = ({
-  className,
-}: {
-  className?: string;
-}) => (
+export const CompositionCardSkeleton = ({ className }: { className?: string }) => (
   <Panel
     aria-hidden
     className={cn(

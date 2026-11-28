@@ -1,10 +1,5 @@
 import { Link, Outlet, useMatches } from '@tanstack/react-router';
-import {
-  FileText,
-  LayoutDashboard,
-  MoreHorizontal,
-  PenLine,
-} from 'lucide-react';
+import { FileText, LayoutDashboard, MoreHorizontal, PenLine } from 'lucide-react';
 import { useState } from 'react';
 
 import { MusicPlayer } from '@/features/music/player/music-player';
@@ -67,10 +62,7 @@ export const ConsoleShell = () => {
         {isFullBleed ? null : (
           <>
             <MusicPlayer composeMenuOpen={composeOpen} />
-            <ComposeFab
-              onToggle={() => setComposeOpen((open) => !open)}
-              open={composeOpen}
-            />
+            <ComposeFab onToggle={() => setComposeOpen((open) => !open)} open={composeOpen} />
             <ComposeMenu onOpenChange={setComposeOpen} open={composeOpen} />
             <MobileTabBar onMore={() => setMoreOpen(true)} />
           </>

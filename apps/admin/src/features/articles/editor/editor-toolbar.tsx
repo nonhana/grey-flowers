@@ -1,5 +1,4 @@
 import type { EditorView } from '@codemirror/view';
-
 import {
   Bold,
   Code2,
@@ -68,8 +67,7 @@ const TOOLBAR_BUTTONS = [
   {
     icon: Table2,
     label: '表格',
-    run: (v: EditorView) =>
-      insertInline(v, '| 列1 | 列2 |\n| --- | --- |\n|  |  |\n'),
+    run: (v: EditorView) => insertInline(v, '| 列1 | 列2 |\n| --- | --- |\n|  |  |\n'),
   },
 ] as const;
 
@@ -87,17 +85,12 @@ export const EditorToolbar = ({
   <div
     aria-label="Markdown 插入工具"
     className="
-      fixed inset-x-0 bottom-0 z-30 gf-scroll-x flex items-center gap-0.5
-      bg-case p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]
-      shadow-case-up
+      fixed inset-x-0 bottom-0 z-30 gf-scroll-x flex items-center gap-0.5 bg-case p-1.5
+      pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-case-up
       md:relative md:pb-1.5 md:shadow-case-down
     "
     role="toolbar"
-    style={
-      keyboardInset > 0
-        ? { transform: `translateY(-${String(keyboardInset)}px)` }
-        : undefined
-    }
+    style={keyboardInset > 0 ? { transform: `translateY(-${String(keyboardInset)}px)` } : undefined}
   >
     {TOOLBAR_BUTTONS.map((button) => (
       <IconButton

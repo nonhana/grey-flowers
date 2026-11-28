@@ -1,8 +1,7 @@
-import type { EditorState } from '@codemirror/state';
-import type { DecorationSet } from '@codemirror/view';
-
 import { syntaxTree } from '@codemirror/language';
+import type { EditorState } from '@codemirror/state';
 import { StateField } from '@codemirror/state';
+import type { DecorationSet } from '@codemirror/view';
 import { Decoration, EditorView, WidgetType } from '@codemirror/view';
 
 import { isApiRequestError } from '@/app/api/errors';
@@ -39,8 +38,9 @@ const renderRow = (id: number) => {
   text.append(title, meta);
   row.append(text);
 
-  void ensureMusicDetail(id).then(
-    (track) => {
+  const loadTrack = async () => {
+    try {
+      const track = await ensureMusicDetail(id);
       const cover = document.createElement('img');
       cover.className = 'gf-live-music-cover';
       cover.src = track.coverAsset?.deliveryUrl ?? track.cover;
@@ -54,14 +54,14 @@ const renderRow = (id: number) => {
         track.album || '未知专辑',
         formatDuration(track.seconds),
       ].join(' · ');
-    },
-    (error: unknown) => {
+    } catch (error: unknown) {
       row.dataset.state = 'error';
       meta.textContent = isApiRequestError(error, 'NOT_FOUND')
         ? '音乐库里已没有这首，读者会看到“曲目已不可用”'
         : '读取失败，请稍后重试';
-    },
-  );
+    }
+  };
+  void loadTrack();
 
   return row;
 };
@@ -81,14 +81,13 @@ const renderAction = (label: string, title: string, run: () => void) => {
 };
 
 class MusicDirectiveWidget extends WidgetType {
-  constructor(private readonly ids: readonly number[]) {
+  constructor(private readonly ids: ReadonlyArray<number>) {
     super();
   }
 
   eq(other: MusicDirectiveWidget) {
     return (
-      other.ids.length === this.ids.length &&
-      other.ids.every((id, index) => id === this.ids[index])
+      other.ids.length === this.ids.length && other.ids.every((id, index) => id === this.ids[index])
     );
   }
 
@@ -109,12 +108,8 @@ class MusicDirectiveWidget extends WidgetType {
     bar.setAttribute('role', 'toolbar');
     bar.setAttribute('aria-label', '音乐操作');
     bar.append(
-      renderAction('更换', '更换曲目', () =>
-        musicActions.current?.change(view.posAtDOM(wrap)),
-      ),
-      renderAction('删除', '删除这段音乐', () =>
-        removeMusicDirective(view, view.posAtDOM(wrap)),
-      ),
+      renderAction('更换', '更换曲目', () => musicActions.current?.change(view.posAtDOM(wrap))),
+      renderAction('删除', '删除这段音乐', () => removeMusicDirective(view, view.posAtDOM(wrap))),
     );
 
     wrap.append(list, bar);
@@ -139,8 +134,7 @@ const buildMusicDecorations = (state: EditorState) =>
 const musicDirectiveField = StateField.define<DecorationSet>({
   create: buildMusicDecorations,
   update: (decorations, transaction) =>
-    transaction.docChanged ||
-    syntaxTree(transaction.state) !== syntaxTree(transaction.startState)
+    transaction.docChanged || syntaxTree(transaction.state) !== syntaxTree(transaction.startState)
       ? buildMusicDecorations(transaction.state)
       : decorations,
   provide: (field) => EditorView.decorations.from(field),

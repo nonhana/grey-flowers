@@ -1,5 +1,4 @@
 import type { CommentListQuery } from '@grey-flowers/contracts';
-
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 import { apiClient } from '@/app/api/index';

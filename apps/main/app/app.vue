@@ -1,23 +1,23 @@
 <script setup lang="ts">
-import { siteMetaData } from '#shared/data/meta'
+import { siteMetaData } from '#shared/data/meta';
 
-const route = useRoute()
-const apiClient = useApiClient()
+const route = useRoute();
+const apiClient = useApiClient();
 
-const initializing = ref(route.name !== ARTICLE_DETAIL_PAGE)
+const initializing = ref(route.name !== ARTICLE_DETAIL_PAGE);
 
 onMounted(() => {
-  initializing.value = false
-  void apiClient.restoreSession().catch(() => undefined)
-})
+  initializing.value = false;
+  void apiClient.restoreSession().catch(() => undefined);
+});
 
 useHead({
   htmlAttrs: {
     lang: 'zh-Hans',
   },
-})
+});
 
-useSeoMeta(siteMetaData)
+useSeoMeta(siteMetaData);
 </script>
 
 <template>
@@ -51,7 +51,7 @@ useSeoMeta(siteMetaData)
   opacity: 0;
 }
 
-html.dark{
+html.dark {
   color-scheme: dark;
 }
 </style>

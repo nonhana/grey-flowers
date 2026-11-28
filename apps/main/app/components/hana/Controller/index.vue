@@ -1,97 +1,98 @@
 <script lang="ts" setup>
-import type { MusicTrack } from '@grey-flowers/contracts'
+import type { MusicTrack } from '@grey-flowers/contracts';
 
-const { dialogStore, uiInfoStore } = useStore()
-const { scrollHeight, clientHeight } = toRefs(uiInfoStore)
-const { progress } = useLoadingIndicator()
-const route = useRoute()
+const { dialogStore, uiInfoStore } = useStore();
+const { scrollHeight, clientHeight } = toRefs(uiInfoStore);
+const { progress } = useLoadingIndicator();
+const route = useRoute();
 
-const commentWhiteList = ['/recently']
+const commentWhiteList = new Set(['/recently']);
 
-const hasComments = ref(false)
-const isClient = ref(false)
-const isAudioIdle = ref(true)
-const currentTrack = ref<MusicTrack | null>(null)
-const volume = ref(0.2)
-const isMuted = ref(false)
+const hasComments = ref(false);
+const isClient = ref(false);
+const isAudioIdle = ref(true);
+const currentTrack = ref<MusicTrack | null>(null);
+const volume = ref(0.2);
+const isMuted = ref(false);
 
-let commentCheckTimer: ReturnType<typeof setTimeout> | null = null
-let unsubscribeAudioPlayer: (() => void) | null = null
+let commentCheckTimer: ReturnType<typeof setTimeout> | null = null;
+let unsubscribeAudioPlayer: (() => void) | null = null;
 
-const showAudioControls = computed(() => !isAudioIdle.value)
-const showComment = computed(() =>
-  dialogStore.dialogCount === 0
-  && !commentWhiteList.includes(route.path)
-  && hasComments.value,
-)
-const showScrollTop = computed(() =>
-  dialogStore.dialogCount === 0
-  && scrollHeight.value > clientHeight.value,
-)
-const showArticleDrawer = computed(() =>
-  isClient.value
-  && route.name === ARTICLE_DETAIL_PAGE
-  && uiInfoStore.breakpoints.smaller('xl').value,
-)
+const showAudioControls = computed(() => !isAudioIdle.value);
+const showComment = computed(
+  () => dialogStore.dialogCount === 0 && !commentWhiteList.has(route.path) && hasComments.value,
+);
+const showScrollTop = computed(
+  () => dialogStore.dialogCount === 0 && scrollHeight.value > clientHeight.value,
+);
+const showArticleDrawer = computed(
+  () =>
+    isClient.value &&
+    route.name === ARTICLE_DETAIL_PAGE &&
+    uiInfoStore.breakpoints.smaller('xl').value,
+);
 
-function clearCommentCheckTimer() {
+const clearCommentCheckTimer = () => {
   if (commentCheckTimer) {
-    clearTimeout(commentCheckTimer)
-    commentCheckTimer = null
+    clearTimeout(commentCheckTimer);
+    commentCheckTimer = null;
   }
-}
+};
 
-function updateCommentPresence() {
-  if (commentWhiteList.includes(route.path)) {
-    hasComments.value = false
-    return
+const updateCommentPresence = () => {
+  if (commentWhiteList.has(route.path)) {
+    hasComments.value = false;
+    return;
   }
 
-  hasComments.value = !!document.querySelector('#comments')
-}
+  hasComments.value = !!document.querySelector('#comments');
+};
 
-function queueCommentPresenceCheck() {
-  clearCommentCheckTimer()
+const queueCommentPresenceCheck = () => {
+  clearCommentCheckTimer();
   commentCheckTimer = setTimeout(() => {
-    updateCommentPresence()
-    commentCheckTimer = null
-  }, 300)
-}
+    updateCommentPresence();
+    commentCheckTimer = null;
+  }, 300);
+};
 
 onMounted(() => {
-  isClient.value = true
+  isClient.value = true;
 
-  const { $audioPlayer } = useNuxtApp()
+  const { $audioPlayer } = useNuxtApp();
   unsubscribeAudioPlayer = $audioPlayer.subscribe((state) => {
-    currentTrack.value = state.currentTrack
-    volume.value = state.volume
-    isMuted.value = state.isMuted
-    isAudioIdle.value = state.playbackState === 'idle'
-  })
+    currentTrack.value = state.currentTrack;
+    volume.value = state.volume;
+    isMuted.value = state.isMuted;
+    isAudioIdle.value = state.playbackState === 'idle';
+  });
 
-  queueCommentPresenceCheck()
-})
+  queueCommentPresenceCheck();
+});
 
 onUnmounted(() => {
-  clearCommentCheckTimer()
-  unsubscribeAudioPlayer?.()
-})
+  clearCommentCheckTimer();
+  unsubscribeAudioPlayer?.();
+});
 
 watch(progress, (newValue) => {
   if (newValue === 100) {
-    queueCommentPresenceCheck()
+    queueCommentPresenceCheck();
   }
-})
+});
 
-watch(() => route.path, () => {
-  if (commentWhiteList.includes(route.path)) {
-    clearCommentCheckTimer()
-    hasComments.value = false
-    return
-  }
+watch(
+  () => route.path,
+  () => {
+    if (commentWhiteList.has(route.path)) {
+      clearCommentCheckTimer();
+      hasComments.value = false;
+      return;
+    }
 
-  queueCommentPresenceCheck()
-})
+    queueCommentPresenceCheck();
+  },
+);
 </script>
 
 <template>
@@ -101,10 +102,10 @@ watch(() => route.path, () => {
     class="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2 md:bottom-10 md:right-10 md:gap-4"
   >
     <div v-if="showAudioControls" key="player">
-      <HanaControllerPlayer :current-track="currentTrack" />
+      <HanaControllerPlayer :current-track />
     </div>
     <div v-if="showAudioControls" key="volume">
-      <HanaControllerVolume :volume="volume" :is-muted="isMuted" />
+      <HanaControllerVolume :volume :is-muted />
     </div>
     <div v-if="showComment" key="comment">
       <HanaControllerComment />

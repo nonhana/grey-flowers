@@ -1,13 +1,9 @@
 import type { PrismaClient } from '@grey-flowers/db';
-
 import { createPrismaClient } from '@grey-flowers/db';
 
+import type { ObjectStorage } from '../adapters/object-storage/r2';
+import { R2ObjectStorage } from '../adapters/object-storage/r2';
 import type { ApiEnvironment } from '../env';
-
-import {
-  R2ObjectStorage,
-  type ObjectStorage,
-} from '../adapters/object-storage/r2';
 import { ActivityService } from '../modules/activities/service';
 import { ArticleService } from '../modules/articles/service';
 import { AssetService } from '../modules/assets/service';
@@ -20,7 +16,8 @@ import { OverviewService } from '../modules/overview/service';
 import { TaxonomyService } from '../modules/taxonomy/service';
 import { UserService } from '../modules/users/service';
 import { WorksService } from '../modules/works/service';
-import { createLogger, type ApiLogger } from './logger';
+import type { ApiLogger } from './logger';
+import { createLogger } from './logger';
 
 export interface AppDependencies {
   activities: ActivityService;
@@ -40,9 +37,7 @@ export interface AppDependencies {
   works: WorksService;
 }
 
-export const createDependencies = (
-  environment: ApiEnvironment,
-): AppDependencies => {
+export const createDependencies = (environment: ApiEnvironment): AppDependencies => {
   const prisma = createPrismaClient(environment.HANA_DATABASE_URL);
   const logger = createLogger(environment);
   const objectStorage = new R2ObjectStorage(environment);
@@ -60,20 +55,12 @@ export const createDependencies = (
     articles: new ArticleService(prisma, environment, taxonomy),
     assets,
     auth,
-    comments: new CommentService(
-      prisma,
-      logger,
-      new CommentMailer(environment),
-    ),
+    comments: new CommentService(prisma, logger, new CommentMailer(environment)),
     friends: new FriendsService(prisma),
     music: new MusicService(prisma, environment),
     overview: new OverviewService(prisma),
     taxonomy,
     users,
-    works: new WorksService(
-      prisma,
-      objectStorage,
-      environment.ASSET_PUBLIC_URL,
-    ),
+    works: new WorksService(prisma, objectStorage, environment.ASSET_PUBLIC_URL),
   };
 };

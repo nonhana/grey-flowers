@@ -1,28 +1,35 @@
 <script setup lang="ts">
-import type { LucideIcon } from '@lucide/vue'
+import type { LucideIcon } from '@lucide/vue';
 
-const props = withDefaults(defineProps<{
-  separator?: string
-  separatorIcon?: LucideIcon
-}>(), {
-  separator: '>',
-})
+const props = withDefaults(
+  defineProps<{
+    separator?: string;
+    separatorIcon?: LucideIcon;
+  }>(),
+  {
+    separator: '>',
+    separatorIcon: undefined,
+  },
+);
 
-const route = useRoute()
-const isArticleDetail = computed(() => route.name === ARTICLE_DETAIL_PAGE)
+defineSlots<{
+  default?: () => unknown;
+}>();
 
-const breadcrumbRef = useTemplateRef('breadcrumbRef')
+const route = useRoute();
+const isArticleDetail = computed(() => route.name === ARTICLE_DETAIL_PAGE);
 
-provide('breadcrumbKey', props)
+const breadcrumbRef = useTemplateRef<HTMLDivElement>('breadcrumbRef');
+
+provide('breadcrumbKey', props);
 
 onMounted(() => {
   if (breadcrumbRef.value) {
-    const items = breadcrumbRef.value.querySelectorAll('#breadcrumb-item')
-    if (items.length) {
-      [...items].at(-1)!.setAttribute('aria-current', 'page')
-    }
+    const items = breadcrumbRef.value.querySelectorAll('#breadcrumb-item');
+    const lastItem = [...items].at(-1);
+    lastItem?.setAttribute('aria-current', 'page');
   }
-})
+});
 </script>
 
 <template>

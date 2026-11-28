@@ -73,7 +73,8 @@ describe('parseLinkJson', () => {
       friendCreateInputSchema,
     );
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.error).toContain('URL');
+    if (result.ok) return;
+    expect(result.error).toContain('URL');
   });
 
   it('颜色格式不合法返回校验消息', () => {

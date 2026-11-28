@@ -1,5 +1,4 @@
 import type { CategorySaveInput } from '@grey-flowers/contracts';
-
 import {
   categoryDeleteResponseSchema,
   categoryListResponseSchema,
@@ -9,9 +8,8 @@ import {
   tagResponseSchema,
 } from '@grey-flowers/contracts';
 
-import type { Channel } from '../transport';
-
 import { toSearchParams } from '../shared';
+import type { Channel } from '../transport';
 
 export const createTaxonomyApi = (channel: Channel) => ({
   listCategories: (signal?: AbortSignal) =>
@@ -22,8 +20,7 @@ export const createTaxonomyApi = (channel: Channel) => ({
     channel.patch(`/categories/${id}`, categoryResponseSchema, {
       json: input,
     }),
-  deleteCategory: (id: number) =>
-    channel.delete(`/categories/${id}`, categoryDeleteResponseSchema),
+  deleteCategory: (id: number) => channel.delete(`/categories/${id}`, categoryDeleteResponseSchema),
   listTags: (unused?: boolean, signal?: AbortSignal) =>
     channel.get('/tags', tagListResponseSchema, {
       searchParams: toSearchParams({
@@ -31,10 +28,8 @@ export const createTaxonomyApi = (channel: Channel) => ({
       }),
       signal,
     }),
-  createTag: (name: string) =>
-    channel.post('/tags', tagResponseSchema, { json: { name } }),
-  deleteTag: (id: number) =>
-    channel.delete(`/tags/${id}`, tagDeleteResponseSchema),
+  createTag: (name: string) => channel.post('/tags', tagResponseSchema, { json: { name } }),
+  deleteTag: (id: number) => channel.delete(`/tags/${id}`, tagDeleteResponseSchema),
 });
 
 export type TaxonomyApi = ReturnType<typeof createTaxonomyApi>;

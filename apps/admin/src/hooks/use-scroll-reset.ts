@@ -1,5 +1,4 @@
 import type { DependencyList, RefObject } from 'react';
-
 import { useEffect, useEffectEvent } from 'react';
 
 /** 重置某 DOM 滚动状态 */

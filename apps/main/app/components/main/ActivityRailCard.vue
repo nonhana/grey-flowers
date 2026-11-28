@@ -1,79 +1,77 @@
 <script setup lang="ts">
-import type { ActivityPublic } from '@grey-flowers/contracts'
-import type { LucideIcon } from '@lucide/vue'
-import { Feather, Image, Images, MessageCircle, Music4 } from '@lucide/vue'
+import type { ActivityPublic } from '@grey-flowers/contracts';
+import type { LucideIcon } from '@lucide/vue';
+import { Feather, Image, Images, MessageCircle, Music4 } from '@lucide/vue';
 
 const props = defineProps<{
-  item: ActivityPublic
-}>()
+  item: ActivityPublic;
+}>();
 
 const emit = defineEmits<{
-  (e: 'select', item: ActivityPublic): void
-}>()
+  (e: 'select', item: ActivityPublic): void;
+}>();
 
-const previewImage = computed(() => props.item.images?.[0] ?? '')
-const trackPreview = computed(() => props.item.music?.[0])
-const imageCount = computed(() => props.item.images?.length ?? 0)
-const musicCount = computed(() => props.item.music?.length ?? 0)
+const previewImage = computed(() => props.item.images[0] ?? '');
+const trackPreview = computed(() => props.item.music[0]);
+const imageCount = computed(() => props.item.images.length);
+const musicCount = computed(() => props.item.music.length);
 
 const typeLabel = computed(() => {
-  if (imageCount.value > 0)
-    return '图片'
-  if (musicCount.value > 0)
-    return '音乐'
-  return '随记'
-})
+  if (imageCount.value > 0) return '图片';
+  if (musicCount.value > 0) return '音乐';
+  return '随记';
+});
 
 const typeIcon = computed<LucideIcon>(() => {
-  if (imageCount.value > 0)
-    return Image
-  if (musicCount.value > 0)
-    return Music4
-  return MessageCircle
-})
+  if (imageCount.value > 0) return Image;
+  if (musicCount.value > 0) return Music4;
+  return MessageCircle;
+});
 
-const fallbackExcerpt = computed(() => {
-  const rawContent = props.item.content?.trim()
-  return rawContent && rawContent.length > 0
-    ? rawContent
-    : getFallbackContent(props.item)
-})
-
-const previewRef = useTemplateRef('previewRef')
-const previewContentRef = useTemplateRef('previewContentRef')
-const { clamped: previewClamped } = useOverflowClamp(previewRef, previewContentRef)
-
-const absoluteDate = computed(() => formatDateDotYmdHm(props.item.publishedAt))
-const compactDate = computed(() => formatMonthDay(props.item.publishedAt))
-
-const detailAriaLabel = computed(() => `查看${typeLabel.value}动态详情，发布时间 ${absoluteDate.value}`)
-
-function getFallbackContent(item: ActivityPublic) {
-  if (item.music?.length) {
-    const track = item.music[0]
-    return track
-      ? `记下了正在循环的 ${track.title}。`
-      : '记下了一段想留住的音乐。'
+const getFallbackContent = (item: ActivityPublic) => {
+  if (item.music.length > 0) {
+    const track = item.music[0];
+    return track ? `记下了正在循环的 ${track.title}。` : '记下了一段想留住的音乐。';
   }
 
-  if (item.images?.length)
-    return `贴上了 ${item.images.length} 张想留下的图片。`
+  if (item.images.length > 0) return `贴上了 ${item.images.length} 张想留下的图片。`;
 
-  return '留下了一则很短的近况。'
-}
+  return '留下了一则很短的近况。';
+};
+
+const fallbackExcerpt = computed(() => {
+  const rawContent = props.item.content.trim();
+  return rawContent.length > 0 ? rawContent : getFallbackContent(props.item);
+});
+
+const previewRef = useTemplateRef<HTMLElement>('previewRef');
+const previewContentRef = useTemplateRef<HTMLElement>('previewContentRef');
+const { clamped: previewClamped } = useOverflowClamp(previewRef, previewContentRef);
+
+const absoluteDate = computed(() => formatDateDotYmdHm(props.item.publishedAt));
+const compactDate = computed(() => formatMonthDay(props.item.publishedAt));
+
+const detailAriaLabel = computed(
+  () => `查看${typeLabel.value}动态详情，发布时间 ${absoluteDate.value}`,
+);
 </script>
 
 <template>
-  <button
-    type="button"
-    class="group w-[min(82vw,22rem)] shrink-0 border border-primary/55 rounded-3xl p-5 text-left shadow-sm transition-colors transition-shadow transition-transform duration-300 ease-out from-white via-hana-blue-50/70 to-white bg-gradient-to-b lg:w-88 sm:w-80 xl:w-96 dark:border-hana-black-200/80 hover:border-hana-blue/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-hana-blue/45 focus-visible:ring-offset-white dark:from-hana-black-800 dark:via-hana-black-700 dark:to-hana-black hover:-translate-y-0.5 dark:hover:border-hana-blue-300/40 dark:focus-visible:ring-hana-blue-300/45 dark:focus-visible:ring-offset-hana-black-800"
+  <div
+    role="button"
+    tabindex="0"
+    class="group w-[min(82vw,22rem)] shrink-0 cursor-pointer border border-primary/55 rounded-3xl p-5 text-left shadow-sm transition-colors transition-shadow transition-transform duration-300 ease-out from-white via-hana-blue-50/70 to-white bg-gradient-to-b lg:w-88 sm:w-80 xl:w-96 dark:border-hana-black-200/80 hover:border-hana-blue/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-hana-blue/45 focus-visible:ring-offset-white dark:from-hana-black-800 dark:via-hana-black-700 dark:to-hana-black hover:-translate-y-0.5 dark:hover:border-hana-blue-300/40 dark:focus-visible:ring-hana-blue-300/45 dark:focus-visible:ring-offset-hana-black-800"
     :aria-label="detailAriaLabel"
     :data-activity-card-id="item.id"
     @click="emit('select', props.item)"
+    @keydown.enter.prevent="emit('select', props.item)"
+    @keydown.space.prevent="emit('select', props.item)"
   >
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0 flex items-center gap-3">
-        <span class="size-9 flex shrink-0 items-center justify-center rounded-full bg-hana-blue-100/80 text-hana-blue dark:bg-hana-black-600 dark:text-hana-blue-200">
+        <span
+          class="size-9 flex shrink-0 items-center justify-center rounded-full bg-hana-blue-100/80 text-hana-blue dark:bg-hana-black-600 dark:text-hana-blue-200"
+        >
           <component :is="typeIcon" :size="16" />
         </span>
 
@@ -143,10 +141,7 @@ function getFallbackContent(item: ActivityPublic) {
       v-else-if="trackPreview"
       class="mt-4 flex items-center gap-3 border border-primary/50 rounded-5 bg-white/72 p-3 dark:border-hana-black-200/80 dark:bg-hana-black-700/70"
     >
-      <div
-        v-if="trackPreview.cover"
-        class="size-16 shrink-0 overflow-hidden rounded-2xl"
-      >
+      <div v-if="trackPreview.cover" class="size-16 shrink-0 overflow-hidden rounded-2xl">
         <HanaLazyImg
           :src="trackPreview.cover"
           :alt="trackPreview.album || trackPreview.title"
@@ -189,7 +184,9 @@ function getFallbackContent(item: ActivityPublic) {
       Something to remember
     </div>
 
-    <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-text dark:text-hana-white-700">
+    <div
+      class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-text dark:text-hana-white-700"
+    >
       <span class="inline-flex items-center gap-1">
         <MessageCircle :size="12" />
         {{ item.commentCount }} 评论
@@ -203,5 +200,5 @@ function getFallbackContent(item: ActivityPublic) {
         {{ musicCount }} 首歌
       </span>
     </div>
-  </button>
+  </div>
 </template>

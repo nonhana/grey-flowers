@@ -1,9 +1,4 @@
-import type {
-  UserAdminDetailQuery,
-  UserListQuery,
-  UserUpdateInput,
-} from '@grey-flowers/contracts';
-
+import type { UserAdminDetailQuery, UserListQuery, UserUpdateInput } from '@grey-flowers/contracts';
 import {
   userAdminDetailResponseSchema,
   userAdminListResponseSchema,
@@ -11,9 +6,8 @@ import {
   userDeleteResponseSchema,
 } from '@grey-flowers/contracts';
 
-import type { Channel } from '../transport';
-
 import { toSearchParams } from '../shared';
+import type { Channel } from '../transport';
 
 export const createUsersApi = (channel: Channel) => ({
   list: (query: UserListQuery, signal?: AbortSignal) =>
@@ -28,8 +22,7 @@ export const createUsersApi = (channel: Channel) => ({
     }),
   update: (id: number, input: UserUpdateInput) =>
     channel.patch(`/users/${id}`, userAdminResponseSchema, { json: input }),
-  remove: (id: number) =>
-    channel.delete(`/users/${id}`, userDeleteResponseSchema),
+  remove: (id: number) => channel.delete(`/users/${id}`, userDeleteResponseSchema),
 });
 
 export type UsersApi = ReturnType<typeof createUsersApi>;

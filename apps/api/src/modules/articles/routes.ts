@@ -13,7 +13,6 @@ import { Hono } from 'hono';
 
 import type { AppDependencies } from '@/bootstrap/dependencies';
 import type { ApiEnvironment } from '@/http/context';
-
 import { createSuccess } from '@/http/errors';
 import { adminGuard } from '@/http/middleware/admin-guard';
 import { parseBody, parseId, parseQuery } from '@/lib/parser';
@@ -36,9 +35,7 @@ export const createArticleAdminRoutes = (dependencies: AppDependencies) => {
   });
 
   routes.get('/:id', principal, admin, async (context) => {
-    const article = await dependencies.articles.getAdmin(
-      parseId(context.req.param('id')),
-    );
+    const article = await dependencies.articles.getAdmin(parseId(context.req.param('id')));
     return createSuccess(context, article);
   });
 
@@ -69,23 +66,17 @@ export const createArticleAdminRoutes = (dependencies: AppDependencies) => {
   });
 
   routes.delete('/:id', principal, admin, async (context) => {
-    const article = await dependencies.articles.remove(
-      parseId(context.req.param('id')),
-    );
+    const article = await dependencies.articles.remove(parseId(context.req.param('id')));
     return createSuccess(context, article);
   });
 
   routes.get('/:id/snapshots', principal, admin, async (context) => {
-    const data = await dependencies.articles.listSnapshots(
-      parseId(context.req.param('id')),
-    );
+    const data = await dependencies.articles.listSnapshots(parseId(context.req.param('id')));
     return createSuccess(context, data);
   });
 
   routes.post('/:id/preview-token', principal, admin, async (context) => {
-    const data = await dependencies.articles.createPreviewToken(
-      parseId(context.req.param('id')),
-    );
+    const data = await dependencies.articles.createPreviewToken(parseId(context.req.param('id')));
     return createSuccess(context, data);
   });
 

@@ -1,5 +1,4 @@
 import type { FriendAdmin } from '@grey-flowers/contracts';
-
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { BookHeart, Plus } from 'lucide-react';
 import { toast } from 'sonner';
@@ -38,7 +37,7 @@ export const FriendsPage = () => {
   });
 
   const reorderMutation = useMutation({
-    mutationFn: (ids: number[]) => apiClient.friends.reorder(ids),
+    mutationFn: (ids: Array<number>) => apiClient.friends.reorder(ids),
     onSuccess: () => invalidateFriendsAfterMutation(),
     onError: (reorderError) => {
       toastError(reorderError);
@@ -66,11 +65,7 @@ export const FriendsPage = () => {
     <PageBody scroll="child" width="narrow">
       <PageHeader
         actions={
-          <Button
-            icon={<Plus aria-hidden />}
-            onPress={() => editDialog.open(null)}
-            tone="solid"
-          >
+          <Button icon={<Plus aria-hidden />} onPress={() => editDialog.open(null)} tone="solid">
             新建友链
           </Button>
         }
@@ -132,16 +127,12 @@ export const FriendsPage = () => {
         isDestructive
         isOpen={deleteDialog.isOpen}
         message={
-          deleteDialog.data
-            ? `「${deleteDialog.data.site}」将从主站「友情链接」区移除。`
-            : ''
+          deleteDialog.data ? `「${deleteDialog.data.site}」将从主站「友情链接」区移除。` : ''
         }
         onCancel={deleteDialog.dismiss}
-        onConfirm={() => void remove()}
+        onConfirm={() => remove()}
         onExited={deleteDialog.clear}
-        title={
-          deleteDialog.data ? `删除友链「${deleteDialog.data.site}」？` : ''
-        }
+        title={deleteDialog.data ? `删除友链「${deleteDialog.data.site}」？` : ''}
       />
     </PageBody>
   );

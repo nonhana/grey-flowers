@@ -1,65 +1,72 @@
 <script setup lang="ts">
-import type { LucideIcon } from '@lucide/vue'
+import type { LucideIcon } from '@lucide/vue';
 
 const props = withDefaults(
   defineProps<{
-    type?: string
-    iconButton?: boolean
-    icon?: LucideIcon
-    to?: string
-    ariaLabel?: string
-    active?: boolean
-    shape?: 'round' | 'square'
-    disabled?: boolean
-    showSlot?: boolean
-    darkMode?: boolean
+    type?: string;
+    iconButton?: boolean;
+    icon?: LucideIcon;
+    to?: string;
+    ariaLabel?: string;
+    active?: boolean;
+    shape?: 'round' | 'square';
+    disabled?: boolean;
+    showSlot?: boolean;
+    darkMode?: boolean;
   }>(),
   {
-    iconButton: false,
-    active: false,
+    type: undefined,
+    icon: undefined,
+    to: undefined,
+    ariaLabel: undefined,
     shape: 'round',
-    disabled: false,
+    // 既有公开 prop API 默认渲染默认插槽，保持兼容
     showSlot: true,
-    darkMode: false,
   },
-)
+);
 
 const emits = defineEmits<{
-  click: []
-}>()
+  click: [];
+}>();
+
+defineSlots<{
+  default?: () => unknown;
+}>();
 
 const component = computed(() => {
-  if (props.to)
-    return resolveComponent('NuxtLink')
-  return 'button'
-})
+  if (props.to) return resolveComponent('NuxtLink');
+  return 'button';
+});
 
-function handleClick(e: Event) {
+const handleClick = (e: Event) => {
   if (!props.disabled) {
-    emits('click')
+    emits('click');
     if (!props.type) {
-      e.preventDefault()
+      e.preventDefault();
     }
+  } else {
+    e.preventDefault();
   }
-  else {
-    e.preventDefault()
-  }
-}
+};
 </script>
 
 <template>
   <component
     :is="component"
-    :to="to"
-    :type="type"
+    :to
+    :type
     :aria-label="ariaLabel || undefined"
     :title="ariaLabel || undefined"
     class="relative flex shrink-0 select-none items-center justify-center gap-1 line-height-5 transition-all"
     :class="[
       iconButton ? 'p-2' : 'px-[10px] py-2',
       active
-        ? darkMode ? 'bg-hana-blue/80 dark:bg-hana-white-700/80' : 'bg-hana-blue-150 text-hana-blue dark:bg-hana-black-800 dark:text-hana-white-700'
-        : darkMode ? 'bg-hana-blue text-white dark:bg-hana-white-700 dark:text-hana-black' : 'text-text dark:text-hana-white-700',
+        ? darkMode
+          ? 'bg-hana-blue/80 dark:bg-hana-white-700/80'
+          : 'bg-hana-blue-150 text-hana-blue dark:bg-hana-black-800 dark:text-hana-white-700'
+        : darkMode
+          ? 'bg-hana-blue text-white dark:bg-hana-white-700 dark:text-hana-black'
+          : 'text-text dark:text-hana-white-700',
       darkMode
         ? 'hover:bg-hana-blue/80 active:bg-hana-blue-200 dark:bg-hana-white-700/80 dark:hover:bg-hana-white-700/80 dark:active:bg-hana-white-700'
         : 'hover:bg-hana-blue-150 hover:text-hana-blue active:bg-hana-blue-200 dark:text-hana-white-700 dark:hover:bg-hana-black-800 dark:hover:text-hana-white-700 dark:active:bg-hana-black-800',

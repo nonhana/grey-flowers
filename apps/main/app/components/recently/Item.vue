@@ -1,30 +1,30 @@
 <script setup lang="ts">
-import type { ActivityPublic } from '@grey-flowers/contracts'
-import { AtSign, Clock, ExternalLink, MessageCircle } from '@lucide/vue'
+import type { ActivityPublic } from '@grey-flowers/contracts';
+import { AtSign, Clock, ExternalLink, MessageCircle } from '@lucide/vue';
 
 const props = defineProps<{
-  item: ActivityPublic
-  index: number
-}>()
+  item: ActivityPublic;
+  index: number;
+}>();
 
-const router = useRouter()
+const router = useRouter();
 
-const opacity = ref(0)
-const top = ref('10px')
-const previewRef = useTemplateRef('previewRef')
-const previewContentRef = useTemplateRef('previewContentRef')
-const { clamped: previewClamped } = useOverflowClamp(previewRef, previewContentRef)
+const opacity = ref(0);
+const top = ref('10px');
+const previewRef = useTemplateRef<HTMLElement>('previewRef');
+const previewContentRef = useTemplateRef<HTMLElement>('previewContentRef');
+const { clamped: previewClamped } = useOverflowClamp(previewRef, previewContentRef);
 
-const transitionDelay = computed(() => `${(props.index % 20) * 0.1}s`)
-const transitionStyle = computed(() => `all 0.2s ${transitionDelay.value}`)
+const transitionDelay = computed(() => `${(props.index % 20) * 0.1}s`);
+const transitionStyle = computed(() => `all 0.2s ${transitionDelay.value}`);
 
 onMounted(() => {
-  floatAnimation(opacity, top)
-})
+  floatAnimation(opacity, top);
+});
 
-function gotoDetail() {
-  router.push(`/recently?id=${props.item.id}`)
-}
+const gotoDetail = () => {
+  void router.push(`/recently?id=${props.item.id}`);
+};
 </script>
 
 <template>
@@ -35,7 +35,13 @@ function gotoDetail() {
   >
     <header class="flex justify-between">
       <div class="flex items-center gap-2">
-        <HanaAvatar :size="10" :avatar="hanaInfo.avatar" :username="hanaInfo.username" :site="hanaInfo.site" :show-info="false" />
+        <HanaAvatar
+          :size="10"
+          :avatar="hanaInfo.avatar"
+          :username="hanaInfo.username"
+          :site="hanaInfo.site"
+          :show-info="false"
+        />
         <div class="flex flex-col gap-1">
           <span class="text-black font-bold dark:text-hana-white">{{ hanaInfo.username }}</span>
           <span class="flex items-center text-sm text-text dark:text-hana-white-700 space-x-1">
@@ -67,7 +73,9 @@ function gotoDetail() {
       <RecentlyPhotoGrid :images="item.images" @click="gotoDetail" />
       <RecentlyMusicCard v-if="item.music && item.music.length > 0" :music="item.music" />
     </main>
-    <footer class="flex items-center justify-between border-t border-primary pt-5 text-text dark:text-hana-white-700">
+    <footer
+      class="flex items-center justify-between border-t border-primary pt-5 text-text dark:text-hana-white-700"
+    >
       <span class="flex items-center space-x-1">
         <AtSign :size="14" />
         <span>{{ item.id }}</span>

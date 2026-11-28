@@ -1,10 +1,6 @@
 import { z } from 'zod';
 
-import {
-  apiSuccessSchema,
-  nonNegativeIntSchema,
-  positiveIntSchema,
-} from './common';
+import { apiSuccessSchema, nonNegativeIntSchema, positiveIntSchema } from './common';
 
 const musicTotal = nonNegativeIntSchema;
 const musicPage = z.number().int().min(1);
@@ -114,18 +110,11 @@ export const musicPublicListDataSchema = z
   })
   .strict();
 
-export const musicPublicListResponseSchema = apiSuccessSchema(
-  musicPublicListDataSchema,
-);
+export const musicPublicListResponseSchema = apiSuccessSchema(musicPublicListDataSchema);
 
 export type MusicPublicListData = z.infer<typeof musicPublicListDataSchema>;
-export type MusicPublicListResponse = z.infer<
-  typeof musicPublicListResponseSchema
->;
+export type MusicPublicListResponse = z.infer<typeof musicPublicListResponseSchema>;
 
-export const musicPublicDetailResponseSchema =
-  apiSuccessSchema(musicTrackSchema);
+export const musicPublicDetailResponseSchema = apiSuccessSchema(musicTrackSchema);
 
-export type MusicPublicDetailResponse = z.infer<
-  typeof musicPublicDetailResponseSchema
->;
+export type MusicPublicDetailResponse = z.infer<typeof musicPublicDetailResponseSchema>;

@@ -1,33 +1,34 @@
-import type { ArticleListData } from '@grey-flowers/contracts'
-import { articleListDataSchema } from '@grey-flowers/contracts'
-import { Feed } from 'feed'
+import type { ArticleListData } from '@grey-flowers/contracts';
+import { articleListDataSchema } from '@grey-flowers/contracts';
+import { Feed } from 'feed';
 
-const basePath = 'https://caelum.moe'
+const basePath = 'https://caelum.moe';
 
-const RSS_PAGE_SIZE = 50
+const RSS_PAGE_SIZE = 50;
 
 /** 拉取全部已发布文章（API 侧已强制 published: true），分页收集。 */
-async function fetchAllPublishedArticles(): Promise<ArticleListData['items']> {
-  const items: ArticleListData['items'] = []
-  let total = Number.POSITIVE_INFINITY
+const fetchAllPublishedArticles = async (): Promise<ArticleListData['items']> => {
+  const items: ArticleListData['items'] = [];
+  let total = Number.POSITIVE_INFINITY;
 
   for (let page = 1; items.length < total; page += 1) {
+    // 依赖每页返回的 total 判断分页终点，必须顺序拉取
+    // oxlint-disable-next-line no-await-in-loop
     const data = await apiGet(
       '/public/articles/list',
       { page, pageSize: RSS_PAGE_SIZE },
       articleListDataSchema,
-    )
-    items.push(...data.items)
-    total = data.total
-    if (data.items.length === 0)
-      break
+    );
+    items.push(...data.items);
+    total = data.total;
+    if (data.items.length === 0) break;
   }
 
-  return items
-}
+  return items;
+};
 
 export default defineEventHandler(async (event) => {
-  setHeader(event, 'content-type', 'text/xml')
+  setHeader(event, 'content-type', 'text/xml');
 
   const feed = new Feed({
     title: 'GreyFlowers',
@@ -43,11 +44,12 @@ export default defineEventHandler(async (event) => {
       email: 'nonhana@outlook.com',
       link: basePath,
     },
-  })
+  });
 
   try {
-    const articles = (await fetchAllPublishedArticles())
-      .filter(article => !STATIC_MARKDOWN_TITLES.includes(article.title))
+    const articles = (await fetchAllPublishedArticles()).filter(
+      (article) => !STATIC_MARKDOWN_TITLES.includes(article.title),
+    );
 
     articles.forEach((article) => {
       const { displayImage } = resolveArticleImagePolicy({
@@ -55,7 +57,7 @@ export default defineEventHandler(async (event) => {
         title: article.title,
         cover: article.cover,
         publishedAt: article.publishedAt,
-      })
+      });
 
       feed.addItem({
         title: article.title,
@@ -65,15 +67,13 @@ export default defineEventHandler(async (event) => {
         content: article.description ?? '',
         date: new Date(article.publishedAt),
         image: toAbsoluteArticleImageUrl(displayImage, basePath),
-      })
-    })
-  }
-
-  catch (error) {
+      });
+    });
+  } catch (error) {
     // 公开文章接口不可用时仍输出空的合法 feed，避免构建/定时抓取因 API 抖动失败；
     // 但降级必须留痕，否则「RSS 突然变空」在服务端毫无线索可查。
-    console.error('[rss.xml] 拉取公开文章列表失败，输出空 feed 降级', error)
+    console.error('[rss.xml] 拉取公开文章列表失败，输出空 feed 降级', error);
   }
 
-  return feed.rss2()
-})
+  return feed.rss2();
+});

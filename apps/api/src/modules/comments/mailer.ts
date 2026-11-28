@@ -35,7 +35,7 @@ export class CommentMailer {
     if (!this.mailEnable) return null;
     const apiKey = this.environment.RESEND_API_KEY;
     if (!apiKey) return null;
-    if (!this.resendClient) this.resendClient = new Resend(apiKey);
+    this.resendClient ??= new Resend(apiKey);
     return this.resendClient;
   }
 
@@ -51,7 +51,7 @@ export class CommentMailer {
 
   private renderHtml(ctx: MailContext) {
     const siteName = SITE_NAME;
-    const siteUrl = ctx.siteUrl || SITE_URL;
+    const siteUrl = ctx.siteUrl?.length ? ctx.siteUrl : SITE_URL;
     const pageUrl = `${siteUrl}${ctx.pagePath}`;
     const title = `你在 ${siteName} 的评论有新回复`;
 
@@ -157,8 +157,9 @@ export class CommentMailer {
       return { skipped: true };
     }
 
-    const from =
-      this.environment.RESEND_FROM || 'GreyFlowers <no-reply@caelum.moe>';
+    const from = this.environment.RESEND_FROM?.length
+      ? this.environment.RESEND_FROM
+      : 'GreyFlowers <no-reply@caelum.moe>';
     const subject = '你的评论有新回复 | GreyFlowers';
     const html = this.renderHtml(ctx);
 
@@ -173,7 +174,7 @@ export class CommentMailer {
       throw new Error('Comment reply mail send failed', { cause: error });
     }
 
-    return { skipped: false, messageId: data?.id };
+    return { skipped: false, messageId: data.id };
   }
 }
 

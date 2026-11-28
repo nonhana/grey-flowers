@@ -13,11 +13,8 @@ import type {
 import type { Prisma, PrismaClient } from '@grey-flowers/db';
 
 import type { ApiLogger } from '@/bootstrap/logger';
-
 import { ApiError } from '@/http/errors';
 import { pagination } from '@/lib/pagination';
-
-import type { CommentMailer } from './mailer';
 
 import { parseCommentMarkdown } from './comment-markdown';
 import {
@@ -28,6 +25,7 @@ import {
   toCommentPublic,
   toCommentPublicTree,
 } from './contracts';
+import type { CommentMailer } from './mailer';
 
 type Client = PrismaClient | Prisma.TransactionClient;
 
@@ -127,7 +125,7 @@ export class CommentService {
   }
 
   /** 批删（管理，≤100）：全不存在 → NOT_FOUND；混合 → 删存在并可披露。 */
-  async removeAdminBatch(ids: number[]): Promise<CommentDeleteResult> {
+  async removeAdminBatch(ids: Array<number>): Promise<CommentDeleteResult> {
     const batch = [...new Set(ids)];
     const existing = await this.prisma.comment.findMany({
       select: { id: true },
@@ -163,9 +161,7 @@ export class CommentService {
       this.prisma.comment.count({ where: parentWhere }),
     ]);
     return {
-      items: items.map((record) =>
-        toCommentAdminTree(record, record._count.children),
-      ),
+      items: items.map((record) => toCommentAdminTree(record, record._count.children)),
       page: input.page,
       pageSize: input.pageSize,
       total,
@@ -178,10 +174,7 @@ export class CommentService {
    * 公开发/回复：服务端算 level、受限 Markdown、目标存在性校验；
    * 若 replyToCommentId 且目标作者非本人 → 事务内建通知 + 提交后 best-effort 邮件。
    */
-  async createPublic(
-    principal: Principal,
-    input: CommentCreateInput,
-  ): Promise<CommentPublic> {
+  async createPublic(principal: Principal, input: CommentCreateInput): Promise<CommentPublic> {
     const outcome = await this.prisma.$transaction(async (tx) => {
       let parentId: number | null | undefined = input.parentId;
       if (parentId !== undefined) {
@@ -255,10 +248,7 @@ export class CommentService {
   }
 
   /** 公开删：仅作者本人可删；级联子树 + 引用清理交 DB。 */
-  async removeOwn(
-    principal: Principal,
-    id: number,
-  ): Promise<CommentDeleteResult> {
+  async removeOwn(principal: Principal, id: number): Promise<CommentDeleteResult> {
     const existing = await this.prisma.comment.findUnique({
       select: { authorId: true, id: true },
       where: { id },
@@ -279,9 +269,7 @@ export class CommentService {
 
   // ==================== 公开读 ====================
 
-  async listPublic(
-    query: CommentPublicListQuery,
-  ): Promise<CommentPublicTree[]> {
+  async listPublic(query: CommentPublicListQuery): Promise<Array<CommentPublicTree>> {
     const where = { level: 'PARENT' as const, path: query.path };
     const items = await this.prisma.comment.findMany({
       orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
@@ -292,9 +280,7 @@ export class CommentService {
     return items.map(toCommentPublicTree);
   }
 
-  async countPublic(
-    path: string,
-  ): Promise<{ totalCount: number; parentCount: number }> {
+  async countPublic(path: string): Promise<{ totalCount: number; parentCount: number }> {
     const [totalCount, parentCount] = await Promise.all([
       this.prisma.comment.count({ where: { path } }),
       this.prisma.comment.count({ where: { path, level: 'PARENT' } }),
@@ -302,7 +288,7 @@ export class CommentService {
     return { totalCount, parentCount };
   }
 
-  async listMyComments(principal: Principal): Promise<CommentPublicTree[]> {
+  async listMyComments(principal: Principal): Promise<Array<CommentPublicTree>> {
     const items = await this.prisma.comment.findMany({
       orderBy: { publishedAt: 'desc' },
       select: this.commentMyCommentsSelect,
@@ -312,7 +298,7 @@ export class CommentService {
     return items.map(toCommentPublicTree);
   }
 
-  async listMyMessages(principal: Principal): Promise<CommentPublic[]> {
+  async listMyMessages(principal: Principal): Promise<Array<CommentPublic>> {
     const items = await this.prisma.userMessage.findMany({
       orderBy: { comment: { publishedAt: 'desc' } },
       select: { comment: { select: commentPublicSelect } },
@@ -368,9 +354,7 @@ export class CommentService {
       ...(publishedAt ? { publishedAt } : {}),
       level: 'PARENT',
       ...(authorId !== undefined ? { authorId } : {}),
-      ...(path !== undefined
-        ? { path: { contains: path, mode: 'insensitive' as const } }
-        : {}),
+      ...(path !== undefined ? { path: { contains: path, mode: 'insensitive' as const } } : {}),
       ...(search !== undefined
         ? { content: { contains: search, mode: 'insensitive' as const } }
         : {}),
@@ -378,9 +362,7 @@ export class CommentService {
   }
 
   /** 正文受限 Markdown 解析；规则拒绝 → VALIDATION_FAILED（中文文案），异常 → INTERNAL_ERROR。 */
-  private async resolveContentMarkdown(
-    content: string,
-  ): Promise<Prisma.InputJsonValue> {
+  private async resolveContentMarkdown(content: string): Promise<Prisma.InputJsonValue> {
     const parsed = await parseCommentMarkdown(content);
     if (!parsed.success) {
       const message = parsed.statusMessage;
@@ -409,10 +391,7 @@ export class CommentService {
   }
 
   /** 邮件原语：提交后 best-effort，失败仅记日志，不阻断评论/通知。 */
-  private async sendReplyMail(
-    comment: ReplyMailTarget,
-    receiverId: number,
-  ): Promise<void> {
+  private async sendReplyMail(comment: ReplyMailTarget, receiverId: number): Promise<void> {
     try {
       const receiver = await this.prisma.user.findUnique({
         select: { email: true, username: true },
@@ -425,10 +404,7 @@ export class CommentService {
         receiverName: receiver.username,
         replierName: comment.author.username,
         commentContent: comment.content,
-        repliedContent:
-          comment.replyToComment?.content ||
-          comment.parent?.content ||
-          undefined,
+        repliedContent: comment.replyToComment?.content ?? comment.parent?.content,
         pagePath: comment.path,
       });
     } catch (error) {

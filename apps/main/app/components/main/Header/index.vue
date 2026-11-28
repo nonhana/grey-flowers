@@ -1,28 +1,30 @@
 <script setup lang="ts">
-import { AlignJustify } from '@lucide/vue'
+import { AlignJustify } from '@lucide/vue';
 
-const { routesMap } = useRoutesMap()
+const { routesMap } = useRoutesMap();
 
-const route = useRoute()
-const { path } = toRefs(route)
-const activeStatus = ref(Array.from<boolean>({ length: routesMap.size }).fill(false))
-const rootRoute = computed(() => `/${path.value.split('/')[1]}`)
+const route = useRoute();
+const { path } = toRefs(route);
+const activeStatus = ref(Array.from<boolean>({ length: routesMap.size }).fill(false));
+const rootRoute = computed(() => `/${path.value.split('/')[1]}`);
 watchEffect(() => {
-  activeStatus.value = Array.from<boolean>({ length: routesMap.size }).fill(false)
-  activeStatus.value[[
-    ...routesMap.keys(),
-  ].indexOf(rootRoute.value)] = true
-})
+  activeStatus.value = Array.from<boolean>({ length: routesMap.size }).fill(false);
+  activeStatus.value[[...routesMap.keys()].indexOf(rootRoute.value)] = true;
+});
 
-const drawerVisible = ref(false)
-function toggleDrawerVisible() {
-  drawerVisible.value = !drawerVisible.value
-}
+const drawerVisible = ref(false);
+const toggleDrawerVisible = () => {
+  drawerVisible.value = !drawerVisible.value;
+};
 </script>
 
 <template>
-  <div class="relative h-12 w-full flex justify-center bg-[#fff8] shadow-md backdrop-blur dark:bg-hana-black">
-    <div class="relative mx-auto size-full flex items-center justify-between px-2 md:max-w-[90%] xl:max-w-[70%]">
+  <div
+    class="relative h-12 w-full flex justify-center bg-[#fff8] shadow-md backdrop-blur dark:bg-hana-black"
+  >
+    <div
+      class="relative mx-auto size-full flex items-center justify-between px-2 md:max-w-[90%] xl:max-w-[70%]"
+    >
       <HanaButton
         class="block md:hidden"
         icon-button
@@ -35,7 +37,8 @@ function toggleDrawerVisible() {
 
       <div class="absolute left-1/2 gap-0 transition-all hidden md:flex -translate-x-1/2 lg:gap-4">
         <HanaButton
-          v-for="([key, value], index) in routesMap" :key="key"
+          v-for="([key, value], index) in routesMap"
+          :key
           :type="value.to === rootRoute ? 'common' : 'icon'"
           :show-slot="value.to === rootRoute"
           :icon-button="value.to !== rootRoute"
@@ -56,6 +59,6 @@ function toggleDrawerVisible() {
     </div>
   </div>
   <div class="block md:hidden">
-    <MainHeaderDrawer v-model="drawerVisible" :active-status="activeStatus" />
+    <MainHeaderDrawer v-model="drawerVisible" :active-status />
   </div>
 </template>

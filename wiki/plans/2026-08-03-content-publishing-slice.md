@@ -21,23 +21,23 @@
 
 ## 一、决策记录（本切片定案）
 
-| 决策点 | 决定 | 理由 / 备注 |
-| --- | --- | --- |
-| 编辑模式 | **CodeMirror 6 源码编辑为唯一默认**，不引入 Milkdown/WYSIWYG | 语料 41/51 为代码正文；in-canvas WYSIWYG 对代码密集内容收益最低、往返风险最高；`::proseImg` 等 MDC 自定义指令需长期同步进编辑器 schema，单人博客不承担 |
-| 交互真相 | `content` 唯一真相；**草稿＝`published=false` 的文章**，不设双份内容字段 | 与"MDC 原文是真相"一致，无双真相同步问题 |
-| 并发模型 | `Article.revision` 内增长序列 + 客户端 `expectedRevision` 乐观锁；不匹配 → `409 ARTICLE_STALE` | 自动保存连发需要线性序，`editedAt` 时间戳碰撞不可靠 |
-| 版本快照 | 新增 `ArticleSnapshot` 表；**仅在发布/下架/手动生成版本/冲突覆盖时建快照**；自动保存只更新 `content`+`revision` | 每次停顿建快照会爆炸；快照数 ≈ 发布次数+冲突次数，量级可控 |
-| 放开唯一 | **放开 `title`、`alt` 唯一**；`to` 保持唯一 | 两篇草稿可暂用同名标题；`alt` 实为封面图 alt，语料证实等于标题，不应唯一 |
-| wordCount | 沿用存量口径：去 Markdown 标记后，CJK 逐字计 1 + 连续 ASCII 字母/数字串计 1（Typora"字数"口径） | 存量 51 篇数据反推（代码重 0.66、散文 0.94）；避免新旧口径不一致 |
-| slug | 新文章 `to` 服务端由标题自动转写（pinyin）为 `/articles/<slug>`，可改；冲突 `CONFLICT` 并建议后缀 | 用户拍板「pinyin 转写 + 可改」；拼音依赖按准入规则在阶段 0 验证 |
-| 草稿预览 | 一次性 preview-token：`POST /articles/:id/preview-token`（ADMIN，HMAC 签名、TTL 15 分钟、绑定 articleId+revision），主站以 `?preview=token` SSR 草稿并 `noindex` | 不泄露草稿；revision 一 bump 即失效；免 DB 行 |
-| 搜索 | 主站 tsvector+trigram 搜索迁入 API 公开用例；0.35 阈值/权重/片段规则原样出口 | API 是唯一业务访问入口；避免行为漂移 |
-| 正文受管引用 | `![alt](deliveryUrl){asset-id=N}`；API 保存事务用 `@nuxtjs/mdc` parser 提取 image 节点 attributes，校验 asset 存在且可用、且 URL 等于其 `deliveryUrl`，同一事务同步 `ArticleInlineAsset` | 与主站同一解析器；不造正则；外部/代码块/无 asset-id URL 不建关系、不重写 |
-| 主站迁移 | `server/api/articles|tags|categories` 原地改 server-to-server 调 API，**返回相同 envelope 与 payload 形状，前端零改动**；删除 Prisma 直连与搜索 SQL | 复用 `formattedEventHandler` envelope；主站保留图像策略与 MDC 解析 |
-| 分类/标签 | 分类有文章时阻止删除；孤立标签允许存在并提供"未使用标签"视图；`articleCount` 缓存列在保存/发布/删除事务内同步 | 用户拍板 |
-| 分类管理 | 切片 2 一并交付 `Category` 管理（含封面资产选择）与 `Tag` 管理 | 用户拍板：必须一起做 |
-| 删除发布文章 | 允许删除（管理员二次确认）；级联清 `ArticleInlineAsset`，`Tag/Category` 计数同步，封面/正文引用随之解除；Asset 本体不受影响 | 个人博客量级；危险操作确认语义 |
-| 标题/封面等编辑 | 单一 `PATCH /articles/:id` 整稿保存（含 content），标题/描述/封面/分类/标签/alt 与正文一并提交 | 笔记软件"永远保存全部"；单字符串成本低 |
+| 决策点          | 决定                                                                                                                                                                                     | 理由 / 备注                                                                                                                                            |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 编辑模式        | **CodeMirror 6 源码编辑为唯一默认**，不引入 Milkdown/WYSIWYG                                                                                                                             | 语料 41/51 为代码正文；in-canvas WYSIWYG 对代码密集内容收益最低、往返风险最高；`::proseImg` 等 MDC 自定义指令需长期同步进编辑器 schema，单人博客不承担 |
+| 交互真相        | `content` 唯一真相；**草稿＝`published=false` 的文章**，不设双份内容字段                                                                                                                 | 与"MDC 原文是真相"一致，无双真相同步问题                                                                                                               |
+| 并发模型        | `Article.revision` 内增长序列 + 客户端 `expectedRevision` 乐观锁；不匹配 → `409 ARTICLE_STALE`                                                                                           | 自动保存连发需要线性序，`editedAt` 时间戳碰撞不可靠                                                                                                    |
+| 版本快照        | 新增 `ArticleSnapshot` 表；**仅在发布/下架/手动生成版本/冲突覆盖时建快照**；自动保存只更新 `content`+`revision`                                                                          | 每次停顿建快照会爆炸；快照数 ≈ 发布次数+冲突次数，量级可控                                                                                             |
+| 放开唯一        | **放开 `title`、`alt` 唯一**；`to` 保持唯一                                                                                                                                              | 两篇草稿可暂用同名标题；`alt` 实为封面图 alt，语料证实等于标题，不应唯一                                                                               |
+| wordCount       | 沿用存量口径：去 Markdown 标记后，CJK 逐字计 1 + 连续 ASCII 字母/数字串计 1（Typora"字数"口径）                                                                                          | 存量 51 篇数据反推（代码重 0.66、散文 0.94）；避免新旧口径不一致                                                                                       |
+| slug            | 新文章 `to` 服务端由标题自动转写（pinyin）为 `/articles/<slug>`，可改；冲突 `CONFLICT` 并建议后缀                                                                                        | 用户拍板「pinyin 转写 + 可改」；拼音依赖按准入规则在阶段 0 验证                                                                                        |
+| 草稿预览        | 一次性 preview-token：`POST /articles/:id/preview-token`（ADMIN，HMAC 签名、TTL 15 分钟、绑定 articleId+revision），主站以 `?preview=token` SSR 草稿并 `noindex`                         | 不泄露草稿；revision 一 bump 即失效；免 DB 行                                                                                                          |
+| 搜索            | 主站 tsvector+trigram 搜索迁入 API 公开用例；0.35 阈值/权重/片段规则原样出口                                                                                                             | API 是唯一业务访问入口；避免行为漂移                                                                                                                   |
+| 正文受管引用    | `![alt](deliveryUrl){asset-id=N}`；API 保存事务用 `@nuxtjs/mdc` parser 提取 image 节点 attributes，校验 asset 存在且可用、且 URL 等于其 `deliveryUrl`，同一事务同步 `ArticleInlineAsset` | 与主站同一解析器；不造正则；外部/代码块/无 asset-id URL 不建关系、不重写                                                                               |
+| 主站迁移        | `server/api/articles                                                                                                                                                                     | tags                                                                                                                                                   | categories` 原地改 server-to-server 调 API，**返回相同 envelope 与 payload 形状，前端零改动**；删除 Prisma 直连与搜索 SQL | 复用 `formattedEventHandler` envelope；主站保留图像策略与 MDC 解析 |
+| 分类/标签       | 分类有文章时阻止删除；孤立标签允许存在并提供"未使用标签"视图；`articleCount` 缓存列在保存/发布/删除事务内同步                                                                            | 用户拍板                                                                                                                                               |
+| 分类管理        | 切片 2 一并交付 `Category` 管理（含封面资产选择）与 `Tag` 管理                                                                                                                           | 用户拍板：必须一起做                                                                                                                                   |
+| 删除发布文章    | 允许删除（管理员二次确认）；级联清 `ArticleInlineAsset`，`Tag/Category` 计数同步，封面/正文引用随之解除；Asset 本体不受影响                                                              | 个人博客量级；危险操作确认语义                                                                                                                         |
+| 标题/封面等编辑 | 单一 `PATCH /articles/:id` 整稿保存（含 content），标题/描述/封面/分类/标签/alt 与正文一并提交                                                                                           | 笔记软件"永远保存全部"；单字符串成本低                                                                                                                 |
 
 **明确不做**：不建第二套上传规则或第二套 MDC 渲染器；不把受管理语法套用于历史外部 URL；不做草稿排期发布、定时发布；不引入测试框架；不给评论/动态/音乐写接口。Milkdown 作为已记录的可选视图候补，准入门槛见 §十一。
 
@@ -58,19 +58,19 @@
 
 ## 三、行为清单（旧 nuxt-admin 已不在仓库，结合既有设计文档与当前主站重建，采纳/调整/拒绝）
 
-| 旧行为 / 主站行为 | 处置 | 结论 |
-| --- | --- | --- |
-| nuxt-admin：工作台侧栏 + 列表筛选 | 采纳 | 以 TanStack Router + 新布局重实现 |
-| nuxt-admin：编辑器 + 检查器双栏 | 调整 | 改为可调"导航 / CodeMirror 编辑器 / 检查器"三栏；平板检查器可收起；手机全屏 + 底部 sheet |
-| nuxt-admin：移动端重排 | 采纳 | 全屏编辑器 + 底部 sheet 承载元数据与插入工具 |
-| nuxt-admin：危险操作二次确认 | 采纳 | 删除/下架/冲突覆盖均确认 |
-| nuxt-admin：所见即所得 Markdown 重序列化编辑路径 | 拒绝 | CodeMirror 源码 edit；Milkdown 仅作未来可选视图（见 §十一门槛） |
-| nuxt-admin：页面内 DTO / Prisma 直连 / 页面级表单校验 | 拒绝 | 走 contracts + API 用例 |
-| nuxt-admin：通用上传 `?directory=` 直接拼 URL | 拒绝 | 封面/正文走切片 1 Asset 用例 + 受管 MDC 引用 |
-| 主站：文章卡片/详情/搜索/邻篇/归档/标签/分类列表 | 采纳 | 迁到 API 后保持 payload 与 envelope 形状，主站渲染不变 |
-| 主站：`article.alt` 作为封面图 alt 文本 | 采纳 | 放开唯一约束，语义保持 |
-| 主站：`wordCount` 展示为"N字" | 采纳 | API 按 §一口径计算 |
-| 主站：`publishedAt` 排序、日期归档、页大小 6 | 采纳 | 公开用例原样复刻查询语义 |
+| 旧行为 / 主站行为                                     | 处置 | 结论                                                                                     |
+| ----------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------- |
+| nuxt-admin：工作台侧栏 + 列表筛选                     | 采纳 | 以 TanStack Router + 新布局重实现                                                        |
+| nuxt-admin：编辑器 + 检查器双栏                       | 调整 | 改为可调"导航 / CodeMirror 编辑器 / 检查器"三栏；平板检查器可收起；手机全屏 + 底部 sheet |
+| nuxt-admin：移动端重排                                | 采纳 | 全屏编辑器 + 底部 sheet 承载元数据与插入工具                                             |
+| nuxt-admin：危险操作二次确认                          | 采纳 | 删除/下架/冲突覆盖均确认                                                                 |
+| nuxt-admin：所见即所得 Markdown 重序列化编辑路径      | 拒绝 | CodeMirror 源码 edit；Milkdown 仅作未来可选视图（见 §十一门槛）                          |
+| nuxt-admin：页面内 DTO / Prisma 直连 / 页面级表单校验 | 拒绝 | 走 contracts + API 用例                                                                  |
+| nuxt-admin：通用上传 `?directory=` 直接拼 URL         | 拒绝 | 封面/正文走切片 1 Asset 用例 + 受管 MDC 引用                                             |
+| 主站：文章卡片/详情/搜索/邻篇/归档/标签/分类列表      | 采纳 | 迁到 API 后保持 payload 与 envelope 形状，主站渲染不变                                   |
+| 主站：`article.alt` 作为封面图 alt 文本               | 采纳 | 放开唯一约束，语义保持                                                                   |
+| 主站：`wordCount` 展示为"N字"                         | 采纳 | API 按 §一口径计算                                                                       |
+| 主站：`publishedAt` 排序、日期归档、页大小 6          | 采纳 | 公开用例原样复刻查询语义                                                                 |
 
 ## 四、数据模型与数据库迁移
 
@@ -116,12 +116,12 @@ model ArticleSnapshot {
 
 **错误码扩展（并入 `apiErrorCodeSchema`）**
 
-| code | HTTP | 语义 |
-| --- | --- | --- |
-| `ARTICLE_STALE` | 409 | `expectedRevision` 不匹配，客户端需取服务端版本后二选一 |
-| （复用）`CONFLICT` | 409 | `to`/分类名/标签名唯一冲突 |
-| （复用）`VALIDATION_FAILED` | 400 | 输入非法；受管引用指向不存在/不可用 asset、asset-id 与可见 URL 不符时以 `fields` 指示 |
-| （复用）`NOT_FOUND` / `AUTH_REQUIRED` / `AUTH_FORBIDDEN` / `INTERNAL_ERROR` | | |
+| code                                                                        | HTTP | 语义                                                                                  |
+| --------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------- |
+| `ARTICLE_STALE`                                                             | 409  | `expectedRevision` 不匹配，客户端需取服务端版本后二选一                               |
+| （复用）`CONFLICT`                                                          | 409  | `to`/分类名/标签名唯一冲突                                                            |
+| （复用）`VALIDATION_FAILED`                                                 | 400  | 输入非法；受管引用指向不存在/不可用 asset、asset-id 与可见 URL 不符时以 `fields` 指示 |
+| （复用）`NOT_FOUND` / `AUTH_REQUIRED` / `AUTH_FORBIDDEN` / `INTERNAL_ERROR` |      |                                                                                       |
 
 `apps/api/src/http/errors.ts` 的 `errorStatus`/`errorMessages` 两张 map 同步扩展（单一来源，枚举驱动）。
 
@@ -158,15 +158,15 @@ model ArticleSnapshot {
 
 **路由表（`requirePrincipal`+`requireRole('ADMIN')` 为一组，公开为一组）**
 
-| 公开（匿名） | 管理（ADMIN） |
-| --- | --- |
-| `GET /public/articles/list?tag=&category=&month=&page=&pageSize=` | `POST /articles`（建草稿，服务端由标题转写 slug） |
-| `GET /public/articles/detail?path=` | `GET /articles`（管理列表，`?status=published\|draft\|all` + 分页） |
-| `GET /public/articles/count?tag=&category=&month=` | `GET /articles/:id`（全量含草稿 + `inlineAssetIds`） |
-| `GET /public/articles/search?q=&limit=` | `PATCH /articles/:id`（整稿保存，含 `expectedRevision`） |
-| `GET /public/articles/neighbors?path=` | `POST /articles/:id/publish`、`POST /articles/:id/unpublish` |
-| `GET /public/articles/dates` | `DELETE /articles/:id` |
-| `GET /public/articles/preview?path=&token=`（token 门控，无其他鉴权） | `GET /articles/:id/snapshots`、`POST /articles/:id/preview-token` |
+| 公开（匿名）                                                          | 管理（ADMIN）                                                       |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `GET /public/articles/list?tag=&category=&month=&page=&pageSize=`     | `POST /articles`（建草稿，服务端由标题转写 slug）                   |
+| `GET /public/articles/detail?path=`                                   | `GET /articles`（管理列表，`?status=published\|draft\|all` + 分页） |
+| `GET /public/articles/count?tag=&category=&month=`                    | `GET /articles/:id`（全量含草稿 + `inlineAssetIds`）                |
+| `GET /public/articles/search?q=&limit=`                               | `PATCH /articles/:id`（整稿保存，含 `expectedRevision`）            |
+| `GET /public/articles/neighbors?path=`                                | `POST /articles/:id/publish`、`POST /articles/:id/unpublish`        |
+| `GET /public/articles/dates`                                          | `DELETE /articles/:id`                                              |
+| `GET /public/articles/preview?path=&token=`（token 门控，无其他鉴权） | `GET /articles/:id/snapshots`、`POST /articles/:id/preview-token`   |
 
 **保存事务（`service.save`，单事务，失败整体回滚）**
 
@@ -276,13 +276,13 @@ model ArticleSnapshot {
 
 ### 1. 交付清单
 
-| 层 | 变更 |
-| --- | --- |
-| `packages/contracts` | 新增 `src/articles.ts`（公开读 + 管理 DTO、按类型化错误）、`src/taxonomy.ts`（tag/category DTO）；`apiErrorCodeSchema` 并入 `ARTICLE_STALE`；`index.ts` 再导出 |
-| `packages/db` | `Article.revision`、放开 `title`/`alt` 唯一、新增 `ArticleSnapshot`（含 createdBy/onDelete）；迁移 `20260802173055_add_article_versioning`（经一次性临时库 `greyflowers_migrate` 生成，reviewed SQL：仅 4 项变更，无存量行重写） |
-| `apps/api` | add `@nuxtjs/mdc`（解析受管引用）+ `pinyin-pro`（slug 转写）依赖；`errors.ts` 支持自定义 message（slug 冲突建议后缀走 message 通道）+ `ARTICLE_STALE` 映射；`modules/taxonomy/`（service/routes：管理 /categories /tags + 公开 /public/tags|categories）；`modules/articles/`（contracts/service/routes：管理 /articles\* + 公开 /public/articles\*，含保存事务、搜索迁入、preview-token）；`app.ts` 挂载；`tsdown` neverBundle 扩展 |
-| `apps/admin` | `app/api/{articles,taxonomy}.ts` 客户端；TanStack 路由 `/articles(/new/$articleId)`、`/tags`、`/categories`；Shell 导航（桌面 rail / 手机 tabs）迁入 route-tree 布局；`features/articles/`（list-page、new-article-page、workspace-page 三栏/移动、editor/{use-article-editor,code-mirror-pane,asset-picker,inspector-pane}）；`features/taxonomy/`（tags/categories 页）；`app/lib/cn.ts`；add `@codemirror/{view,state,language}` 依赖；vite 补 `VITE_MAIN_ORIGIN` |
-| `apps/main` | `server/utils/api-gateway.ts`（信封薄适配）；`server/api/articles/{list,detail,count,search,neighbors,dates}.get.ts` + `tags/list` + `categories/list` 改为 server-to-server 调 API；删除这些端点的全部 Prisma 直读与 `$queryRaw` 搜索 SQL；`[article].vue` 转发 `?preview` 给 detail 端点；detail 对草稿预览打 `X-Robots-Tag: noindex` |
+| 层                   | 变更                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/contracts` | 新增 `src/articles.ts`（公开读 + 管理 DTO、按类型化错误）、`src/taxonomy.ts`（tag/category DTO）；`apiErrorCodeSchema` 并入 `ARTICLE_STALE`；`index.ts` 再导出                                                                                                                                                                                                                                                                                                       |
+| `packages/db`        | `Article.revision`、放开 `title`/`alt` 唯一、新增 `ArticleSnapshot`（含 createdBy/onDelete）；迁移 `20260802173055_add_article_versioning`（经一次性临时库 `greyflowers_migrate` 生成，reviewed SQL：仅 4 项变更，无存量行重写）                                                                                                                                                                                                                                     |
+| `apps/api`           | add `@nuxtjs/mdc`（解析受管引用）+ `pinyin-pro`（slug 转写）依赖；`errors.ts` 支持自定义 message（slug 冲突建议后缀走 message 通道）+ `ARTICLE_STALE` 映射；`modules/taxonomy/`（service/routes：管理 /categories /tags + 公开 /public/tags                                                                                                                                                                                                                          | categories）；`modules/articles/`（contracts/service/routes：管理 /articles\* + 公开 /public/articles\*，含保存事务、搜索迁入、preview-token）；`app.ts` 挂载；`tsdown` neverBundle 扩展 |
+| `apps/admin`         | `app/api/{articles,taxonomy}.ts` 客户端；TanStack 路由 `/articles(/new/$articleId)`、`/tags`、`/categories`；Shell 导航（桌面 rail / 手机 tabs）迁入 route-tree 布局；`features/articles/`（list-page、new-article-page、workspace-page 三栏/移动、editor/{use-article-editor,code-mirror-pane,asset-picker,inspector-pane}）；`features/taxonomy/`（tags/categories 页）；`app/lib/cn.ts`；add `@codemirror/{view,state,language}` 依赖；vite 补 `VITE_MAIN_ORIGIN` |
+| `apps/main`          | `server/utils/api-gateway.ts`（信封薄适配）；`server/api/articles/{list,detail,count,search,neighbors,dates}.get.ts` + `tags/list` + `categories/list` 改为 server-to-server 调 API；删除这些端点的全部 Prisma 直读与 `$queryRaw` 搜索 SQL；`[article].vue` 转发 `?preview` 给 detail 端点；detail 对草稿预览打 `X-Robots-Tag: noindex`                                                                                                                              |
 
 ### 2. 静态门禁
 
@@ -329,4 +329,3 @@ model ArticleSnapshot {
 7. **`[article].vue` 加一行转发 `preview`**：§八 说页面无变化，但 preview-token 必须在浏览器请求 `/api/articles/detail` 时随行才能被 Nitro 看到；仅把 `route.query.preview` 追加进 useFetch query，不新增页面逻辑。
 8. **`server/routes/rss.xml.ts` 未迁移**：不在 §八 枚举端点内；仍直读 Prisma（含全部文章、未过滤 published）。已在本文记录为遗留读路径，建议后续切片迁移并补 `published=true` 过滤（现会暴露草稿）。
 9. **session 保持**：浏览器人工验收中 access token 15 分钟过期会触发单飞 refresh；若 refresh 失败则回到登录页（既有 auth 语义），属预期而非回归。
-

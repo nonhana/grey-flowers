@@ -5,16 +5,16 @@ export const usePasteFiles = ({
   onFiles,
 }: {
   enabled: boolean;
-  onFiles: (files: File[]) => void;
+  onFiles: (files: Array<File>) => void;
 }) => {
   // useEffectEvent 读最新 onFiles：订阅 Effect 只依赖 enabled，不随回调身份重挂
-  const handlePaste = useEffectEvent((files: File[]) => onFiles(files));
+  const handlePaste = useEffectEvent((files: Array<File>) => onFiles(files));
 
   // 外部系统订阅：document paste 事件（唯一的挂载 Effect）
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) return undefined;
     const onPaste = (event: ClipboardEvent) => {
-      const files = Array.from(event.clipboardData?.files ?? []);
+      const files = [...(event.clipboardData?.files ?? [])];
       if (files.length === 0) return;
       event.preventDefault();
       handlePaste(files);

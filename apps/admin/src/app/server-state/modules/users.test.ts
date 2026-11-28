@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { queryClient } from '../client';
+import { assetsRoot, commentsRoot } from '../roots';
+import { overviewKeys } from './overview';
+import { invalidateUsersAfterMutation, usersKeys } from './users';
+
 const usersApi = vi.hoisted(() => ({
   list: vi.fn<
-    (
-      query: Record<string, unknown>,
-      options?: { signal?: AbortSignal },
-    ) => Promise<unknown>
+    (query: Record<string, unknown>, options?: { signal?: AbortSignal }) => Promise<unknown>
   >(),
   detail:
     vi.fn<
@@ -18,11 +20,6 @@ const usersApi = vi.hoisted(() => ({
 }));
 
 vi.mock('@/app/api/index', () => ({ apiClient: { users: usersApi } }));
-
-import { queryClient } from '../client';
-import { assetsRoot, commentsRoot } from '../roots';
-import { overviewKeys } from './overview';
-import { invalidateUsersAfterMutation, usersKeys } from './users';
 
 describe('invalidateUsersAfterMutation', () => {
   beforeEach(() => {
@@ -38,22 +35,14 @@ describe('invalidateUsersAfterMutation', () => {
     queryClient.setQueryData([...assetsRoot, 'list', { page: 1 }], []);
     await invalidateUsersAfterMutation();
 
-    expect(
-      queryClient.getQueryState(usersKeys.list(listQuery))?.isInvalidated,
-    ).toBe(true);
-    expect(
-      queryClient.getQueryState(usersKeys.detail(3, 1, 10))?.isInvalidated,
-    ).toBe(true);
-    expect(
-      queryClient.getQueryState([...commentsRoot, 'list', listQuery])
-        ?.isInvalidated,
-    ).toBe(true);
-    expect(queryClient.getQueryState(overviewKeys.counts)?.isInvalidated).toBe(
+    expect(queryClient.getQueryState(usersKeys.list(listQuery))?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(usersKeys.detail(3, 1, 10))?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState([...commentsRoot, 'list', listQuery])?.isInvalidated).toBe(
       true,
     );
-    expect(
-      queryClient.getQueryState([...assetsRoot, 'list', { page: 1 }])
-        ?.isInvalidated,
-    ).toBe(false);
+    expect(queryClient.getQueryState(overviewKeys.counts)?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState([...assetsRoot, 'list', { page: 1 }])?.isInvalidated).toBe(
+      false,
+    );
   });
 });

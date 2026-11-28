@@ -1,44 +1,53 @@
 <script setup lang="ts">
-import type { Toc } from '@nuxtjs/mdc'
-import { ArrowLeft, ArrowRight, FileText, TableOfContents } from '@lucide/vue'
+import { ArrowLeft, ArrowRight, FileText, TableOfContents } from '@lucide/vue';
+import type { Toc } from '@nuxtjs/mdc';
 
 const props = defineProps<{
-  toc: Toc
-  prev?: MarkdownNavigationItem | null
-  next?: MarkdownNavigationItem | null
-}>()
+  toc: Toc;
+  prev?: MarkdownNavigationItem | null;
+  next?: MarkdownNavigationItem | null;
+}>();
 
-const drawerRef = useTemplateRef('drawerRef')
+const drawerRef = useTemplateRef<{ closeDrawer: () => void }>('drawerRef');
 
-const visible = defineModel<boolean>()
+const visible = defineModel<boolean>();
 
-const links = computed(() => props.toc.links || [])
+const links = computed(() => props.toc.links);
 
-const route = useRoute()
+const route = useRoute();
 
-const activatedId = ref('')
+const activatedId = ref('');
 
 onMounted(() => {
-  activatedId.value = route.hash.slice(1)
-})
+  activatedId.value = route.hash.slice(1);
+});
 
-watch(() => route.hash, (newHash) => {
-  activatedId.value = newHash.slice(1)
-})
+watch(
+  () => route.hash,
+  (newHash) => {
+    activatedId.value = newHash.slice(1);
+  },
+);
 
-watch(() => route.fullPath, () => {
-  if (visible.value) {
-    drawerRef.value?.closeDrawer()
-  }
-})
+watch(
+  () => route.fullPath,
+  () => {
+    if (visible.value) {
+      drawerRef.value?.closeDrawer();
+    }
+  },
+);
 
-const { prev, next } = toRefs(props)
+const { prev, next } = toRefs(props);
 </script>
 
 <template>
   <HanaDrawer ref="drawerRef" v-model="visible" show-info title="文章目录" :icon="TableOfContents">
-    <div v-if="links.length > 0" class="mx-auto w-4/5 flex flex-col gap-1 overflow-auto text-text dark:text-hana-white-700">
-      <ArticleTocItem v-for="link in links" :key="link.id" :link="link" :activated-id="activatedId" />
+    <div
+      v-if="links.length > 0"
+      class="mx-auto w-4/5 flex flex-col gap-1 overflow-auto text-text dark:text-hana-white-700"
+    >
+      <ArticleTocItem v-for="link in links" :key="link.id" :link :activated-id />
     </div>
     <div v-else class="flex flex-col items-center gap-2 py-4 text-text dark:text-hana-white-700">
       <FileText :size="32" />

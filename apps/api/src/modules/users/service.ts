@@ -15,7 +15,6 @@ import { pagination } from '@/lib/pagination';
 import { isUniqueConstraint } from '@/lib/prisma';
 
 import type { AuthService } from '../auth/service';
-
 import { commentAdminSelect, toCommentAdmin } from '../comments/contracts';
 import { toUserAdmin, userAdminSelect } from './contracts';
 
@@ -28,7 +27,7 @@ type Role = 'USER' | 'ADMIN';
  */
 const collectCascadeCommentIds = async (
   client: Client,
-  rootIds: number[],
+  rootIds: Array<number>,
   rootAuthorId: number,
 ): Promise<Array<{ authorId: number }>> => {
   const closure = new Map<number, number>();
@@ -50,7 +49,7 @@ const collectCascadeCommentIds = async (
     frontier = rows.map((row) => row.id);
   }
 
-  return [...closure.values()].map((authorId) => ({ authorId }));
+  return Array.from(closure.values(), (authorId) => ({ authorId }));
 };
 
 /**
@@ -96,10 +95,7 @@ export class UserService {
     };
   }
 
-  async detail(
-    id: number,
-    query: UserAdminDetailQuery,
-  ): Promise<UserAdminDetailData> {
+  async detail(id: number, query: UserAdminDetailQuery): Promise<UserAdminDetailData> {
     const user = await this.prisma.user.findUnique({
       select: userAdminSelect,
       where: { id },
@@ -166,8 +162,7 @@ export class UserService {
             });
         }
 
-        const roleChanged =
-          input.role !== undefined && input.role !== currentUser.role;
+        const roleChanged = input.role !== undefined && input.role !== currentUser.role;
         const user = await transaction.user.update({
           data: {
             ...(username === undefined ? {} : { username }),
@@ -219,10 +214,7 @@ export class UserService {
           message: '不能删除管理员账户',
         });
       }
-      if (
-        target._count.createdAssets > 0 ||
-        target._count.articleSnapshots > 0
-      ) {
+      if (target._count.createdAssets > 0 || target._count.articleSnapshots > 0) {
         const assets = target._count.createdAssets;
         const snapshots = target._count.articleSnapshots;
         const parts = [

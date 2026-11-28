@@ -13,10 +13,7 @@ export const MusicUploadPage = () => {
     <PageBody width="narrow">
       <PageHeader
         leading={
-          <IconButton
-            label="返回音乐库"
-            onPress={() => void navigate({ to: '/music' })}
-          >
+          <IconButton label="返回音乐库" onPress={() => void navigate({ to: '/music' })}>
             <ArrowLeft aria-hidden />
           </IconButton>
         }

@@ -1,9 +1,4 @@
-import type {
-  CommentAdmin,
-  UserAdminDetailData,
-  UserAdminSummary,
-} from '@grey-flowers/contracts';
-
+import type { CommentAdmin, UserAdminDetailData, UserAdminSummary } from '@grey-flowers/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { CloudOff, ExternalLink, MessagesSquare } from 'lucide-react';
 import { useState } from 'react';
@@ -23,10 +18,7 @@ const COMMENT_PAGE_SIZE = 10;
 const CommentRow = ({ comment }: { comment: CommentAdmin }) => (
   <article className="grid gap-1.5">
     <MetaLine>
-      <span
-        className="max-w-64 truncate font-mono text-2xs text-ink-dim"
-        title={comment.path}
-      >
+      <span className="max-w-64 truncate font-mono text-2xs text-ink-dim" title={comment.path}>
         {comment.path}
       </span>
       <span className="shrink-0 font-mono text-2xs text-ink-dim">
@@ -35,8 +27,8 @@ const CommentRow = ({ comment }: { comment: CommentAdmin }) => (
       <a
         aria-label="在访客页打开"
         className="
-          inline-flex shrink-0 items-center gap-0.5 font-mono text-2xs
-          text-ink-dim transition-colors
+          inline-flex shrink-0 items-center gap-0.5 font-mono text-2xs text-ink-dim
+          transition-colors
           hover:text-accent-text
         "
         href={pageUrl(comment.path)}
@@ -50,16 +42,12 @@ const CommentRow = ({ comment }: { comment: CommentAdmin }) => (
     {comment.replyToUser ? (
       <p className="truncate font-mono text-2xs text-ink-dim">
         回复了
-        <span className="text-accent-text">
-          @{comment.replyToUser.username}
-        </span>
+        <span className="text-accent-text">@{comment.replyToUser.username}</span>
         {comment.replyToComment ? `：${comment.replyToComment.content}` : ''}
       </p>
     ) : null}
 
-    <p className="line-clamp-3 text-base/relaxed whitespace-pre-line text-ink">
-      {comment.content}
-    </p>
+    <p className="line-clamp-3 text-base/relaxed whitespace-pre-line text-ink">{comment.content}</p>
   </article>
 );
 
@@ -89,9 +77,7 @@ const DetailBody = ({ user }: { user: UserAdminSummary }) => {
   const error = detailQuery.error ? '无法加载用户详情，请稍后重试。' : '';
 
   const totalComments = data?.comments.total ?? 0;
-  const totalPages = data
-    ? Math.max(1, Math.ceil(data.comments.total / COMMENT_PAGE_SIZE))
-    : 1;
+  const totalPages = data ? Math.max(1, Math.ceil(data.comments.total / COMMENT_PAGE_SIZE)) : 1;
 
   return (
     <div className="grid gap-4">
@@ -155,85 +141,70 @@ export const UserDetailDialog = ({
   open: boolean;
   session: number;
   user: UserAdminSummary | null;
-}) => {
-  return (
-    <AppDialog
-      isOpen={open}
-      onExited={onExited}
-      onOpenChange={(nextOpen) => {
-        if (!nextOpen) onClose();
-      }}
-      size="lg"
-      title="用户详情"
-    >
-      {user ? (
-        <div className="grid gap-5">
-          <div className="flex min-w-0 items-center gap-4">
-            <span
-              className="
-                grid size-16 shrink-0 overflow-hidden rounded-full bg-well
-              "
-            >
-              <AssetImage
-                alt=""
-                className="size-full object-cover"
-                src={user.avatar}
-              />
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="truncate text-base text-ink-strong">
-                  {user.username}
-                </span>
-                {user.role === 'ADMIN' ? (
-                  <span
-                    className="
-                      shrink-0 rounded-sm border border-accent-rule px-1
-                      font-mono text-2xs text-accent-text
-                    "
-                  >
-                    ADMIN
-                  </span>
-                ) : null}
-              </div>
-              <MetaLine className="mt-1">
-                <span className="truncate font-mono text-2xs text-ink-dim">
-                  {user.email}
-                </span>
-                {user.site ? (
-                  <a
-                    aria-label="访问用户主页"
-                    className="
-                      inline-flex shrink-0 items-center gap-0.5 font-mono
-                      text-2xs text-ink-dim transition-colors
-                      hover:text-accent-text
-                    "
-                    href={user.site}
-                    rel="noreferrer noopener"
-                    target="_blank"
-                  >
-                    <ExternalLink aria-hidden className="size-3" />
-                    主页
-                  </a>
-                ) : null}
-                <span className="shrink-0 font-mono text-2xs text-ink-dim">
-                  注册于 {formatDateTime(user.createdAt)}
-                </span>
+}) => (
+  <AppDialog
+    isOpen={open}
+    onExited={onExited}
+    onOpenChange={(nextOpen) => {
+      if (!nextOpen) onClose();
+    }}
+    size="lg"
+    title="用户详情"
+  >
+    {user ? (
+      <div className="grid gap-5">
+        <div className="flex min-w-0 items-center gap-4">
+          <span className="grid size-16 shrink-0 overflow-hidden rounded-full bg-well">
+            <AssetImage alt="" className="size-full object-cover" src={user.avatar} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="truncate text-base text-ink-strong">{user.username}</span>
+              {user.role === 'ADMIN' ? (
                 <span
                   className="
-                    shrink-0 rounded-sm bg-well px-1.5 py-0.5 font-mono text-2xs
-                    text-ink-dim
+                    shrink-0 rounded-sm border border-accent-rule px-1 font-mono text-2xs
+                    text-accent-text
                   "
                 >
-                  共 {user.commentCount} 条评论
+                  ADMIN
                 </span>
-              </MetaLine>
+              ) : null}
             </div>
+            <MetaLine className="mt-1">
+              <span className="truncate font-mono text-2xs text-ink-dim">{user.email}</span>
+              {user.site ? (
+                <a
+                  aria-label="访问用户主页"
+                  className="
+                    inline-flex shrink-0 items-center gap-0.5 font-mono text-2xs text-ink-dim
+                    transition-colors
+                    hover:text-accent-text
+                  "
+                  href={user.site}
+                  rel="noreferrer noopener"
+                  target="_blank"
+                >
+                  <ExternalLink aria-hidden className="size-3" />
+                  主页
+                </a>
+              ) : null}
+              <span className="shrink-0 font-mono text-2xs text-ink-dim">
+                注册于 {formatDateTime(user.createdAt)}
+              </span>
+              <span
+                className="
+                  shrink-0 rounded-sm bg-well px-1.5 py-0.5 font-mono text-2xs text-ink-dim
+                "
+              >
+                共 {user.commentCount} 条评论
+              </span>
+            </MetaLine>
           </div>
-
-          <DetailBody key={session} user={user} />
         </div>
-      ) : null}
-    </AppDialog>
-  );
-};
+
+        <DetailBody key={session} user={user} />
+      </div>
+    ) : null}
+  </AppDialog>
+);

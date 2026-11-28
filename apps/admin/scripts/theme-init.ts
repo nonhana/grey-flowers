@@ -1,7 +1,7 @@
 (() => {
   try {
     const el = document.documentElement;
-    const stored = localStorage.getItem('gf-admin-theme') || 'system';
+    const stored = localStorage.getItem('gf-admin-theme') ?? 'system';
     const theme =
       stored === 'system'
         ? window.matchMedia('(prefers-color-scheme: dark)').matches

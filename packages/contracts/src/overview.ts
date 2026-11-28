@@ -127,12 +127,7 @@ export type OverviewData = z.infer<typeof overviewDataSchema>;
 export const overviewResponseSchema = apiSuccessSchema(overviewDataSchema);
 export type OverviewResponse = z.infer<typeof overviewResponseSchema>;
 
-export const overviewTrendMetricSchema = z.enum([
-  'articles',
-  'comments',
-  'activities',
-  'users',
-]);
+export const overviewTrendMetricSchema = z.enum(['articles', 'comments', 'activities', 'users']);
 
 export type OverviewTrendMetric = z.infer<typeof overviewTrendMetricSchema>;
 
@@ -170,9 +165,7 @@ export const overviewTrendDataSchema = z
   .strict();
 
 export type OverviewTrendData = z.infer<typeof overviewTrendDataSchema>;
-export const overviewTrendResponseSchema = apiSuccessSchema(
-  overviewTrendDataSchema,
-);
+export const overviewTrendResponseSchema = apiSuccessSchema(overviewTrendDataSchema);
 export type OverviewTrendResponse = z.infer<typeof overviewTrendResponseSchema>;
 
 // —— 发布节奏：近 365 天逐日发布量（日历热力） ——
@@ -203,12 +196,8 @@ export const overviewCalendarDataSchema = z
   .strict();
 
 export type OverviewCalendarData = z.infer<typeof overviewCalendarDataSchema>;
-export const overviewCalendarResponseSchema = apiSuccessSchema(
-  overviewCalendarDataSchema,
-);
-export type OverviewCalendarResponse = z.infer<
-  typeof overviewCalendarResponseSchema
->;
+export const overviewCalendarResponseSchema = apiSuccessSchema(overviewCalendarDataSchema);
+export type OverviewCalendarResponse = z.infer<typeof overviewCalendarResponseSchema>;
 
 /** 日历窗口天数。服务端与前端共用一个数字，避免两边各写一个 365。 */
 export const OVERVIEW_CALENDAR_DAYS = 365;

@@ -5,13 +5,13 @@
  * 写最终响应：草稿永不进缓存/索引、token 不进 Referer。
  */
 export default defineEventHandler((event) => {
-  const url = getRequestURL(event)
+  const url = getRequestURL(event);
   if (!url.pathname.startsWith('/articles/') || !url.searchParams.has('preview')) {
-    return
+    return;
   }
 
   // token 不进缓存 / Referer。noindex 交给页面里的 <meta name="robots">
   // （@nuxtjs/seo 会在响应末段改写 X-Robots-Tag，header 在此会被覆盖）。
-  setResponseHeader(event, 'Cache-Control', 'no-store')
-  setResponseHeader(event, 'Referrer-Policy', 'no-referrer')
-})
+  setResponseHeader(event, 'Cache-Control', 'no-store');
+  setResponseHeader(event, 'Referrer-Policy', 'no-referrer');
+});

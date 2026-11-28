@@ -1,10 +1,8 @@
 import type { OverviewStorage } from '@grey-flowers/contracts';
-
 import { cn } from 'cn';
 
-import type { ShareSegment } from '@/ui/charts/share-bar';
-
 import { formatBytes } from '@/lib/format';
+import type { ShareSegment } from '@/ui/charts/share-bar';
 import { ShareBar } from '@/ui/charts/share-bar';
 import { Skeleton } from '@/ui/feedback';
 import { Panel, SectionLabel } from '@/ui/surface';
@@ -16,7 +14,7 @@ export const StorageCard = ({
   className?: string;
   storage: OverviewStorage;
 }) => {
-  const segments: ShareSegment[] = [
+  const segments: Array<ShareSegment> = [
     { label: '图片', tone: 'strong', value: storage.imageBytes },
     { label: '音频', tone: 'mid', value: storage.audioBytes },
     { label: '待清理', tone: 'faint', value: storage.pendingBytes },

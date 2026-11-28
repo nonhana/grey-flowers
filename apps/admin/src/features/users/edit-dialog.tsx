@@ -1,5 +1,4 @@
 import type { UserAdminSummary, UserRole } from '@grey-flowers/contracts';
-
 import { userUpdateInputSchema } from '@grey-flowers/contracts';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -36,22 +35,11 @@ const EditFields = ({
 }: {
   draft: EditDraft;
   roleChanged: boolean;
-  setField: <K extends keyof EditDraft>(
-    key: K,
-  ) => (value: EditDraft[K]) => void;
+  setField: <K extends keyof EditDraft>(key: K) => (value: EditDraft[K]) => void;
 }) => (
   <div className="grid gap-4">
-    <TextField
-      label="用户名"
-      onChange={setField('username')}
-      value={draft.username}
-    />
-    <TextField
-      label="邮箱"
-      onChange={setField('email')}
-      type="email"
-      value={draft.email}
-    />
+    <TextField label="用户名" onChange={setField('username')} value={draft.username} />
+    <TextField label="邮箱" onChange={setField('email')} type="email" value={draft.email} />
     <TextField
       description="留空将清空个人主页链接。"
       label="个人主页（可选）"
@@ -70,21 +58,13 @@ const EditFields = ({
       value={draft.role}
     />
     {roleChanged ? (
-      <Alert tone="warn">
-        变更角色将使其全部会话立即失效，该用户需重新登录。
-      </Alert>
+      <Alert tone="warn">变更角色将使其全部会话立即失效，该用户需重新登录。</Alert>
     ) : null}
   </div>
 );
 
 /** 编辑会话本体：draft 与保存逻辑全部住在会话内，随 session 卸载消失 */
-const EditUserBody = ({
-  onClose,
-  user,
-}: {
-  onClose: () => void;
-  user: UserAdminSummary;
-}) => {
+const EditUserBody = ({ onClose, user }: { onClose: () => void; user: UserAdminSummary }) => {
   const [draft, setDraft] = useState<EditDraft>({
     email: user.email,
     role: user.role,
@@ -112,11 +92,11 @@ const EditUserBody = ({
     },
   });
 
-  const setField = <K extends keyof EditDraft>(key: K) => {
-    return (value: EditDraft[K]) => {
+  const setField =
+    <K extends keyof EditDraft>(key: K) =>
+    (value: EditDraft[K]) => {
       setDraft((current) => ({ ...current, [key]: value }));
     };
-  };
 
   const submit = () => {
     const username = draft.username.trim();
@@ -146,12 +126,7 @@ const EditUserBody = ({
       }}
     >
       <EditFields draft={draft} roleChanged={roleChanged} setField={setField} />
-      <Button
-        isLoading={saveMutation.isPending}
-        size="sm"
-        tone="solid"
-        type="submit"
-      >
+      <Button isLoading={saveMutation.isPending} size="sm" tone="solid" type="submit">
         保存
       </Button>
     </Form>
@@ -171,20 +146,16 @@ export const EditUserDialog = ({
   open: boolean;
   session: number;
   user: UserAdminSummary | null;
-}) => {
-  return (
-    <AppDialog
-      isOpen={open}
-      onExited={onExited}
-      onOpenChange={(nextOpen) => {
-        if (!nextOpen) onClose();
-      }}
-      size="md"
-      title="编辑用户"
-    >
-      {user ? (
-        <EditUserBody key={session} onClose={onClose} user={user} />
-      ) : null}
-    </AppDialog>
-  );
-};
+}) => (
+  <AppDialog
+    isOpen={open}
+    onExited={onExited}
+    onOpenChange={(nextOpen) => {
+      if (!nextOpen) onClose();
+    }}
+    size="md"
+    title="编辑用户"
+  >
+    {user ? <EditUserBody key={session} onClose={onClose} user={user} /> : null}
+  </AppDialog>
+);

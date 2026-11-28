@@ -1,39 +1,41 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight } from '@lucide/vue'
+import { ChevronLeft, ChevronRight } from '@lucide/vue';
 
-const props = withDefaults(defineProps<{
-  total: number
-  pageSize?: number
-  buttonCount?: number
-}>(), {
-  pageSize: 6,
-  buttonCount: 5,
-})
+const props = withDefaults(
+  defineProps<{
+    total: number;
+    pageSize?: number;
+    buttonCount?: number;
+  }>(),
+  {
+    pageSize: 6,
+    buttonCount: 5,
+  },
+);
 
-const { total, pageSize } = toRefs(props)
-const totalPages = computed(() => Math.ceil(total.value / pageSize.value) || 1)
+const { total, pageSize } = toRefs(props);
+const totalPages = computed(() => Math.ceil(total.value / pageSize.value) || 1);
 
-const currentPage = defineModel<number>({ default: 1 })
+const currentPage = defineModel<number>({ default: 1 });
 
-function stepPage(type: 'prev' | 'next') {
+const stepPage = (type: 'prev' | 'next') => {
   if (type === 'prev') {
     if (currentPage.value > 1) {
-      currentPage.value--
+      currentPage.value--;
     }
-  }
-  else {
+  } else {
     if (currentPage.value < totalPages.value) {
-      currentPage.value++
+      currentPage.value++;
     }
   }
-}
+};
 
-function goToPage(page: number) {
-  currentPage.value = page
-}
+const goToPage = (page: number) => {
+  currentPage.value = page;
+};
 
-const maxButtonCount = props.buttonCount
-const sideButtonCount = (maxButtonCount - 3) / 2
+const maxButtonCount = props.buttonCount;
+const sideButtonCount = (maxButtonCount - 3) / 2;
 </script>
 
 <template>
@@ -47,10 +49,10 @@ const sideButtonCount = (maxButtonCount - 3) / 2
       @click="stepPage('prev')"
     />
     <HanaPaginatorButtons
-      :current-page="currentPage"
-      :total-pages="totalPages"
-      :max-button-count="maxButtonCount"
-      :side-button-count="sideButtonCount"
+      :current-page
+      :total-pages
+      :max-button-count
+      :side-button-count
       @click="goToPage"
     />
     <HanaButton

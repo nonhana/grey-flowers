@@ -1,9 +1,9 @@
 import type { AuthRefreshData } from '@grey-flowers/contracts';
-
 import { authRefreshResponseSchema } from '@grey-flowers/contracts';
 
 import { abortError, isApiRequestError } from './errors';
-import { channelOf, type Dispatcher, type Transport } from './transport';
+import type { Dispatcher, Transport } from './transport';
+import { channelOf } from './transport';
 
 export interface SessionOptions {
   transport: Transport;
@@ -22,20 +22,12 @@ export const createSession = (options: SessionOptions) => {
   };
 
   const refresh = (): Promise<AuthRefreshData> =>
-    transport.send(
-      false,
-      'post',
-      '/auth/refresh',
-      authRefreshResponseSchema,
-      {},
-    );
+    transport.send(false, 'post', '/auth/refresh', authRefreshResponseSchema, {});
 
   const refreshOnce = async () => {
-    if (!refreshPromise) {
-      refreshPromise = refresh().finally(() => {
-        refreshPromise = undefined;
-      });
-    }
+    refreshPromise ??= refresh().finally(() => {
+      refreshPromise = undefined;
+    });
 
     return refreshPromise.then((res) => {
       options.setAccessToken(res.accessToken);

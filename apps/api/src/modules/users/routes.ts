@@ -7,7 +7,6 @@ import { Hono } from 'hono';
 
 import type { AppDependencies } from '@/bootstrap/dependencies';
 import type { ApiEnvironment } from '@/http/context';
-
 import { createSuccess } from '@/http/errors';
 import { adminGuard } from '@/http/middleware/admin-guard';
 import { parseBody, parseId, parseQuery } from '@/lib/parser';
@@ -25,10 +24,7 @@ export const createUserRoutes = (dependencies: AppDependencies) => {
 
   routes.get('/:id', principal, admin, async (context) => {
     const query = parseQuery(context.req.query(), userAdminDetailQuerySchema);
-    const data = await dependencies.users.detail(
-      parseId(context.req.param('id')),
-      query,
-    );
+    const data = await dependencies.users.detail(parseId(context.req.param('id')), query);
     return createSuccess(context, data);
   });
 

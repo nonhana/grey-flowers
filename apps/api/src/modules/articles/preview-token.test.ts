@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer';
+
 import { describe, expect, it, vi } from 'vitest';
 
 import { createTestEnvironment } from '@/testing/environment';
@@ -13,11 +14,10 @@ describe('preview token', () => {
     const { token } = createPreviewToken(environment, 42, 7);
     const claims = verifyPreviewToken(environment, token);
     expect(claims).toBeDefined();
-    if (claims) {
-      expect(claims.articleId).toBe(42);
-      expect(claims.revision).toBe(7);
-      expect(typeof claims.exp).toBe('number');
-    }
+    if (!claims) return;
+    expect(claims.articleId).toBe(42);
+    expect(claims.revision).toBe(7);
+    expect(typeof claims.exp).toBe('number');
   });
 
   it('过期 token 验证失败', () => {
@@ -57,16 +57,13 @@ describe('preview token', () => {
   it('改写 payload（换文章 id）后签名对不上', () => {
     const { token } = createPreviewToken(environment, 42, 7);
     const [payload, signature] = token.split('.');
-    const claims = JSON.parse(
-      Buffer.from(payload ?? '', 'base64url').toString('utf8'),
-    ) as Record<string, unknown>;
-    const forged = Buffer.from(JSON.stringify({ ...claims, sub: 43 })).toString(
-      'base64url',
-    );
+    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Record<
+      string,
+      unknown
+    >;
+    const forged = Buffer.from(JSON.stringify({ ...claims, sub: 43 })).toString('base64url');
 
-    expect(
-      verifyPreviewToken(environment, `${forged}.${signature}`),
-    ).toBeUndefined();
+    expect(verifyPreviewToken(environment, `${forged}.${signature}`)).toBeUndefined();
   });
 
   it('换一套密钥签发的 token 不被本环境接受', () => {
@@ -76,8 +73,6 @@ describe('preview token', () => {
     const { token } = createPreviewToken(other, 42, 7);
     expect(verifyPreviewToken(environment, token)).toBeUndefined();
     // 反向也一样：密钥不同即互不认账
-    expect(
-      verifyPreviewToken(other, createPreviewToken(environment, 42, 7).token),
-    ).toBeUndefined();
+    expect(verifyPreviewToken(other, createPreviewToken(environment, 42, 7).token)).toBeUndefined();
   });
 });

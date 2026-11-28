@@ -1,155 +1,143 @@
-import type { MusicTrack } from '@grey-flowers/contracts'
+import type { MusicTrack } from '@grey-flowers/contracts';
 
-export type PlaybackState
-  = | 'idle'
-    | 'loading'
-    | 'playing'
-    | 'paused'
-    | 'error'
+export type PlaybackState = 'idle' | 'loading' | 'playing' | 'paused' | 'error';
 
 export interface PlayerState {
-  currentTrack: MusicTrack | null
-  playbackState: PlaybackState
-  isPlaying: boolean
-  currentTime: number
-  duration: number
-  volume: number
-  isMuted: boolean
+  currentTrack: MusicTrack | null;
+  playbackState: PlaybackState;
+  isPlaying: boolean;
+  currentTime: number;
+  duration: number;
+  volume: number;
+  isMuted: boolean;
 }
 
-export type Listener = (state: PlayerState) => void
+export type Listener = (state: PlayerState) => void;
 
 export class AudioPlayer {
-  private static instance: AudioPlayer
+  private static instance: AudioPlayer | null = null;
 
   public static getInstance(): AudioPlayer {
-    if (!AudioPlayer.instance) {
-      AudioPlayer.instance = new AudioPlayer()
-    }
-    return AudioPlayer.instance
+    AudioPlayer.instance ??= new AudioPlayer();
+    return AudioPlayer.instance;
   }
 
-  private readonly audio: HTMLAudioElement
-  private state: PlayerState
-  private listeners: Set<Listener> = new Set()
+  private readonly audio: HTMLAudioElement;
+  private state: PlayerState;
+  private listeners: Set<Listener> = new Set();
 
   private constructor() {
-    this.audio = new Audio()
-    this.state = this.getInitialState()
+    this.audio = new Audio();
+    this.state = this.getInitialState();
 
-    this.audio.volume = this.state.volume
-    this.audio.muted = this.state.isMuted
+    this.audio.volume = this.state.volume;
+    this.audio.muted = this.state.isMuted;
 
-    this.attachEvents()
-    this.clearMediaSession()
+    this.attachEvents();
+    this.clearMediaSession();
   }
 
   public reset(): void {
-    this.audio.pause()
-    this.audio.currentTime = 0
-    this.audio.removeAttribute('src')
-    this.audio.load()
+    this.audio.pause();
+    this.audio.currentTime = 0;
+    this.audio.removeAttribute('src');
+    this.audio.load();
 
-    this.clearMediaSession()
-    this.updateState(this.getIdleState())
+    this.clearMediaSession();
+    this.updateState(this.getIdleState());
   }
 
   public stop(): void {
-    this.reset()
+    this.reset();
   }
 
   public subscribe(listener: Listener): () => void {
-    this.listeners.add(listener)
-    listener(this.state)
+    this.listeners.add(listener);
+    listener(this.state);
 
     return () => {
-      this.listeners.delete(listener)
-    }
+      this.listeners.delete(listener);
+    };
   }
 
   public async loadAndPlay(track: MusicTrack): Promise<void> {
-    this.reset()
-    this.updateState({ currentTrack: track, playbackState: 'loading' })
-    this.updateMediaSessionMetadata(track)
-    this.audio.src = track.src
-    this.audio.load()
+    this.reset();
+    this.updateState({ currentTrack: track, playbackState: 'loading' });
+    this.updateMediaSessionMetadata(track);
+    this.audio.src = track.src;
+    this.audio.load();
 
     try {
-      await this.audio.play()
-    }
-    catch (error) {
-      console.error('Autoplay failed:', error)
-      this.updateState({ playbackState: 'paused' })
+      await this.audio.play();
+    } catch (error) {
+      console.error('Autoplay failed:', error);
+      this.updateState({ playbackState: 'paused' });
     }
   }
 
   public load(track: MusicTrack): void {
-    this.reset()
-    this.updateState({ currentTrack: track, playbackState: 'loading' })
-    this.updateMediaSessionMetadata(track)
-    this.audio.src = track.src
-    this.audio.load()
+    this.reset();
+    this.updateState({ currentTrack: track, playbackState: 'loading' });
+    this.updateMediaSessionMetadata(track);
+    this.audio.src = track.src;
+    this.audio.load();
   }
 
   public play(): void {
     if (this.state.currentTrack) {
-      this.audio.play().catch(e => console.error('Play failed:', e))
+      this.audio.play().catch((e) => console.error('Play failed:', e));
     }
   }
 
   public pause(): void {
-    this.audio.pause()
+    this.audio.pause();
   }
 
   public togglePlayPause(): void {
     if (this.state.isPlaying) {
-      this.pause()
-    }
-    else {
-      this.play()
+      this.pause();
+    } else {
+      this.play();
     }
   }
 
   public seek(time: number): void {
-    this.audio.currentTime = time
-    this.updateState({ currentTime: time }) // 立即同步状态，实现伪双向绑定
+    this.audio.currentTime = time;
+    this.updateState({ currentTime: time }); // 立即同步状态，实现伪双向绑定
   }
 
   public setVolume(volume: number): void {
-    const clampedVolume = Math.max(0, Math.min(1, volume))
-    this.audio.volume = clampedVolume
-    this.updateState({ volume: clampedVolume })
+    const clampedVolume = Math.max(0, Math.min(1, volume));
+    this.audio.volume = clampedVolume;
+    this.updateState({ volume: clampedVolume });
   }
 
   public setMuted(muted: boolean): void {
-    this.audio.muted = muted
-    this.updateState({ isMuted: muted })
+    this.audio.muted = muted;
+    this.updateState({ isMuted: muted });
   }
 
   public toggleMuted(): void {
-    this.setMuted(!this.audio.muted)
+    this.setMuted(!this.audio.muted);
   }
 
   public getState(): PlayerState {
-    return { ...this.state }
+    return { ...this.state };
   }
 
   private clearMediaSession() {
-    if (!('mediaSession' in navigator))
-      return
+    if (!('mediaSession' in navigator)) return;
 
     try {
-      navigator.mediaSession.metadata = null
-      navigator.mediaSession.playbackState = 'none'
-    }
-    catch (error) {
-      console.warn('Failed to clear Media Session:', error)
+      navigator.mediaSession.metadata = null;
+      navigator.mediaSession.playbackState = 'none';
+    } catch (error) {
+      console.warn('Failed to clear Media Session:', error);
     }
   }
 
   public updateMediaSessionMetadata(track: MusicTrack) {
-    if (!('mediaSession' in navigator))
-      return
+    if (!('mediaSession' in navigator)) return;
 
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
@@ -162,55 +150,50 @@ export class AudioPlayer {
             type: 'image/jpeg',
           },
         ],
-      })
-    }
-    catch (error) {
-      console.warn('Failed to update Media Session metadata:', error)
+      });
+    } catch (error) {
+      console.warn('Failed to update Media Session metadata:', error);
     }
   }
 
   public registerMediaSessionHandlers(handlers: {
-    onPlay: () => void
-    onPause: () => void
-    onPreviousTrack: () => void
-    onNextTrack: () => void
+    onPlay: () => void;
+    onPause: () => void;
+    onPreviousTrack: () => void;
+    onNextTrack: () => void;
   }) {
-    if (!('mediaSession' in navigator))
-      return
+    if (!('mediaSession' in navigator)) return;
 
     try {
       navigator.mediaSession.setActionHandler('play', () => {
-        handlers.onPlay()
-      })
+        handlers.onPlay();
+      });
 
       navigator.mediaSession.setActionHandler('pause', () => {
-        handlers.onPause()
-      })
+        handlers.onPause();
+      });
 
       navigator.mediaSession.setActionHandler('previoustrack', () => {
-        handlers.onPreviousTrack()
-      })
+        handlers.onPreviousTrack();
+      });
 
       navigator.mediaSession.setActionHandler('nexttrack', () => {
-        handlers.onNextTrack()
-      })
+        handlers.onNextTrack();
+      });
 
-      navigator.mediaSession.playbackState = 'none'
-    }
-    catch (error) {
-      console.warn('Failed to register Media Session handlers:', error)
+      navigator.mediaSession.playbackState = 'none';
+    } catch (error) {
+      console.warn('Failed to register Media Session handlers:', error);
     }
   }
 
   public updateMediaSessionPauseStatus(isPaused: boolean) {
-    if (!('mediaSession' in navigator))
-      return
+    if (!('mediaSession' in navigator)) return;
 
     try {
-      navigator.mediaSession.playbackState = isPaused ? 'paused' : 'playing'
-    }
-    catch (error) {
-      console.warn('Failed to update Media Session playback state:', error)
+      navigator.mediaSession.playbackState = isPaused ? 'paused' : 'playing';
+    } catch (error) {
+      console.warn('Failed to update Media Session playback state:', error);
     }
   }
 
@@ -219,7 +202,7 @@ export class AudioPlayer {
       ...this.getIdleState(),
       volume: 0.2,
       isMuted: false,
-    }
+    };
   }
 
   private getIdleState(): Omit<PlayerState, 'volume' | 'isMuted'> {
@@ -229,53 +212,53 @@ export class AudioPlayer {
       isPlaying: false,
       currentTime: 0,
       duration: 0,
-    }
+    };
   }
 
   private updateState(newState: Partial<PlayerState>): void {
     this.state = {
       ...this.state,
       ...newState,
-    }
-    this.notify()
+    };
+    this.notify();
   }
 
   private notify(): void {
-    this.listeners.forEach(listener => listener(this.state))
+    this.listeners.forEach((listener) => listener(this.state));
   }
 
   private attachEvents(): void {
-    this.audio.addEventListener('play', this.handlePlay)
-    this.audio.addEventListener('playing', this.handlePlaying)
-    this.audio.addEventListener('pause', this.handlePause)
-    this.audio.addEventListener('ended', this.handleEnded)
-    this.audio.addEventListener('timeupdate', this.handleTimeUpdate)
-    this.audio.addEventListener('durationchange', this.handleDurationChange)
-    this.audio.addEventListener('loadeddata', this.handleLoadedData)
-    this.audio.addEventListener('error', this.handleError)
-    this.audio.addEventListener('waiting', this.handleWaiting)
+    this.audio.addEventListener('play', this.handlePlay);
+    this.audio.addEventListener('playing', this.handlePlaying);
+    this.audio.addEventListener('pause', this.handlePause);
+    this.audio.addEventListener('ended', this.handleEnded);
+    this.audio.addEventListener('timeupdate', this.handleTimeUpdate);
+    this.audio.addEventListener('durationchange', this.handleDurationChange);
+    this.audio.addEventListener('loadeddata', this.handleLoadedData);
+    this.audio.addEventListener('error', this.handleError);
+    this.audio.addEventListener('waiting', this.handleWaiting);
   }
 
   private handlePlaying = () => {
-    this.updateState({ isPlaying: true, playbackState: 'playing' })
-    this.updateMediaSessionPauseStatus(false)
-  }
+    this.updateState({ isPlaying: true, playbackState: 'playing' });
+    this.updateMediaSessionPauseStatus(false);
+  };
 
   private handlePlay = () => {
-    this.updateState({ isPlaying: true, playbackState: 'playing' })
-    this.updateMediaSessionPauseStatus(false)
-  }
+    this.updateState({ isPlaying: true, playbackState: 'playing' });
+    this.updateMediaSessionPauseStatus(false);
+  };
 
   private handlePause = () => {
-    this.updateState({ isPlaying: false, playbackState: 'paused' })
-    this.updateMediaSessionPauseStatus(true)
-  }
+    this.updateState({ isPlaying: false, playbackState: 'paused' });
+    this.updateMediaSessionPauseStatus(true);
+  };
 
-  private handleEnded = () => this.stop()
+  private handleEnded = () => this.stop();
 
-  private handleTimeUpdate = () => this.updateState({ currentTime: this.audio.currentTime })
-  private handleDurationChange = () => this.updateState({ duration: this.audio.duration || 0 })
-  private handleLoadedData = () => this.updateState({ duration: this.audio.duration || 0 })
-  private handleError = () => this.updateState({ playbackState: 'error' })
-  private handleWaiting = () => this.updateState({ playbackState: 'loading' })
+  private handleTimeUpdate = () => this.updateState({ currentTime: this.audio.currentTime });
+  private handleDurationChange = () => this.updateState({ duration: this.audio.duration || 0 });
+  private handleLoadedData = () => this.updateState({ duration: this.audio.duration || 0 });
+  private handleError = () => this.updateState({ playbackState: 'error' });
+  private handleWaiting = () => this.updateState({ playbackState: 'loading' });
 }

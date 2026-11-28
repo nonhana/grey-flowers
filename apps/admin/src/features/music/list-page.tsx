@@ -1,5 +1,4 @@
 import type { MusicAdmin, MusicListQuery } from '@grey-flowers/contracts';
-
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { cn } from 'cn';
@@ -8,10 +7,7 @@ import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { apiClient } from '@/app/api/index';
-import {
-  invalidateMusicAfterMutation,
-  musicListOptions,
-} from '@/app/server-state/modules/music';
+import { invalidateMusicAfterMutation, musicListOptions } from '@/app/server-state/modules/music';
 import { useDebouncedCommit } from '@/hooks/use-debounced-commit';
 import { useDialog } from '@/hooks/use-dialog';
 import { usePageClamp } from '@/hooks/use-page-clamp';
@@ -36,10 +32,7 @@ const GRID_CLASS =
 const MusicCardSkeleton = () => (
   <div
     aria-hidden
-    className="
-      flex h-full flex-col overflow-hidden rounded-panel border border-rule
-      bg-case-raised
-    "
+    className="flex h-full flex-col overflow-hidden rounded-panel border border-rule bg-case-raised"
   >
     <Skeleton className="min-h-42 w-full flex-1 rounded-none" />
     <div className="grid gap-1 px-3 py-2.5">
@@ -73,10 +66,7 @@ export const MusicLibraryPage = () => {
 
   const [draft, setDraft] = useState(() => search.search ?? '');
   const commitQuery = useDebouncedCommit((value: string) => {
-    navigateSearch(
-      { page: undefined, search: value.trim() || undefined },
-      true,
-    );
+    navigateSearch({ page: undefined, search: value.trim() || undefined }, true);
   }, 300);
 
   const listQuery: MusicListQuery = {
@@ -116,9 +106,8 @@ export const MusicLibraryPage = () => {
   });
 
   const handlePlayToggle = (index: number) => {
-    if (!data) return;
+    if (!data || index < 0 || index >= data.items.length) return;
     const track = data.items[index];
-    if (!track) return;
     if (currentTrack?.id === track.id) {
       toggle();
     } else {
@@ -194,10 +183,7 @@ export const MusicLibraryPage = () => {
         inert={placeholder}
         ref={listRef}
         className={cn(
-          `
-            mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain
-            transition-opacity
-          `,
+          `mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain transition-opacity`,
           placeholder && 'opacity-60',
         )}
       >
@@ -209,9 +195,7 @@ export const MusicLibraryPage = () => {
           </div>
         ) : error ? (
           <EmptyState
-            action={
-              <Button onPress={() => void musicQuery.refetch()}>重试</Button>
-            }
+            action={<Button onPress={() => void musicQuery.refetch()}>重试</Button>}
             icon={<CloudOff aria-hidden />}
             title="没能连上音乐库"
           >
@@ -224,10 +208,7 @@ export const MusicLibraryPage = () => {
                 <Button
                   onPress={() => {
                     setDraft('');
-                    navigateSearch(
-                      { page: undefined, search: undefined },
-                      true,
-                    );
+                    navigateSearch({ page: undefined, search: undefined }, true);
                   }}
                 >
                   清除搜索
@@ -257,20 +238,8 @@ export const MusicLibraryPage = () => {
                 </Button>
               )
             }
-            icon={
-              hasQuery || incomplete ? (
-                <Music2 aria-hidden />
-              ) : (
-                <Disc3 aria-hidden />
-              )
-            }
-            title={
-              hasQuery
-                ? '没有匹配的音乐'
-                : incomplete
-                  ? '没有缺元数据的音乐'
-                  : '音乐库是空的'
-            }
+            icon={hasQuery || incomplete ? <Music2 aria-hidden /> : <Disc3 aria-hidden />}
+            title={hasQuery ? '没有匹配的音乐' : incomplete ? '没有缺元数据的音乐' : '音乐库是空的'}
           >
             {hasQuery
               ? '换一个关键词，或清除搜索看看全部。'
@@ -299,9 +268,7 @@ export const MusicLibraryPage = () => {
         <Paginator
           className="mt-5"
           isBusy={placeholder}
-          onChange={(next) =>
-            navigateSearch({ page: next > 1 ? next : undefined })
-          }
+          onChange={(next) => navigateSearch({ page: next > 1 ? next : undefined })}
           page={page}
           total={data.total}
           totalPages={totalPages}
@@ -326,7 +293,7 @@ export const MusicLibraryPage = () => {
             : ''
         }
         onCancel={deleteDialog.dismiss}
-        onConfirm={() => void remove()}
+        onConfirm={() => remove()}
         onExited={deleteDialog.clear}
         title={deleteDialog.data ? `删除「${deleteDialog.data.title}」？` : ''}
       />

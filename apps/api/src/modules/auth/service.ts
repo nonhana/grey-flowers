@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import type {
   AuthLoginInput,
   AuthRegisterInput,
@@ -5,13 +7,10 @@ import type {
   Principal,
   PublicUser,
 } from '@grey-flowers/contracts';
-import type { Prisma, createPrismaClient } from '@grey-flowers/db';
-
-import bcrypt from 'bcryptjs';
-import { createHash } from 'node:crypto';
+import type { createPrismaClient, Prisma } from '@grey-flowers/db';
+import { compare, hash } from 'bcryptjs';
 
 import type { ApiEnvironment } from '@/env';
-
 import { ApiError } from '@/http/errors';
 import { isUniqueConstraint } from '@/lib/prisma';
 
@@ -62,21 +61,17 @@ export interface UpdateMeResult {
   requiresReauthentication: boolean;
 }
 
-const toPublicUser = (user: AuthUser): PublicUser => {
-  return {
-    id: user.id,
-    email: user.email,
-    username: user.username,
-    avatar: user.avatar,
-    site: user.site,
-  };
-};
+const toPublicUser = (user: AuthUser): PublicUser => ({
+  id: user.id,
+  email: user.email,
+  username: user.username,
+  avatar: user.avatar,
+  site: user.site,
+});
 
 const avatarUrl = (email: string) => {
-  const hash = createHash('sha256')
-    .update(email.trim().toLowerCase())
-    .digest('hex');
-  return `https://weavatar.com/avatar/${hash}`;
+  const digest = createHash('sha256').update(email.trim().toLowerCase()).digest('hex');
+  return `https://weavatar.com/avatar/${digest}`;
 };
 
 export class AuthService {
@@ -100,7 +95,7 @@ export class AuthService {
         data: {
           email,
           username: input.username,
-          password: await bcrypt.hash(input.password, passwordHashCost),
+          password: await hash(input.password, passwordHashCost),
           avatar: avatarUrl(email),
           ...(input.site === undefined ? {} : { site: input.site }),
         },
@@ -108,8 +103,7 @@ export class AuthService {
       });
       return toPublicUser(user);
     } catch (error) {
-      if (isUniqueConstraint(error))
-        throw new ApiError('CONFLICT', { cause: error });
+      if (isUniqueConstraint(error)) throw new ApiError('CONFLICT', { cause: error });
 
       throw error;
     }
@@ -130,7 +124,7 @@ export class AuthService {
       },
     });
 
-    if (!user || !(await bcrypt.compare(input.password, user.password)))
+    if (!user || !(await compare(input.password, user.password)))
       throw new ApiError('AUTH_INVALID_CREDENTIALS');
 
     const refreshSecret = createRefreshSecret();
@@ -183,16 +177,11 @@ export class AuthService {
         user: { select: authUserSelect },
       },
     });
-    if (
-      !session ||
-      session.revokedAt !== null ||
-      session.expiresAt <= new Date()
-    )
-      return undefined;
+    if (session?.revokedAt !== null || session.expiresAt <= new Date()) return undefined;
 
-    const matches = (hash: string | null) =>
-      hash !== null &&
-      verifyRefreshSecret(credential.refreshSecret, hash, this.environment);
+    const matches = (secretHash: string | null) =>
+      secretHash !== null &&
+      verifyRefreshSecret(credential.refreshSecret, secretHash, this.environment);
 
     const decision = decideRefresh({
       lastRotatedAt: session.lastUsedAt,
@@ -243,10 +232,7 @@ export class AuthService {
     await this.revokeCurrentRefreshCredential(value, 'LOGOUT');
   }
 
-  async updateMe(
-    principal: Principal,
-    input: AuthUpdateMeInput,
-  ): Promise<UpdateMeResult> {
+  async updateMe(principal: Principal, input: AuthUpdateMeInput): Promise<UpdateMeResult> {
     const requiresReauthentication = input.newPassword !== undefined;
 
     try {
@@ -260,10 +246,7 @@ export class AuthService {
         });
         if (!currentUser) throw new ApiError('AUTH_REQUIRED');
 
-        if (
-          input.currentPassword &&
-          !(await bcrypt.compare(input.currentPassword, currentUser.password))
-        )
+        if (input.currentPassword && !(await compare(input.currentPassword, currentUser.password)))
           throw new ApiError('AUTH_INVALID_CREDENTIALS');
 
         const email = input.email?.trim();
@@ -291,10 +274,7 @@ export class AuthService {
             ...(input.newPassword === undefined
               ? {}
               : {
-                  password: await bcrypt.hash(
-                    input.newPassword,
-                    passwordHashCost,
-                  ),
+                  password: await hash(input.newPassword, passwordHashCost),
                 }),
           },
           select: authUserSelect,
@@ -320,8 +300,7 @@ export class AuthService {
         };
       });
     } catch (error) {
-      if (isUniqueConstraint(error))
-        throw new ApiError('CONFLICT', { cause: error });
+      if (isUniqueConstraint(error)) throw new ApiError('CONFLICT', { cause: error });
 
       throw error;
     }
@@ -383,20 +362,12 @@ export class AuthService {
       });
       if (!user) return 'not_found' as const;
 
-      const outcome = await this.applyRoleChangeIn(
-        transaction,
-        user.id,
-        'ADMIN',
-      );
-      return outcome === 'updated'
-        ? ('promoted' as const)
-        : ('already_admin' as const);
+      const outcome = await this.applyRoleChangeIn(transaction, user.id, 'ADMIN');
+      return outcome === 'updated' ? ('promoted' as const) : ('already_admin' as const);
     });
   }
 
-  private async createAuthenticatedSession(
-    principal: Principal,
-  ): Promise<AuthenticatedSession> {
+  private async createAuthenticatedSession(principal: Principal): Promise<AuthenticatedSession> {
     return {
       principal,
       accessToken: await signAccessToken(
@@ -424,14 +395,9 @@ export class AuthService {
       },
     });
     if (
-      !session ||
-      session.revokedAt !== null ||
+      session?.revokedAt !== null ||
       session.expiresAt <= new Date() ||
-      !verifyRefreshSecret(
-        credential.refreshSecret,
-        session.refreshSecretHash,
-        this.environment,
-      )
+      !verifyRefreshSecret(credential.refreshSecret, session.refreshSecretHash, this.environment)
     ) {
       return undefined;
     }

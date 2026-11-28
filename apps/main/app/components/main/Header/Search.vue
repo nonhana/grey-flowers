@@ -1,24 +1,26 @@
 <script setup lang="ts">
-import { Search } from '@lucide/vue'
+import { Search } from '@lucide/vue';
 
-const route = useRoute()
-const dialogVisible = ref(false)
-const triggerRef = useTemplateRef('trigger')
+const route = useRoute();
+const dialogVisible = ref(false);
+const triggerRef = useTemplateRef<{ $el?: HTMLElement }>('trigger');
 
-function focusTrigger() {
-  const element = triggerRef.value?.$el as HTMLElement | undefined
-  element?.focus()
-}
+const focusTrigger = () => {
+  triggerRef.value?.$el?.focus();
+};
 
 watch(dialogVisible, (isVisible, wasVisible) => {
   if (!isVisible && wasVisible) {
-    nextTick(() => focusTrigger())
+    void nextTick(() => focusTrigger());
   }
-})
+});
 
-watch(() => route.fullPath, () => {
-  dialogVisible.value = false
-})
+watch(
+  () => route.fullPath,
+  () => {
+    dialogVisible.value = false;
+  },
+);
 </script>
 
 <template>

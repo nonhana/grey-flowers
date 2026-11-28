@@ -7,7 +7,6 @@ import { Hono } from 'hono';
 
 import type { AppDependencies } from '@/bootstrap/dependencies';
 import type { ApiEnvironment } from '@/http/context';
-
 import { createSuccess } from '@/http/errors';
 import { adminGuard } from '@/http/middleware/admin-guard';
 import { parseBody, parseId, parseQuery } from '@/lib/parser';
@@ -30,25 +29,18 @@ export const createMusicRoutes = (dependencies: AppDependencies) => {
   });
 
   routes.get('/:id', principal, admin, async (context) => {
-    const music = await dependencies.music.detail(
-      parseId(context.req.param('id')),
-    );
+    const music = await dependencies.music.detail(parseId(context.req.param('id')));
     return createSuccess(context, music);
   });
 
   routes.patch('/:id', principal, admin, async (context) => {
     const input = await parseBody(context.req.raw, musicUpdateInputSchema);
-    const music = await dependencies.music.update(
-      parseId(context.req.param('id')),
-      input,
-    );
+    const music = await dependencies.music.update(parseId(context.req.param('id')), input);
     return createSuccess(context, music);
   });
 
   routes.delete('/:id', principal, admin, async (context) => {
-    const music = await dependencies.music.remove(
-      parseId(context.req.param('id')),
-    );
+    const music = await dependencies.music.remove(parseId(context.req.param('id')));
     return createSuccess(context, music);
   });
 
@@ -66,9 +58,7 @@ export const createMusicPublicRoutes = (dependencies: AppDependencies) => {
   });
 
   routes.get('/:id', async (context) => {
-    const track = await dependencies.music.detailPublic(
-      parseId(context.req.param('id')),
-    );
+    const track = await dependencies.music.detailPublic(parseId(context.req.param('id')));
     return createSuccess(context, track);
   });
 

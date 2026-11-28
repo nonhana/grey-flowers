@@ -108,7 +108,7 @@
   1. comments/list 垃圾分页（parseInt 失败静默回退 1/10）→ 400；
   2. activity/list 垃圾分页（回退 1/20）→ 400；
   3. comments/count 缺 path（静默 0 计数）→ 400（唯一调用方 `comment/index.vue:34-36` 始终传 path；上游同规则）。
-  理由：上游本来就严格（articles 垃圾参数今天就是上游 400），统一后行为一致且利于 SEO；如线上出现噪音，单路由给对应字段加 `.catch` 默认值即可局部回退，无需重开设计。
+     理由：上游本来就严格（articles 垃圾参数今天就是上游 400），统一后行为一致且利于 SEO；如线上出现噪音，单路由给对应字段加 `.catch` 默认值即可局部回退，无需重开设计。
 - **Dependencies:** Slice 2（同文件，先收响应再收输入，避免二次触碰）。
 - **Verification:** typecheck；curl 矩阵——每条路由 1 正常 + 1 非法（`?page=abc`、缺 path、超长 tag > 50）确认 400 中文消息；浏览器回归：文章列表/归档/标签/分类页、搜索、评论加载/翻页、活动 feed。
 - **Done when:** 12 条路由内不再有 `as` 断言与 truthiness 400；矩阵全过。

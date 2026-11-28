@@ -1,18 +1,12 @@
-import type {
-  ArticleSnapshot,
-  CategoryAdmin,
-  TagAdmin,
-} from '@grey-flowers/contracts';
-
+import type { ArticleSnapshot, CategoryAdmin, TagAdmin } from '@grey-flowers/contracts';
 import { useNavigate } from '@tanstack/react-router';
 import { cn } from 'cn';
 import { ChevronDown, Eye, ImagePlus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 
-import type { useArticleEditor } from '@/store/article-editor';
-
 import { useDialog } from '@/hooks/use-dialog';
 import { formatDateTime } from '@/lib/format';
+import type { useArticleEditor } from '@/store/article-editor';
 import { Button, IconButton } from '@/ui/button';
 import { PublishBadge } from '@/ui/feedback';
 import { controlClass, FilterChip, TextAreaField, TextField } from '@/ui/form';
@@ -57,13 +51,7 @@ const CONFIRM_COPY: Record<
   },
 };
 
-const Block = ({
-  children,
-  label,
-}: {
-  children: React.ReactNode;
-  label: string;
-}) => (
+const Block = ({ children, label }: { children: React.ReactNode; label: string }) => (
   <div className="grid gap-2">
     <SectionLabel>{label}</SectionLabel>
     {children}
@@ -90,10 +78,7 @@ const VersionList = ({ editor }: { editor: Editor }) => {
       ) : (
         <ul className="grid gap-2">
           {editor.versions.map((snapshot) => (
-            <li
-              className="rounded-control border border-rule p-2.5"
-              key={snapshot.id}
-            >
+            <li className="rounded-control border border-rule p-2.5" key={snapshot.id}>
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-2xs text-ink-dim">
                   rev {snapshot.revision} · {formatDateTime(snapshot.createdAt)}
@@ -101,31 +86,24 @@ const VersionList = ({ editor }: { editor: Editor }) => {
                 <div className="flex gap-1">
                   <Button
                     onPress={() =>
-                      setExpanded((current) =>
-                        current === snapshot.id ? null : snapshot.id,
-                      )
+                      setExpanded((current) => (current === snapshot.id ? null : snapshot.id))
                     }
                     size="sm"
                     tone="ghost"
                   >
                     {expanded === snapshot.id ? '收起' : '查看'}
                   </Button>
-                  <Button
-                    onPress={() => restoreDialog.open(snapshot)}
-                    size="sm"
-                  >
+                  <Button onPress={() => restoreDialog.open(snapshot)} size="sm">
                     恢复
                   </Button>
                 </div>
               </div>
-              <p className="mt-1 truncate text-base text-ink">
-                {snapshot.title}
-              </p>
+              <p className="mt-1 truncate text-base text-ink">{snapshot.title}</p>
               {expanded === snapshot.id ? (
                 <pre
                   className="
-                    mt-2 max-h-48 overflow-auto rounded-control bg-well p-2
-                    font-mono text-2xs/relaxed whitespace-pre-wrap text-ink-dim
+                    mt-2 max-h-48 overflow-auto rounded-control bg-well p-2 font-mono
+                    text-2xs/relaxed whitespace-pre-wrap text-ink-dim
                   "
                 >
                   {snapshot.content}
@@ -162,10 +140,10 @@ export const InspectorPane = ({
   onClose,
   tags,
 }: {
-  categories: CategoryAdmin[];
+  categories: Array<CategoryAdmin>;
   editor: Editor;
   onClose?: () => void;
-  tags: TagAdmin[];
+  tags: Array<TagAdmin>;
 }) => {
   const [coverPickerOpen, setCoverPickerOpen] = useState(false);
   const confirmDialog = useDialog<PendingConfirm>();
@@ -175,9 +153,7 @@ export const InspectorPane = ({
   if (!draft || !editor.article) return null;
 
   const { article } = editor;
-  const confirmCopy = confirmDialog.data
-    ? CONFIRM_COPY[confirmDialog.data.kind]
-    : null;
+  const confirmCopy = confirmDialog.data ? CONFIRM_COPY[confirmDialog.data.kind] : null;
 
   const runConfirm = () => {
     const pending = confirmDialog.data;
@@ -185,12 +161,13 @@ export const InspectorPane = ({
     if (!pending) return;
     if (pending.kind === 'publish') void editor.publish();
     if (pending.kind === 'unpublish') void editor.unpublish();
-    if (pending.kind === 'restore')
-      void editor.restoreVersion(pending.snapshot);
-    if (pending.kind === 'delete')
-      void editor.removeArticle().then((removed) => {
-        if (removed) void navigate({ to: '/articles' });
-      });
+    if (pending.kind === 'restore') void editor.restoreVersion(pending.snapshot);
+    if (pending.kind === 'delete') {
+      const removeAndReturn = async () => {
+        if (await editor.removeArticle()) void navigate({ to: '/articles' });
+      };
+      void removeAndReturn();
+    }
   };
 
   return (
@@ -234,11 +211,7 @@ export const InspectorPane = ({
 
       <Block label="封面">
         {draft.cover ? (
-          <div
-            className="
-              overflow-hidden rounded-control border border-rule bg-well
-            "
-          >
+          <div className="overflow-hidden rounded-control border border-rule bg-well">
             <AssetImage
               alt="封面预览"
               className="aspect-video w-full object-cover"
@@ -257,9 +230,7 @@ export const InspectorPane = ({
           {draft.cover ? (
             <IconButton
               label="移除封面"
-              onPress={() =>
-                editor.updateDraft({ cover: '', coverAssetId: null })
-              }
+              onPress={() => editor.updateDraft({ cover: '', coverAssetId: null })}
               size="sm"
             >
               <X aria-hidden />
@@ -292,9 +263,7 @@ export const InspectorPane = ({
         <div className="flex flex-wrap gap-1.5">
           <FilterChip
             isSelected={draft.categoryId === null}
-            onPress={() =>
-              editor.updateDraft({ category: null, categoryId: null })
-            }
+            onPress={() => editor.updateDraft({ category: null, categoryId: null })}
           >
             未分类
           </FilterChip>
@@ -320,8 +289,8 @@ export const InspectorPane = ({
           {draft.tags.map((name) => (
             <span
               className="
-                inline-flex min-h-8 items-center gap-1 rounded-full border
-                border-rule bg-well pr-1 pl-2.5 font-mono text-2xs text-ink
+                inline-flex min-h-8 items-center gap-1 rounded-full border border-rule bg-well pr-1
+                pl-2.5 font-mono text-2xs text-ink
               "
               key={name}
             >
@@ -375,9 +344,10 @@ export const InspectorPane = ({
         <Button
           isDisabled={!editor.canPublish}
           onPress={() => {
-            void editor.requestPreview().then((url) => {
+            void (async () => {
+              const url = await editor.requestPreview();
               if (url) window.open(url, '_blank', 'noopener');
-            });
+            })();
           }}
         >
           打开主站
@@ -401,8 +371,8 @@ export const InspectorPane = ({
 
       <div
         className="
-          sticky bottom-0 -mx-4 -mb-8 border-t border-rule bg-(--gf-surface)
-          px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]
+          sticky bottom-0 -mx-4 -mb-8 border-t border-rule bg-(--gf-surface) px-4 pt-3
+          pb-[max(1rem,env(safe-area-inset-bottom))]
         "
       >
         <Button

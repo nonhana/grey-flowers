@@ -12,7 +12,6 @@ import type {
 import type { Prisma, PrismaClient } from '@grey-flowers/db';
 
 import type { ApiEnvironment } from '@/env';
-
 import { ApiError } from '@/http/errors';
 import { isUniqueConstraint } from '@/lib/prisma';
 
@@ -37,11 +36,7 @@ const normalizeCategoryCover = async (
     return { cover, coverAssetId: null };
   }
   return {
-    cover: await assertAvailableAssetDeliveryUrl(
-      prisma,
-      assetPublicUrl,
-      coverAssetId,
-    ),
+    cover: await assertAvailableAssetDeliveryUrl(prisma, assetPublicUrl, coverAssetId),
     coverAssetId,
   };
 };
@@ -80,16 +75,12 @@ export class TaxonomyService {
       });
       return toCategoryAdmin(row);
     } catch (error) {
-      if (isUniqueConstraint(error))
-        throw new ApiError('CONFLICT', { cause: error });
+      if (isUniqueConstraint(error)) throw new ApiError('CONFLICT', { cause: error });
       throw error;
     }
   }
 
-  async updateCategory(
-    id: number,
-    input: CategorySaveInput,
-  ): Promise<CategoryAdmin> {
+  async updateCategory(id: number, input: CategorySaveInput): Promise<CategoryAdmin> {
     const existing = await this.prisma.category.findUnique({
       select: { id: true },
       where: { id },
@@ -150,8 +141,7 @@ export class TaxonomyService {
       });
       return toTagAdmin(row);
     } catch (error) {
-      if (isUniqueConstraint(error))
-        throw new ApiError('CONFLICT', { cause: error });
+      if (isUniqueConstraint(error)) throw new ApiError('CONFLICT', { cause: error });
       throw error;
     }
   }
@@ -195,7 +185,7 @@ export class TaxonomyService {
   /** 事务内按 count(articles) 重算受影响标签计数 */
   async recomputeTagCounts(
     client: Prisma.TransactionClient,
-    tagNames: string[],
+    tagNames: Array<string>,
   ): Promise<void> {
     const uniqueNames = [...new Set(tagNames)];
     if (uniqueNames.length === 0) return;

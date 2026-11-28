@@ -1,12 +1,11 @@
 import type { MusicTrack } from '@grey-flowers/contracts';
-
 import { create } from 'zustand';
 
 export type PlayStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'error';
 export type LoopMode = 'off' | 'all' | 'one' | 'shuffle';
 
 const VOLUME_STORAGE_KEY = 'gf.player.volume';
-const LOOP_MODES: LoopMode[] = ['off', 'all', 'one', 'shuffle'];
+const LOOP_MODES: Array<LoopMode> = ['off', 'all', 'one', 'shuffle'];
 
 const storedVolume = (() => {
   const raw = localStorage.getItem(VOLUME_STORAGE_KEY);
@@ -22,8 +21,8 @@ interface PlayerState {
   duration: number;
   loopMode: LoopMode;
   muted: boolean;
-  playlist: MusicTrack[];
-  shuffleHistory: number[];
+  playlist: Array<MusicTrack>;
+  shuffleHistory: Array<number>;
   status: PlayStatus;
   volume: number;
 }
@@ -32,7 +31,7 @@ interface PlayerActions {
   cycleLoopMode: () => void;
   next: () => void;
   pause: () => void;
-  play: (tracks: MusicTrack[], index?: number) => void;
+  play: (tracks: Array<MusicTrack>, index?: number) => void;
   playById: (id: number) => void;
   prev: () => void;
   removeTrack: (trackId: number) => void;
@@ -50,10 +49,12 @@ audioElement.muted = false;
 audioElement.volume = storedVolume;
 let playIntentActive = false;
 
-export const usePlayerStore = create<PlayerState & PlayerActions>()((
-  set,
-  get,
-) => {
+const pause = () => {
+  playIntentActive = false;
+  audioElement.pause();
+};
+
+export const usePlayerStore = create<PlayerState & PlayerActions>()((set, get) => {
   const randomIndex = () => {
     const { currentIndex, playlist } = get();
     if (playlist.length <= 1) return 0;
@@ -89,11 +90,6 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((
     updateMediaSessionPosition();
   };
 
-  const pause = () => {
-    playIntentActive = false;
-    audioElement.pause();
-  };
-
   /** 恢复当前曲目（暂停后继续，或缓冲后重试） */
   const resume = () => {
     if (!get().currentTrack) return;
@@ -112,8 +108,9 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((
   };
 
   const loadTrack = (index: number) => {
-    const track = get().playlist[index];
-    if (!track) return;
+    const playlist = get().playlist;
+    if (index < 0 || index >= playlist.length) return;
+    const track = playlist[index];
     set({ currentIndex: index, currentTrack: track });
     playIntentActive = true;
     audioElement.src = track.src;
@@ -142,8 +139,7 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((
   };
 
   const prev = () => {
-    const { currentIndex, currentTime, loopMode, playlist, shuffleHistory } =
-      get();
+    const { currentIndex, currentTime, loopMode, playlist, shuffleHistory } = get();
     if (playlist.length === 0) return;
     // 播放超过 3 秒时，上一首回到本曲开头
     if (currentTime > 3) {
@@ -151,7 +147,7 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((
       return;
     }
     if (loopMode === 'shuffle' && shuffleHistory.length > 0) {
-      const prevIndex = shuffleHistory[shuffleHistory.length - 1] ?? 0;
+      const prevIndex = shuffleHistory.at(-1) ?? 0;
       set({ shuffleHistory: shuffleHistory.slice(0, -1) });
       playByIndex(prevIndex);
       return;
@@ -181,7 +177,7 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((
         }
         break;
       }
-      default: {
+      case 'off': {
         if (currentIndex < playlist.length - 1) {
           next();
         } else {
@@ -242,12 +238,7 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((
       seek(Math.max(0, get().currentTime - (details.seekOffset ?? 10)));
     });
     navigator.mediaSession.setActionHandler('seekforward', (details) => {
-      seek(
-        Math.min(
-          get().duration,
-          get().currentTime + (details.seekOffset ?? 10),
-        ),
-      );
+      seek(Math.min(get().duration, get().currentTime + (details.seekOffset ?? 10)));
     });
   };
 
@@ -259,14 +250,14 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((
     resume();
   };
 
-  const setPlaylist = (tracks: MusicTrack[], startIndex = 0) => {
+  const setPlaylist = (tracks: Array<MusicTrack>, startIndex = 0) => {
     set({ playlist: tracks, shuffleHistory: [] });
     if (tracks.length > 0) {
       playByIndex(Math.max(0, Math.min(startIndex, tracks.length - 1)));
     }
   };
 
-  const play = (tracks: MusicTrack[], index = 0) => {
+  const play = (tracks: Array<MusicTrack>, index = 0) => {
     setPlaylist(tracks, index);
   };
 
@@ -325,8 +316,8 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((
 
   const cycleLoopMode = () => {
     const current = LOOP_MODES.indexOf(get().loopMode);
-    const next = LOOP_MODES[(current + 1) % LOOP_MODES.length] ?? 'off';
-    setLoopMode(next);
+    const nextMode = LOOP_MODES[(current + 1) % LOOP_MODES.length];
+    setLoopMode(nextMode);
   };
 
   /** 删除曲目：被删的是当前曲目则跳到队列相邻一首继续播；队列空则回 idle */
@@ -339,16 +330,12 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((
     const playlist = current.playlist.filter((track) => track.id !== trackId);
     const shuffleHistory = current.shuffleHistory
       .filter((historyIndex) => historyIndex !== index)
-      .map((historyIndex) =>
-        historyIndex > index ? historyIndex - 1 : historyIndex,
-      );
+      .map((historyIndex) => (historyIndex > index ? historyIndex - 1 : historyIndex));
 
     if (!wasCurrent) {
       set({
         currentIndex:
-          current.currentIndex > index
-            ? current.currentIndex - 1
-            : current.currentIndex,
+          current.currentIndex > index ? current.currentIndex - 1 : current.currentIndex,
         playlist,
         shuffleHistory,
       });

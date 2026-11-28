@@ -7,7 +7,6 @@ import { Hono } from 'hono';
 
 import type { AppDependencies } from '@/bootstrap/dependencies';
 import type { ApiEnvironment } from '@/http/context';
-
 import { createSuccess } from '@/http/errors';
 import { adminGuard } from '@/http/middleware/admin-guard';
 import { parseBody, parseId, parseQuery } from '@/lib/parser';
@@ -30,25 +29,18 @@ export const createActivityRoutes = (dependencies: AppDependencies) => {
   });
 
   routes.get('/:id', principal, admin, async (context) => {
-    const data = await dependencies.activities.detail(
-      parseId(context.req.param('id')),
-    );
+    const data = await dependencies.activities.detail(parseId(context.req.param('id')));
     return createSuccess(context, data);
   });
 
   routes.patch('/:id', principal, admin, async (context) => {
     const input = await parseBody(context.req.raw, activityUpdateInputSchema);
-    const data = await dependencies.activities.update(
-      parseId(context.req.param('id')),
-      input,
-    );
+    const data = await dependencies.activities.update(parseId(context.req.param('id')), input);
     return createSuccess(context, data);
   });
 
   routes.delete('/:id', principal, admin, async (context) => {
-    const data = await dependencies.activities.remove(
-      parseId(context.req.param('id')),
-    );
+    const data = await dependencies.activities.remove(parseId(context.req.param('id')));
     return createSuccess(context, data);
   });
 
@@ -66,9 +58,7 @@ export const createActivityPublicRoutes = (dependencies: AppDependencies) => {
   });
 
   routes.get('/:id', async (context) => {
-    const data = await dependencies.activities.detailPublic(
-      parseId(context.req.param('id')),
-    );
+    const data = await dependencies.activities.detailPublic(parseId(context.req.param('id')));
     return createSuccess(context, data);
   });
 

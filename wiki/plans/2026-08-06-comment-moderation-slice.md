@@ -21,21 +21,21 @@
 
 ## 一、决策记录（本切片定案，2026-08-06 与 Hana 讨论锁定）
 
-| 决策点 | 决定 | 理由 / 备注 |
-| --- | --- | --- |
-| 「查看上下文」 | **不 join 标题**：评论归属是自由字符串 `path`（文章 = `route.path`，动态 = `/recently?id=<id>`），Schema 无外键可靠反查页面标题。上下文 = path 面包屑 + 「在访客页打开」外链（`siteUrl + path`）+ **同 path 会话树**（PARENT + 全部 CHILD） | 加 `targetArticleId/targetActivityId` 需回填 + 改切片 2/4 写路径，越界；上下文体验由会话视图承担 |
-| FK 隐患（replyToCommentId） | `Comment.replyToCommentId → onDelete: SetNull` | 现网真实 P2003：兄弟回复指向被删评论时删除失败（见 §四） |
-| FK 隐患（消息引用） | `UserMessage.commentId → onDelete: Cascade` | 评论消失，「你被回复了」的通知一并失效，语义合理 |
-| UserMessage 去重 | 加 `@@unique([receiverId, commentId])` schema 约束 + 写入用 `createMany skipDuplicates` | 应用层查重脆弱；同一（接收者, 回复评论）至多一条通知 |
-| 通知生成落点 | **统一收进 API 评论服务**：用户公开回复/管理员回复，只要 `目标评论作者 ≠ 回复者本人`，事务内建 `UserMessage` + 提交后 best-effort 发邮件 | 旧后台回复漏建 UserMessage；主站「发消息」是前端手搓的第二个调用，一并删除 |
-| 邮件能力 | **从 `apps/main` 迁入 `apps/api`**：移植 `mailer.ts`（Resend + 模板），站点名/站点址不再依赖 `#shared/data/meta`（API 不可 import 主站别名），改为模块常量 + 可选 env 覆盖 | 主站业务端点关闭；`RESEND_API_KEY`/`RESEND_FROM`/`HANA_MAIL_ENABLE` 在根 `.env.example` 已预留，补 API env schema 读取 |
-| 评论正文 | 受限 Markdown **原样移植**（14 标签白名单、禁 heading/html/image/table、`comment-` clobber 前缀、2048 上限） | 与主站 `comment-markdown.ts` 逐字对齐；2048 由 Zod 拦成 `VALIDATION_FAILED`（不再用 413） |
-| 管理 DTO | 作者含 `email/site/role`（运营需联系作者）；**不含 `contentMarkdown`**（Admin 不渲染 AST，正文给纯文本 + 截断/展开） | 与切片 4「管理 DTO 不含 AST」纪律一致；公开 DTO 不含 email（现状如此） |
-| 公开写路径 | `POST /public/comments`（发/回复，服务端算 `level`）、`DELETE /public/comments/:id`（仅作者）、`GET /public/users/me/{comments,messages}`（**仅看自己**） | 修复主站现存漏洞：`/api/user/messages?id=<任意>` 匿名可取任何用户数据 |
-| 删除语义 | 处置 = 硬删除级联（无软删除，无隐藏/折叠）；删除 PARENT 级联删子树（DB 约束 + 事前确认披露子树规模） | 与主站/旧后台一致；schema 迁移后 DB 层自动解决两个 FK |
-| 邮件失败 | **不阻断评论/通知**：UserMessage 是契约（事务内），邮件 best-effort（catch + warn 日志） | 旧 `send-message.post` 邮件抛错会让整个相邻调用 500，体验差 |
-| 路由 | 管理 `/comments`（`requireRole('ADMIN')`）；公开 `/public/comments`、`/public/users`（`requirePrincipal`） | 遵循现有路由分组纪律 |
-| 明确不做 | 评论隐藏/折叠/置顶、`UserMessage` 管理页面、用户资料管理、自动化测试框架 | 与切片 6 边界清晰；不新增超出主站运营需求的产品能力 |
+| 决策点                      | 决定                                                                                                                                                                                                                                        | 理由 / 备注                                                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 「查看上下文」              | **不 join 标题**：评论归属是自由字符串 `path`（文章 = `route.path`，动态 = `/recently?id=<id>`），Schema 无外键可靠反查页面标题。上下文 = path 面包屑 + 「在访客页打开」外链（`siteUrl + path`）+ **同 path 会话树**（PARENT + 全部 CHILD） | 加 `targetArticleId/targetActivityId` 需回填 + 改切片 2/4 写路径，越界；上下文体验由会话视图承担                       |
+| FK 隐患（replyToCommentId） | `Comment.replyToCommentId → onDelete: SetNull`                                                                                                                                                                                              | 现网真实 P2003：兄弟回复指向被删评论时删除失败（见 §四）                                                               |
+| FK 隐患（消息引用）         | `UserMessage.commentId → onDelete: Cascade`                                                                                                                                                                                                 | 评论消失，「你被回复了」的通知一并失效，语义合理                                                                       |
+| UserMessage 去重            | 加 `@@unique([receiverId, commentId])` schema 约束 + 写入用 `createMany skipDuplicates`                                                                                                                                                     | 应用层查重脆弱；同一（接收者, 回复评论）至多一条通知                                                                   |
+| 通知生成落点                | **统一收进 API 评论服务**：用户公开回复/管理员回复，只要 `目标评论作者 ≠ 回复者本人`，事务内建 `UserMessage` + 提交后 best-effort 发邮件                                                                                                    | 旧后台回复漏建 UserMessage；主站「发消息」是前端手搓的第二个调用，一并删除                                             |
+| 邮件能力                    | **从 `apps/main` 迁入 `apps/api`**：移植 `mailer.ts`（Resend + 模板），站点名/站点址不再依赖 `#shared/data/meta`（API 不可 import 主站别名），改为模块常量 + 可选 env 覆盖                                                                  | 主站业务端点关闭；`RESEND_API_KEY`/`RESEND_FROM`/`HANA_MAIL_ENABLE` 在根 `.env.example` 已预留，补 API env schema 读取 |
+| 评论正文                    | 受限 Markdown **原样移植**（14 标签白名单、禁 heading/html/image/table、`comment-` clobber 前缀、2048 上限）                                                                                                                                | 与主站 `comment-markdown.ts` 逐字对齐；2048 由 Zod 拦成 `VALIDATION_FAILED`（不再用 413）                              |
+| 管理 DTO                    | 作者含 `email/site/role`（运营需联系作者）；**不含 `contentMarkdown`**（Admin 不渲染 AST，正文给纯文本 + 截断/展开）                                                                                                                        | 与切片 4「管理 DTO 不含 AST」纪律一致；公开 DTO 不含 email（现状如此）                                                 |
+| 公开写路径                  | `POST /public/comments`（发/回复，服务端算 `level`）、`DELETE /public/comments/:id`（仅作者）、`GET /public/users/me/{comments,messages}`（**仅看自己**）                                                                                   | 修复主站现存漏洞：`/api/user/messages?id=<任意>` 匿名可取任何用户数据                                                  |
+| 删除语义                    | 处置 = 硬删除级联（无软删除，无隐藏/折叠）；删除 PARENT 级联删子树（DB 约束 + 事前确认披露子树规模）                                                                                                                                        | 与主站/旧后台一致；schema 迁移后 DB 层自动解决两个 FK                                                                  |
+| 邮件失败                    | **不阻断评论/通知**：UserMessage 是契约（事务内），邮件 best-effort（catch + warn 日志）                                                                                                                                                    | 旧 `send-message.post` 邮件抛错会让整个相邻调用 500，体验差                                                            |
+| 路由                        | 管理 `/comments`（`requireRole('ADMIN')`）；公开 `/public/comments`、`/public/users`（`requirePrincipal`）                                                                                                                                  | 遵循现有路由分组纪律                                                                                                   |
+| 明确不做                    | 评论隐藏/折叠/置顶、`UserMessage` 管理页面、用户资料管理、自动化测试框架                                                                                                                                                                    | 与切片 6 边界清晰；不新增超出主站运营需求的产品能力                                                                    |
 
 ## 二、运营结果与完成边界
 
@@ -53,21 +53,21 @@
 
 ## 三、行为清单（旧 nuxt-admin 与主站的采纳/调整/拒绝）
 
-| 旧行为 / 主站行为 | 处置 | 结论 |
-| --- | --- | --- |
-| 列表：只列 PARENT + children + childrenCount；筛选 path（contains insensitive）/search（content）/startDate/endDate；分页 page/pageSize | 采纳（调整） | 保留筛选与分页；管理 DTO 带 `childrenCount` 供删除确认披露 |
-| 单删：`delete` 级联 + 返回「已删除评论及其 N 条回复」 | 采纳（调整） | 事务内先统计子树再删；返回 `CommentDeleteResult { deleted, cascade }`；依赖 schema 迁移修复两个 FK 隐患 |
-| 批删：ids ≤100 + deleteMany 级联 | 采纳（调整） | 同单删语义、事务化；确认框披露受影响总数 |
-| 回复：`parentId` 归一（PARENT → 自身；CHILD → 其父）+ `replyToUserId`/`replyToCommentId` 指向目标 | 采纳（调整） | 同语义；**补 UserMessage + 邮件通知**（旧后台漏了通知） |
-| 回复长度 ≤2000、trim | 采纳（调整） | 契约统一为 ≤2048（对齐公开发评论上限），字段由 Zod 拦 |
-| 主站发评论：`post.post` 服务端算 `level`、`parseCommentMarkdown`、`contentMarkdown` | 采纳 | 语义原样迁入 API 公开端点；`send-message` 客户端二次调用删除 |
-| 主站作者删自己评论：仅作者可删 | 采纳（调整） | 迁 `DELETE /public/comments/:id`；403 → `AUTH_FORBIDDEN` |
-| 主站列表/计数：`list.get`/`count.get` | 采纳 | 迁 `GET /public/comments/list`、`/count`；主站只留薄适配 |
-| 主站用户消息/评论：`user/messages.get`/`user/comments.get` 按 `?id=` 匿名可读任意用户 | **调整** | 迁 `GET /public/users/me/*`；`requirePrincipal` + 仅 self（修复隐私漏洞）；前端调用点改为带 token 的自助读取 |
-| 主站 `send-message.post`：前端传 `{receiverId, commentId}` 手搓建消息 + 邮件 | **拒绝** | 通知是回复的服务端副作用，不由浏览器手搓；端点删除，逻辑归 API 评论服务 |
-| 邮件 `mailer.ts`：Resend + 模板 + `HANA_MAIL_ENABLE` | 采纳（迁移） | 原样迁入 API；siteName/siteUrl 改模块常量，不 import 主站 `#shared/data/meta` |
-| 评论隐藏/折叠/置顶 | 拒绝 | 超出主站运营需求，不做 |
-| Admin 查看上下文视图 | 新增 | 切片文档明确要求（旧后台没有）；实现为会话视图（§七） |
+| 旧行为 / 主站行为                                                                                                                       | 处置         | 结论                                                                                                         |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------ |
+| 列表：只列 PARENT + children + childrenCount；筛选 path（contains insensitive）/search（content）/startDate/endDate；分页 page/pageSize | 采纳（调整） | 保留筛选与分页；管理 DTO 带 `childrenCount` 供删除确认披露                                                   |
+| 单删：`delete` 级联 + 返回「已删除评论及其 N 条回复」                                                                                   | 采纳（调整） | 事务内先统计子树再删；返回 `CommentDeleteResult { deleted, cascade }`；依赖 schema 迁移修复两个 FK 隐患      |
+| 批删：ids ≤100 + deleteMany 级联                                                                                                        | 采纳（调整） | 同单删语义、事务化；确认框披露受影响总数                                                                     |
+| 回复：`parentId` 归一（PARENT → 自身；CHILD → 其父）+ `replyToUserId`/`replyToCommentId` 指向目标                                       | 采纳（调整） | 同语义；**补 UserMessage + 邮件通知**（旧后台漏了通知）                                                      |
+| 回复长度 ≤2000、trim                                                                                                                    | 采纳（调整） | 契约统一为 ≤2048（对齐公开发评论上限），字段由 Zod 拦                                                        |
+| 主站发评论：`post.post` 服务端算 `level`、`parseCommentMarkdown`、`contentMarkdown`                                                     | 采纳         | 语义原样迁入 API 公开端点；`send-message` 客户端二次调用删除                                                 |
+| 主站作者删自己评论：仅作者可删                                                                                                          | 采纳（调整） | 迁 `DELETE /public/comments/:id`；403 → `AUTH_FORBIDDEN`                                                     |
+| 主站列表/计数：`list.get`/`count.get`                                                                                                   | 采纳         | 迁 `GET /public/comments/list`、`/count`；主站只留薄适配                                                     |
+| 主站用户消息/评论：`user/messages.get`/`user/comments.get` 按 `?id=` 匿名可读任意用户                                                   | **调整**     | 迁 `GET /public/users/me/*`；`requirePrincipal` + 仅 self（修复隐私漏洞）；前端调用点改为带 token 的自助读取 |
+| 主站 `send-message.post`：前端传 `{receiverId, commentId}` 手搓建消息 + 邮件                                                            | **拒绝**     | 通知是回复的服务端副作用，不由浏览器手搓；端点删除，逻辑归 API 评论服务                                      |
+| 邮件 `mailer.ts`：Resend + 模板 + `HANA_MAIL_ENABLE`                                                                                    | 采纳（迁移） | 原样迁入 API；siteName/siteUrl 改模块常量，不 import 主站 `#shared/data/meta`                                |
+| 评论隐藏/折叠/置顶                                                                                                                      | 拒绝         | 超出主站运营需求，不做                                                                                       |
+| Admin 查看上下文视图                                                                                                                    | 新增         | 切片文档明确要求（旧后台没有）；实现为会话视图（§七）                                                        |
 
 ## 四、数据模型与数据库迁移
 
@@ -115,139 +115,178 @@ model UserMessage {
 ```ts
 // —— 层级与作者投影 ——
 export const commentLevelSchema = z.enum(['PARENT', 'CHILD']);
-export const commentAuthorPublicSchema = z.object({   // 公开：与主站公开 select 逐字段一致（无 email）
-  id: z.number().int().positive(),
-  username: z.string(),
-  site: z.string().nullable(),
-  avatar: z.string(),
-}).strict();
-export const commentAuthorAdminSchema = z.object({    // 管理：运营需联系作者
-  id: z.number().int().positive(),
-  username: z.string(),
-  email: z.string(),
-  avatar: z.string(),
-  site: z.string().nullable(),
-  role: z.enum(['USER', 'ADMIN']),
-}).strict();
-export const commentParentRefSchema = z.object({
-  id: z.number().int().positive(),
-  content: z.string(),
-  authorId: z.number().int().positive(),
-}).strict();
-export const commentReplyToUserSchema = z.object({
-  id: z.number().int().positive(),
-  username: z.string(),
-}).strict();
-export const commentReplyToCommentSchema = z.object({
-  id: z.number().int().positive(),
-  content: z.string(),
-}).strict();
+export const commentAuthorPublicSchema = z
+  .object({
+    // 公开：与主站公开 select 逐字段一致（无 email）
+    id: z.number().int().positive(),
+    username: z.string(),
+    site: z.string().nullable(),
+    avatar: z.string(),
+  })
+  .strict();
+export const commentAuthorAdminSchema = z
+  .object({
+    // 管理：运营需联系作者
+    id: z.number().int().positive(),
+    username: z.string(),
+    email: z.string(),
+    avatar: z.string(),
+    site: z.string().nullable(),
+    role: z.enum(['USER', 'ADMIN']),
+  })
+  .strict();
+export const commentParentRefSchema = z
+  .object({
+    id: z.number().int().positive(),
+    content: z.string(),
+    authorId: z.number().int().positive(),
+  })
+  .strict();
+export const commentReplyToUserSchema = z
+  .object({
+    id: z.number().int().positive(),
+    username: z.string(),
+  })
+  .strict();
+export const commentReplyToCommentSchema = z
+  .object({
+    id: z.number().int().positive(),
+    content: z.string(),
+  })
+  .strict();
 
 // —— 单条评论 DTO（公开）——
-export const commentPublicSchema = z.object({
-  id: z.number().int().positive(),
-  path: z.string(),
-  content: z.string(),
-  contentMarkdown: z.any().nullable(),   // mdc AST Json 透传（主站渲染）
-  level: commentLevelSchema,
-  author: commentAuthorPublicSchema,
-  parent: commentParentRefSchema.nullable(),
-  replyToUser: commentReplyToUserSchema.nullable(),
-  replyToComment: commentReplyToCommentSchema.nullable(),
-  publishedAt: z.iso.datetime(),
-  editedAt: z.iso.datetime(),
-}).strict();
-export const commentPublicTreeSchema = commentPublicSchema.extend({
-  children: z.array(commentPublicSchema),   // children 按 publishedAt asc（对齐主站）
-}).strict();
+export const commentPublicSchema = z
+  .object({
+    id: z.number().int().positive(),
+    path: z.string(),
+    content: z.string(),
+    contentMarkdown: z.any().nullable(), // mdc AST Json 透传（主站渲染）
+    level: commentLevelSchema,
+    author: commentAuthorPublicSchema,
+    parent: commentParentRefSchema.nullable(),
+    replyToUser: commentReplyToUserSchema.nullable(),
+    replyToComment: commentReplyToCommentSchema.nullable(),
+    publishedAt: z.iso.datetime(),
+    editedAt: z.iso.datetime(),
+  })
+  .strict();
+export const commentPublicTreeSchema = commentPublicSchema
+  .extend({
+    children: z.array(commentPublicSchema), // children 按 publishedAt asc（对齐主站）
+  })
+  .strict();
 export type CommentPublic = z.infer<typeof commentPublicSchema>;
 export type CommentPublicTree = z.infer<typeof commentPublicTreeSchema>;
 
 // —— 单条评论 DTO（管理，无 contentMarkdown）——
-export const commentAdminSchema = z.object({
-  id: z.number().int().positive(),
-  path: z.string(),
-  content: z.string(),
-  level: commentLevelSchema,
-  author: commentAuthorAdminSchema,
-  parent: commentParentRefSchema.nullable(),
-  replyToUser: commentReplyToUserSchema.nullable(),
-  replyToComment: commentReplyToCommentSchema.nullable(),
-  publishedAt: z.iso.datetime(),
-  editedAt: z.iso.datetime(),
-}).strict();
-export const commentAdminTreeSchema = commentAdminSchema.extend({
-  children: z.array(commentAdminSchema),
-  childrenCount: z.number().int().min(0),   // 供删除确认披露
-}).strict();
+export const commentAdminSchema = z
+  .object({
+    id: z.number().int().positive(),
+    path: z.string(),
+    content: z.string(),
+    level: commentLevelSchema,
+    author: commentAuthorAdminSchema,
+    parent: commentParentRefSchema.nullable(),
+    replyToUser: commentReplyToUserSchema.nullable(),
+    replyToComment: commentReplyToCommentSchema.nullable(),
+    publishedAt: z.iso.datetime(),
+    editedAt: z.iso.datetime(),
+  })
+  .strict();
+export const commentAdminTreeSchema = commentAdminSchema
+  .extend({
+    children: z.array(commentAdminSchema),
+    childrenCount: z.number().int().min(0), // 供删除确认披露
+  })
+  .strict();
 export type CommentAdmin = z.infer<typeof commentAdminSchema>;
 export type CommentAdminTree = z.infer<typeof commentAdminTreeSchema>;
 
 // —— 输入 ——
-export const commentCreateInputSchema = z.object({
-  path: z.string().min(1, 'path 不能为空').max(300),
-  content: z.string().min(1, '评论内容不能为空').max(2048, '评论内容不能超过 2048 字').trim(),
-  parentId: z.number().int().positive().optional(),
-  replyToUserId: z.number().int().positive().optional(),
-  replyToCommentId: z.number().int().positive().optional(),
-}).strict();
+export const commentCreateInputSchema = z
+  .object({
+    path: z.string().min(1, 'path 不能为空').max(300),
+    content: z.string().min(1, '评论内容不能为空').max(2048, '评论内容不能超过 2048 字').trim(),
+    parentId: z.number().int().positive().optional(),
+    replyToUserId: z.number().int().positive().optional(),
+    replyToCommentId: z.number().int().positive().optional(),
+  })
+  .strict();
 export type CommentCreateInput = z.infer<typeof commentCreateInputSchema>;
 
-export const commentReplyInputSchema = z.object({
-  content: z.string().min(1, '回复内容不能为空').max(2048, '回复内容不能超过 2048 字').trim(),
-}).strict();
+export const commentReplyInputSchema = z
+  .object({
+    content: z.string().min(1, '回复内容不能为空').max(2048, '回复内容不能超过 2048 字').trim(),
+  })
+  .strict();
 export type CommentReplyInput = z.infer<typeof commentReplyInputSchema>;
 
-export const commentsBatchDeleteInputSchema = z.object({
-  ids: z.array(z.number().int().positive()).min(1, '请提供要删除的评论 ID').max(100, '单次最多删除 100 条评论'),
-}).strict();
+export const commentsBatchDeleteInputSchema = z
+  .object({
+    ids: z
+      .array(z.number().int().positive())
+      .min(1, '请提供要删除的评论 ID')
+      .max(100, '单次最多删除 100 条评论'),
+  })
+  .strict();
 export type CommentsBatchDeleteInput = z.infer<typeof commentsBatchDeleteInputSchema>;
 
 // —— 删除结果（含级联披露）——
-export const commentDeleteResultSchema = z.object({
-  deleted: z.number().int().min(0),   // 实际删除总数（含级联子树）
-  cascade: z.number().int().min(0),   // 其中级联删除的子评论数
-}).strict();
+export const commentDeleteResultSchema = z
+  .object({
+    deleted: z.number().int().min(0), // 实际删除总数（含级联子树）
+    cascade: z.number().int().min(0), // 其中级联删除的子评论数
+  })
+  .strict();
 export type CommentDeleteResult = z.infer<typeof commentDeleteResultSchema>;
 
 // —— 列表查询（管理）——
-export const commentListQuerySchema = z.object({
-  search: z.string().max(50).optional(),                 // content contains insensitive
-  path: z.string().max(300).optional(),                  // path contains insensitive（保留旧语义）
-  authorId: z.coerce.number().int().positive().optional(),
-  startDate: z.iso.date().optional(),                    // publishedAt >= startDate 当日 00:00（本地时区由 API 校准）
-  endDate: z.iso.date().optional(),                      // publishedAt <= endDate 当日 24:00
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(20),
-}).strict();
+export const commentListQuerySchema = z
+  .object({
+    search: z.string().max(50).optional(), // content contains insensitive
+    path: z.string().max(300).optional(), // path contains insensitive（保留旧语义）
+    authorId: z.coerce.number().int().positive().optional(),
+    startDate: z.iso.date().optional(), // publishedAt >= startDate 当日 00:00（本地时区由 API 校准）
+    endDate: z.iso.date().optional(), // publishedAt <= endDate 当日 24:00
+    page: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  })
+  .strict();
 export type CommentListQuery = z.infer<typeof commentListQuerySchema>;
 
-export const commentListDataSchema = z.object({
-  items: z.array(commentAdminTreeSchema),
-  total: z.number().int().min(0),
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(100),
-}).strict();
+export const commentListDataSchema = z
+  .object({
+    items: z.array(commentAdminTreeSchema),
+    total: z.number().int().min(0),
+    page: z.number().int().min(1),
+    pageSize: z.number().int().min(1).max(100),
+  })
+  .strict();
 export type CommentListData = z.infer<typeof commentListDataSchema>;
 export const commentListResponseSchema = apiSuccessSchema(commentListDataSchema);
 export const commentDeleteResponseSchema = apiSuccessSchema(commentDeleteResultSchema);
 export const commentAdminResponseSchema = apiSuccessSchema(commentAdminSchema);
 
 // —— 公开读 ——
-export const commentCountSchema = z.object({
-  totalCount: z.number().int().min(0),
-  parentCount: z.number().int().min(0),
-}).strict();
+export const commentCountSchema = z
+  .object({
+    totalCount: z.number().int().min(0),
+    parentCount: z.number().int().min(0),
+  })
+  .strict();
 export type CommentCount = z.infer<typeof commentCountSchema>;
-export const commentPublicListQuerySchema = z.object({
-  path: z.string().min(1).max(300),
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(10),   // 对齐主站默认 6/10 区间
-}).strict();
+export const commentPublicListQuerySchema = z
+  .object({
+    path: z.string().min(1).max(300),
+    page: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce.number().int().min(1).max(100).default(10), // 对齐主站默认 6/10 区间
+  })
+  .strict();
 export const commentPublicListResponseSchema = apiSuccessSchema(z.array(commentPublicTreeSchema));
 export const commentCountResponseSchema = apiSuccessSchema(commentCountSchema);
 export const commentPublicResponseSchema = apiSuccessSchema(commentPublicSchema);
-export const commentMeResponseSchema = apiSuccessSchema(z.array(commentPublicSchema));     // messages
+export const commentMeResponseSchema = apiSuccessSchema(z.array(commentPublicSchema)); // messages
 export const commentMeTreeResponseSchema = apiSuccessSchema(z.array(commentPublicTreeSchema)); // my comments
 ```
 
@@ -258,6 +297,7 @@ export const commentMeTreeResponseSchema = apiSuccessSchema(z.array(commentPubli
 原样移植 `apps/main/server/utils/comment-markdown.ts`：`commentSchema`（14 标签 `p/br/strong/em/del/a/blockquote/ul/ol/li/code/pre/span/style`；`a` 的 className/href/target(_blank|_self)/rel；`code` className；`pre` shiki 属性 + style + tabindex；`span` className/style 正则；href protocols http/https/mailto；clobberPrefix `comment-`）、`getUnsupportedCommentMdTypes` + `validateCommentMarkdownAst`（拒 heading/html/image/table，文案「发布失败：评论不支持标题、HTML、图片、表格」对应项，cause 哨兵区分规则失败与真实异常）、`parseCommentMarkdown`（`@nuxtjs/mdc/runtime` `parseMarkdown`：`contentHeading:false`、`toc:false`、`remark-mdc:false`、`comment-markdown-validator` 插件、`rehype-external-links` `_blank + noopener/noreferrer/nofollow/ugc`、`rehype-sanitize` + `commentSchema`、`rehype-raw:false`）。
 
 差异（由 API 世界修正）：
+
 - 输入长度校验上移到契约 Zod（`VALIDATION_FAILED` 400），本函数不再返回 413 分支；保留「校验器拒绝 → 带中文 message 的标记失败」与「异常 → 记日志」两条路径，错误码由 service 映射为 `VALIDATION_FAILED` / `INTERNAL_ERROR`。
 - 阶段 0 确认 `rehype-external-links` 在 API 解析为字符串插件名时可解析（若不在依赖树则补依赖，同 `rehype-sanitize` 先例）。
 
@@ -266,6 +306,7 @@ export const commentMeTreeResponseSchema = apiSuccessSchema(z.array(commentPubli
 原样移植 `apps/main/server/utils/mailer.ts`：`MailContext`、`escapeHtml`、`renderHtml`（收藏级模板：`你在 GreyFlowers 的评论有新回复`、引用原文、CTA `siteUrl + path + #comments`）、`sendCommentReplyMail({ skipped, messageId })`（`HANA_MAIL_ENABLE !== 'true'` 或缺 key 时返回 `{ skipped: true }`；`RESEND_FROM` 缺省 `GreyFlowers <no-reply@caelum.moe>`）。
 
 差异（迁移点）：
+
 - **不再 import `#shared/data/meta`**（API 不可越包边界）。`siteName`/`siteUrl` 改为模块常量 `SITE_NAME = 'GreyFlowers'`、`SITE_URL = 'https://caelum.moe'`（与 API `env.ts` 既有的 `productionOrigins` 硬编码同源同例）。
 - 环境值从 `ApiEnvironment` 注入（构造时传入）而非模块级读 `process.env`：`MAIL_ENABLE`（= `HANA_MAIL_ENABLE === 'true'`，缺省 false）、`RESEND_API_KEY?`、`RESEND_FROM?`。Resend 客户端按需惰性初始化。
 - 发送为 **best-effort**：`sendCommentReplyMail` 抛错由 service catch + `logger.warn`，不阻断评论创建/通知。
@@ -285,14 +326,14 @@ const resendFrom = z.string().optional();
 
 ### 6.4 路由表
 
-| 管理（ADMIN，挂 `/comments`） | 公开（匿名 / principal，`/public/comments`、`/public/users`） |
-| --- | --- |
-| `GET /` 列表（search/path contains/authorId/日期区间 + 分页；PARENT 树 + childrenCount） | `GET /list?path&page&pageSize`（PARENT + children asc；公开 DTO） |
-| `POST /:id/reply`（Admin 回复 → CHILD + 通知） | `GET /count?path`（totalCount/parentCount） |
-| `DELETE /:id`（单删 + 级联披露） | `POST /`（发/回复；principal；服务端算 level + 通知 + 邮件） |
-| `DELETE /`（批量 ≤100，body `{ ids }`） | `DELETE /:id`（仅作者 + 级联 + 引用清理） |
-| | `GET /users/me/comments`（principal；自己的评论，children take 2） |
-| | `GET /users/me/messages`（principal；自己的消息，take 10） |
+| 管理（ADMIN，挂 `/comments`）                                                            | 公开（匿名 / principal，`/public/comments`、`/public/users`）      |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `GET /` 列表（search/path contains/authorId/日期区间 + 分页；PARENT 树 + childrenCount） | `GET /list?path&page&pageSize`（PARENT + children asc；公开 DTO）  |
+| `POST /:id/reply`（Admin 回复 → CHILD + 通知）                                           | `GET /count?path`（totalCount/parentCount）                        |
+| `DELETE /:id`（单删 + 级联披露）                                                         | `POST /`（发/回复；principal；服务端算 level + 通知 + 邮件）       |
+| `DELETE /`（批量 ≤100，body `{ ids }`）                                                  | `DELETE /:id`（仅作者 + 级联 + 引用清理）                          |
+|                                                                                          | `GET /users/me/comments`（principal；自己的评论，children take 2） |
+|                                                                                          | `GET /users/me/messages`（principal；自己的消息，take 10）         |
 
 挂载（`apps/api/src/app.ts`）：
 
@@ -331,13 +372,25 @@ app.route('/public/users', createCommentUserRoutes(dependencies));
 ```ts
 export const createCommentsApi = (http: Http) => ({
   list: (query: CommentListQuery): Promise<CommentListData> =>
-    http.get('/comments', { authenticated: true, schema: commentListResponseSchema, searchParams: listSearchParams(query) }),
+    http.get('/comments', {
+      authenticated: true,
+      schema: commentListResponseSchema,
+      searchParams: listSearchParams(query),
+    }),
   reply: (id: number, input: CommentReplyInput): Promise<CommentAdmin> =>
-    http.post(`/comments/${id}/reply`, { authenticated: true, json: input, schema: commentAdminResponseSchema }),
+    http.post(`/comments/${id}/reply`, {
+      authenticated: true,
+      json: input,
+      schema: commentAdminResponseSchema,
+    }),
   remove: (id: number): Promise<CommentDeleteResult> =>
     http.delete(`/comments/${id}`, { authenticated: true, schema: commentDeleteResponseSchema }),
   removeBatch: (ids: number[]): Promise<CommentDeleteResult> =>
-    http.delete('/comments', { authenticated: true, json: { ids }, schema: commentDeleteResponseSchema }),
+    http.delete('/comments', {
+      authenticated: true,
+      json: { ids },
+      schema: commentDeleteResponseSchema,
+    }),
 });
 ```
 
@@ -348,7 +401,7 @@ export const createCommentsApi = (http: Http) => ({
 - `list-page.tsx` —— `PageHeader「评论」+ MetaLine 总数`；筛选条：`SearchInput`（内容）、`TextField`（path，placeholder「页面路径，如 /recently?id=12」）、`TextField`（作者 ID）、`SelectField` 或日期对（startDate/endDate，日期区间可选）、重置；防抖 300ms + 分页（`page/pageSize=20`）；加载 `RowSkeleton` / 空 `EmptyState`（附「发布评论后这里会显示」）/ 失败重试（沿用 activities list-page 的 `requestKey` + `cancelled` 模式）；顶部勾选操作栏（选中计数 + 「删除所选」）。
 - `comment-card.tsx` —— 行内勾选框（仅 PARENT 可勾，CHILD 随父树）、作者头像（`AssetImage`/`Avatar` 语义）+ username + email（管理）Pin、`publishedAt`（`formatDateTime`）、path 面包屑（`font-mono text-2xs` 截断）+ 「打开页面」外链（`href = SITE_URL + path`，`target=_blank`，`ExternalLink` 图标）、正文（`line-clamp-3` + 展开/收起，「展开」渲染全文纯文本）、`childrenCount !== 0` 时「N 条回复」角标、操作：`会话` / `回复`（`MessageSquareReply`）/ `删除`（`Trash2`）。
 - `session-dialog.tsx`（**会话视图 = 查看上下文的载体**）—— `AppDialog size="2xl"`（桌面居中 / 移动底抽屉，一码双端）：头部 path + 「在访客页打开」外链 + 总条数；正文区 = PARENT 评论卡 + children 列表（每条显示 `replyToUser/@username` 或 `replyToComment` 引用引用行 + 内容 + 时间 + 回复/删除）；底部最小回复框（`TextAreaField` + 发送）快捷回复 PARENT。复用 `comment-card` 的行内操作。
-- `reply-dialog.tsx` —— `AppDialog`：引用块（原评论 `blockquote` 样式）+ `TextAreaField`（`placeholder`「写下你的回复…」）+ 受限 MD hint（「MD 支持：**、*、~~、[a]()、> 、- 、code · 不支持标题/表格/图片/HTML · 最多 2048 字」）+ 发送；成功 → `toast.success('已回复，将通知 <username>')` + 关闭 + 刷新。
+- `reply-dialog.tsx` —— `AppDialog`：引用块（原评论 `blockquote` 样式）+ `TextAreaField`（`placeholder`「写下你的回复…」）+ 受限 MD hint（「MD 支持：**、*、~~、[a](<>)、> 、- 、code · 不支持标题/表格/图片/HTML · 最多 2048 字」）+ 发送；成功 → `toast.success('已回复，将通知 <username>')` + 关闭 + 刷新。
 - `delete-confirm` —— `ConfirmDialog`（`isDestructive`）：单删披露「将删除该评论及其 {childrenCount} 条回复（作者：{username}）」；批删披露「将删除所选的 {N} 条评论及其全部回复，不可恢复」。确认后调 remove/removeBatch → `toast.success`（用返回值披露实际 `deleted` 数）+ 刷新列表/会话。
 - 移动端：筛选条 → `BottomSheet` 收纳筛选；行操作可点；`session-dialog` 即底抽屉（AppDialog 行为）；键盘避让复用 `use-keyboard-inset`。
 

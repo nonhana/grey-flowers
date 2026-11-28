@@ -19,10 +19,9 @@ export const MusicFab = ({
       aria-label={`打开正在播放：${track.title}`}
       className="
         fixed right-[max(1rem,env(safe-area-inset-right))]
-        bottom-[calc(5rem+60px+env(safe-area-inset-bottom))] z-50 grid size-12
-        cursor-pointer place-items-center rounded-full border border-rule
-        bg-case-raised/90 text-ink-strong shadow-float backdrop-blur-sm
-        transition-colors duration-150
+        bottom-[calc(5rem+60px+env(safe-area-inset-bottom))] z-50 grid size-12 cursor-pointer
+        place-items-center rounded-full border border-rule bg-case-raised/90 text-ink-strong
+        shadow-float backdrop-blur-sm transition-colors duration-150
         hover:bg-accent-wash hover:text-accent-text
         md:hidden
       "

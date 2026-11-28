@@ -9,7 +9,7 @@ export interface InlineAssetRef {
  * 用与主站同一解析器（@nuxtjs/mdc）解析正文，收集携带 asset-id 的 image 节点。
  * 外部图 / 代码块示例 / 无 asset-id 的图不建立关系。
  */
-const collectImageRefs = (node: unknown, refs: InlineAssetRef[]) => {
+const collectImageRefs = (node: unknown, refs: Array<InlineAssetRef>) => {
   if (!node || typeof node !== 'object') return;
 
   const record = node as Record<string, unknown>;
@@ -30,13 +30,11 @@ const collectImageRefs = (node: unknown, refs: InlineAssetRef[]) => {
   }
 };
 
-export const extractInlineAssetRefs = async (
-  content: string,
-): Promise<InlineAssetRef[]> => {
+export const extractInlineAssetRefs = async (content: string): Promise<Array<InlineAssetRef>> => {
   if (!content.trim()) return [];
 
   const parsed = await parseMarkdown(content);
-  const refs: InlineAssetRef[] = [];
+  const refs: Array<InlineAssetRef> = [];
   collectImageRefs(parsed.body, refs);
   return refs;
 };

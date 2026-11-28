@@ -1,5 +1,4 @@
 import type { ActivityAdmin } from '@grey-flowers/contracts';
-
 import { cn } from 'cn';
 import { Pause, Pencil, Play, Trash2 } from 'lucide-react';
 
@@ -29,35 +28,22 @@ export const ActivityCard = ({
   return (
     <article
       className="
-        grid gap-3 rounded-panel border border-rule bg-case-raised p-4
-        transition-colors
+        grid gap-3 rounded-panel border border-rule bg-case-raised p-4 transition-colors
         hover:border-accent-rule
       "
     >
       {preview ? (
-        <p
-          className="
-            m-0 line-clamp-5 text-base/relaxed whitespace-pre-line text-ink
-          "
-        >
-          {preview}
-        </p>
+        <p className="m-0 line-clamp-5 text-base/relaxed whitespace-pre-line text-ink">{preview}</p>
       ) : null}
 
       {imageCount > 0 ? (
         <div className={cn('grid gap-1', activityImageGridClass(imageCount))}>
           {activity.images.map((image) => (
             <span
-              className="
-                aspect-square w-full overflow-hidden rounded-control bg-well
-              "
+              className="aspect-square w-full overflow-hidden rounded-control bg-well"
               key={image.url}
             >
-              <AssetImage
-                alt="动态图片"
-                className="size-full object-cover"
-                src={image.url}
-              />
+              <AssetImage alt="动态图片" className="size-full object-cover" src={image.url} />
             </span>
           ))}
         </div>
@@ -72,9 +58,8 @@ export const ActivityCard = ({
                 aria-label={`${isPlaying ? '暂停' : '播放'} ${track.title}`}
                 className={cn(
                   `
-                    inline-flex min-h-8 items-center gap-1.5 rounded-full border
-                    border-edge bg-well px-2.5 font-mono text-xs text-ink
-                    transition-colors
+                    inline-flex min-h-8 items-center gap-1.5 rounded-full border border-edge bg-well
+                    px-2.5 font-mono text-xs text-ink transition-colors
                     hover:border-accent-rule hover:text-accent-text
                   `,
                   isPlaying && 'border-accent-rule text-accent-text',
@@ -89,9 +74,7 @@ export const ActivityCard = ({
                   <Play aria-hidden className="size-3" />
                 )}
                 <span className="max-w-40 truncate">{track.title}</span>
-                <span className="text-ink-dim">
-                  {track.artist || '未知艺术家'}
-                </span>
+                <span className="text-ink-dim">{track.artist || '未知艺术家'}</span>
               </button>
             );
           })}

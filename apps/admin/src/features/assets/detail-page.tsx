@@ -20,13 +20,7 @@ import { PageBody, PageHeader, Panel, SectionLabel } from '@/ui/surface';
 
 import { assetErrorMessage, mediaTypeLabels, statusLabels } from './display';
 
-const Row = ({
-  children,
-  label,
-}: {
-  children: React.ReactNode;
-  label: string;
-}) => (
+const Row = ({ children, label }: { children: React.ReactNode; label: string }) => (
   <div className="grid grid-cols-[6rem_1fr] items-baseline gap-3 py-2">
     <dt className="font-mono text-2xs text-ink-dim">{label}</dt>
     <dd className="m-0 text-base text-ink">{children}</dd>
@@ -36,12 +30,7 @@ const Row = ({
 const ReferenceRow = ({ count, label }: { count: number; label: string }) => (
   <div className="flex items-center justify-between py-1.5">
     <span className="text-base text-ink-dim">{label}</span>
-    <span
-      className={cn(
-        'font-mono text-2xs',
-        count > 0 ? 'text-accent-text' : 'text-ink-dim',
-      )}
-    >
+    <span className={cn('font-mono text-2xs', count > 0 ? 'text-accent-text' : 'text-ink-dim')}>
       {String(count)}
     </span>
   </div>
@@ -57,29 +46,18 @@ const DetailSkeleton = () => (
         <Skeleton className="ml-auto h-7 w-20 rounded-full" />
       </div>
       <Skeleton className="h-96 w-full rounded-panel" />
-      <div
-        className="
-          grid gap-2 rounded-panel border border-rule bg-case-raised p-4
-        "
-      >
+      <div className="grid gap-2 rounded-panel border border-rule bg-case-raised p-4">
         <Skeleton className="h-[1.45em] w-16 text-2xs" />
         <div className="flex items-center gap-2">
           <Skeleton className="h-10 flex-1 rounded-control" />
           <Skeleton className="size-10 rounded-control" />
         </div>
       </div>
-      <div
-        className="
-          grid gap-2 rounded-panel border border-rule bg-case-raised p-4
-        "
-      >
+      <div className="grid gap-2 rounded-panel border border-rule bg-case-raised p-4">
         <Skeleton className="h-[1.45em] w-16 text-2xs" />
         <div className="divide-y divide-rule">
           {Array.from({ length: 7 }, (_, index) => (
-            <div
-              className="flex items-center justify-between gap-4 py-2.5"
-              key={index}
-            >
+            <div className="flex items-center justify-between gap-4 py-2.5" key={index}>
               <Skeleton className="h-[1.45em] w-10 text-2xs" />
               <Skeleton className="h-[1.55em] w-32 text-base" />
             </div>
@@ -103,13 +81,10 @@ export const AssetsDetailPage = () => {
   const deleteDialog = useDialog<void>();
 
   const statusMutation = useMutation({
-    mutationFn: (status: 'AVAILABLE' | 'PENDING_CLEANUP') =>
-      apiClient.assets.setStatus(id, status),
+    mutationFn: (status: 'AVAILABLE' | 'PENDING_CLEANUP') => apiClient.assets.setStatus(id, status),
     onSuccess: async (_data, status) => {
       cleanupDialog.dismiss();
-      toast.success(
-        status === 'PENDING_CLEANUP' ? '已标记为待清理。' : '已恢复为可用。',
-      );
+      toast.success(status === 'PENDING_CLEANUP' ? '已标记为待清理。' : '已恢复为可用。');
       await invalidateAssetsAfterMutation();
     },
     onError: (cause) => {
@@ -137,14 +112,14 @@ export const AssetsDetailPage = () => {
     if (!detailQuery.data) return;
     await navigator.clipboard.writeText(detailQuery.data.asset.deliveryUrl);
     setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
+    setTimeout(setCopied, 1600, false);
   };
 
   if (!enabled || detailQuery.isPending) {
     return <DetailSkeleton />;
   }
 
-  if (detailQuery.error || !detailQuery.data) {
+  if (detailQuery.error) {
     return (
       <PageBody>
         <div className="grid justify-items-center gap-4 py-16 text-center">
@@ -192,8 +167,7 @@ export const AssetsDetailPage = () => {
       <div className="mt-5 grid gap-4">
         <div
           className="
-            grid place-items-center overflow-hidden rounded-panel border
-            border-rule bg-case-raised
+            grid place-items-center overflow-hidden rounded-panel border border-rule bg-case-raised
           "
         >
           {isAudio ? (
@@ -201,12 +175,9 @@ export const AssetsDetailPage = () => {
               <div className="grid h-32 place-items-center">
                 <Music2 aria-hidden className="size-9 text-ink-dim" />
               </div>
-              <audio
-                className="w-full"
-                controls
-                preload="metadata"
-                src={asset.deliveryUrl}
-              />
+              {/* 资产库原始音频试听，用户上传文件不附带字幕轨 */}
+              {/* oxlint-disable-next-line jsx-a11y/media-has-caption */}
+              <audio className="w-full" controls preload="metadata" src={asset.deliveryUrl} />
             </div>
           ) : (
             <AssetImage
@@ -222,8 +193,8 @@ export const AssetsDetailPage = () => {
           <div className="flex min-w-0 items-center gap-2">
             <code
               className="
-                min-w-0 flex-1 truncate rounded-control bg-well px-3 py-2.5
-                font-mono text-xs text-ink
+                min-w-0 flex-1 truncate rounded-control bg-well px-3 py-2.5 font-mono text-xs
+                text-ink
               "
             >
               {asset.deliveryUrl}
@@ -233,11 +204,7 @@ export const AssetsDetailPage = () => {
               onPress={() => void copyDeliveryUrl()}
               tone="quiet"
             >
-              {copied ? (
-                <Check aria-hidden className="text-accent-text" />
-              ) : (
-                <Copy aria-hidden />
-              )}
+              {copied ? <Check aria-hidden className="text-accent-text" /> : <Copy aria-hidden />}
             </IconButton>
           </div>
         </Panel>
@@ -267,10 +234,7 @@ export const AssetsDetailPage = () => {
           <SectionLabel>引用</SectionLabel>
           <div className="m-0 divide-y divide-rule">
             <ReferenceRow count={references.articleCovers} label="文章封面" />
-            <ReferenceRow
-              count={references.articleInlineAssets}
-              label="正文插图"
-            />
+            <ReferenceRow count={references.articleInlineAssets} label="正文插图" />
             <ReferenceRow count={references.categoryCovers} label="分类封面" />
             <ReferenceRow count={references.musicSources} label="音乐音源" />
             <ReferenceRow count={references.musicCovers} label="音乐封面" />
@@ -285,9 +249,7 @@ export const AssetsDetailPage = () => {
 
         {asset.status === 'DELETED' ? (
           <Panel className="p-4">
-            <p className="text-base text-ink-dim">
-              这个资产已经删除，R2 上的对象也已移除。
-            </p>
+            <p className="text-base text-ink-dim">这个资产已经删除，R2 上的对象也已移除。</p>
           </Panel>
         ) : (
           <Panel className="grid gap-3 p-4">
@@ -303,10 +265,7 @@ export const AssetsDetailPage = () => {
                 </Button>
               ) : (
                 <>
-                  <Button
-                    isDisabled={busy}
-                    onPress={() => void statusMutation.mutate('AVAILABLE')}
-                  >
+                  <Button isDisabled={busy} onPress={() => statusMutation.mutate('AVAILABLE')}>
                     恢复为可用
                   </Button>
                   <Button
@@ -329,7 +288,7 @@ export const AssetsDetailPage = () => {
         isOpen={cleanupDialog.isOpen}
         message="待清理的资产不能再被新的内容引用，但已有引用不受影响。随时可以恢复。"
         onCancel={cleanupDialog.dismiss}
-        onConfirm={() => void statusMutation.mutate('PENDING_CLEANUP')}
+        onConfirm={() => statusMutation.mutate('PENDING_CLEANUP')}
         onExited={cleanupDialog.clear}
         title="标记为待清理？"
       />
@@ -339,7 +298,7 @@ export const AssetsDetailPage = () => {
         isOpen={deleteDialog.isOpen}
         message="R2 上的文件会立即移除，记录标记为已删除。此操作不可撤销。"
         onCancel={deleteDialog.dismiss}
-        onConfirm={() => void deleteMutation.mutate()}
+        onConfirm={() => deleteMutation.mutate()}
         onExited={deleteDialog.clear}
         title="彻底删除这个资产？"
       />

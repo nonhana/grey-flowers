@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Node `>=24.19.0` (root `engines`; `.node-version` pins the local version) and the pinned package manager `pnpm@12.6.0`.
+- Node `>=24.19.0` (root `engines`; `.node-version` pins the local version) and the pinned package manager `pnpm@12.23.0`.
 - Copy `.env.example` to the workspace-root `.env`. Every package loads it via `--env-file-if-exists=../../.env`; the API's `env.ts` exits the process when required values are absent.
 
 Required environment groups (root `.env`):
@@ -19,21 +19,21 @@ There is no separate `.env` inside the apps; run `pnpm dev:admin` from the repo 
 
 ## Commands (run from the repository root)
 
-| Task                               | Command                                                                |
-| ---------------------------------- | ---------------------------------------------------------------------- |
-| Install                            | `pnpm install`                                                         |
-| Development (main Nuxt)            | `pnpm dev:main`                                                        |
-| Development (API)                  | `pnpm dev:api` (`node --conditions=@grey-flowers/source --import tsx --watch src/main.ts`, listens on `API_PORT`) |
-| Development (admin)                | `pnpm dev:admin` (Vite, listens on `ADMIN_PORT`)                       |
-| Production build (whole workspace) | `pnpm build`                                                           |
-| Serve built main artifact          | `pnpm -F @grey-flowers/main run preview`                               |
-| Type check                         | `pnpm typecheck` (root `tsc --noEmit` + per-package)                   |
-| Unit tests                         | `pnpm test` (vitest for `apps/api` + `apps/admin`, no DB / no network) |
-| Lint / fix                         | `pnpm lint` / `pnpm lint:fix`                                          |
-| Format / check                     | `pnpm fmt` / `pnpm fmt:check`                                          |
-| Prisma regeneration                | `pnpm prisma:generate`                                                 |
-| Local schema sync (no migration)   | `pnpm prisma:push`                                                     |
-| Apply committed migrations         | `pnpm prisma:migrate:deploy`                                           |
+| Task                               | Command                                                                                                              |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Install                            | `pnpm install`                                                                                                       |
+| Development (main Nuxt)            | `pnpm dev:main`                                                                                                      |
+| Development (API)                  | `pnpm dev:api` (`node --conditions=@grey-flowers/source --import tsx --watch src/main.ts`, listens on `API_PORT`)    |
+| Development (admin)                | `pnpm dev:admin` (Vite, listens on `ADMIN_PORT`)                                                                     |
+| Production build (whole workspace) | `pnpm build`                                                                                                         |
+| Serve built main artifact          | `pnpm -F @grey-flowers/main run preview`                                                                             |
+| Type check                         | `pnpm typecheck` (root `tsc -p tsconfig.json --noEmit` + per-package; `apps/main` uses TS 7.1 + Vize Content Mapper) |
+| Unit tests                         | `pnpm test` (vitest for `apps/api` + `apps/admin`, no DB / no network)                                               |
+| Lint / fix                         | `pnpm lint` / `pnpm lint:fix`                                                                                        |
+| Format / check                     | `pnpm fmt` / `pnpm fmt:check`                                                                                        |
+| Prisma regeneration                | `pnpm prisma:generate`                                                                                               |
+| Local schema sync (no migration)   | `pnpm prisma:push`                                                                                                   |
+| Apply committed migrations         | `pnpm prisma:migrate:deploy`                                                                                         |
 
 There is no root `pnpm dev` script — use the per-app `dev:main` / `dev:api` / `dev:admin`.
 
@@ -46,7 +46,7 @@ There is no root `pnpm dev` script — use the per-app `dev:main` / `dev:api` / 
 - `packages/contracts` — source-only internal TypeScript package (`exports["."] = "./src/index.ts"`, no `tsdown` build or `dist/`). Bundled directly by Vite (`admin`), Nuxt/Nitro (`main`), and `tsdown` (`api`, via `alwaysBundle` while keeping `zod` external).
 - `packages/db` — dev/IDE/`tsc`/`vitest`/`tsx` resolve `./src/index.ts` via the custom export condition `@grey-flowers/source`; production builds `dist/` via `tsdown` (unbundle ESM, `dist/index.mjs` + `.d.mts`) after Prisma `generate` has produced `packages/db/prisma/generated/`, compiling the generated client into `dist/prisma/generated/` (self-contained `dist/`). Production `node dist/main.mjs` omits the custom condition and falls through to `default: "./dist/index.mjs"`.
 - `apps/api` → `dist/` via `tsdown` (`dist/main.mjs`, `dist/app.mjs`; `dts: false` because `exports["."].types` points directly to `./src/app.ts`). `@grey-flowers/contracts` is bundled; Prisma and `@grey-flowers/db` stay external.
-- `apps/main` → `apps/main/.output/` via Nuxt Nitro. No longer depends on `@grey-flowers/db` at runtime.
+- `apps/main` → `apps/main/.output/` via Nuxt Nitro (`@vizejs/nuxt` compiles Vue SFCs). No longer depends on `@grey-flowers/db` at runtime.
 - `apps/admin` → `dist/` via Vite; `VITE_API_ORIGIN`/`VITE_MAIN_ORIGIN` are defined by `apps/admin/vite.config.ts` from the root `.env`, not from a separate admin env file.
 
 ## Deployment

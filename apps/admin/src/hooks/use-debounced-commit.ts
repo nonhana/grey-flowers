@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 
-export const useDebouncedCommit = <Arguments extends unknown[]>(
+export const useDebouncedCommit = <Arguments extends Array<unknown>>(
   fn: (...args: Arguments) => void,
   delayMs: number,
 ) => {

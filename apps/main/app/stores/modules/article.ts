@@ -1,20 +1,20 @@
-export type { NeighborItem, Neighbors } from '#shared/types/markdown'
+export type { NeighborItem, Neighbors } from '#shared/types/markdown';
 
 export const useArticleStore = defineStore('article', () => {
-  const headerVisible = ref(false)
+  const headerVisible = ref(false);
   const setHeaderVisible = (status: boolean) => {
-    headerVisible.value = status
-  }
+    headerVisible.value = status;
+  };
 
-  const content = ref<ArticleMarkdownPayload | null>(null)
+  const content = ref<ArticleMarkdownPayload | null>(null);
   const setContent = (v: ArticleMarkdownPayload) => {
-    content.value = v
-  }
+    content.value = v;
+  };
 
-  const neighbors = ref<Neighbors>([null, null])
+  const neighbors = ref<Neighbors>([null, null]);
   const setNeighbors = (v: Neighbors) => {
-    neighbors.value = v
-  }
+    neighbors.value = v;
+  };
 
   return {
     headerVisible,
@@ -23,5 +23,5 @@ export const useArticleStore = defineStore('article', () => {
     setContent,
     neighbors,
     setNeighbors,
-  }
-})
+  };
+});

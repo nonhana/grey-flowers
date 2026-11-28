@@ -36,33 +36,29 @@ export interface ArticleListAdminRecord {
   published: boolean;
   publishedAt: Date;
   revision: number;
-  tags: { name: string }[];
+  tags: Array<{ name: string }>;
   title: string;
   to: string;
   wordCount: number;
 }
 
-export const toArticleListAdmin = (
-  record: ArticleListAdminRecord,
-): ArticleListAdmin => {
-  return {
-    alt: record.alt,
-    category: record.category?.name ?? null,
-    categoryId: record.categoryId,
-    cover: record.cover,
-    coverAssetId: record.coverAssetId,
-    description: record.description,
-    editedAt: record.editedAt.toISOString(),
-    id: record.id,
-    published: record.published,
-    publishedAt: record.publishedAt.toISOString(),
-    revision: record.revision,
-    tags: record.tags.map((tag) => tag.name),
-    title: record.title,
-    to: record.to,
-    wordCount: record.wordCount,
-  };
-};
+export const toArticleListAdmin = (record: ArticleListAdminRecord): ArticleListAdmin => ({
+  alt: record.alt,
+  category: record.category?.name ?? null,
+  categoryId: record.categoryId,
+  cover: record.cover,
+  coverAssetId: record.coverAssetId,
+  description: record.description,
+  editedAt: record.editedAt.toISOString(),
+  id: record.id,
+  published: record.published,
+  publishedAt: record.publishedAt.toISOString(),
+  revision: record.revision,
+  tags: record.tags.map((tag) => tag.name),
+  title: record.title,
+  to: record.to,
+  wordCount: record.wordCount,
+});
 
 export interface ArticleCardRecord {
   category: { name: string } | null;
@@ -71,26 +67,24 @@ export interface ArticleCardRecord {
   editedAt: Date;
   id: number;
   publishedAt: Date;
-  tags: { name: string }[];
+  tags: Array<{ name: string }>;
   title: string;
   to: string;
   wordCount: number;
 }
 
-export const toArticleCard = (record: ArticleCardRecord): ArticleCard => {
-  return {
-    category: record.category?.name ?? null,
-    cover: record.cover,
-    description: record.description,
-    editedAt: record.editedAt.toISOString(),
-    id: record.id,
-    publishedAt: record.publishedAt.toISOString(),
-    tags: record.tags.map((tag) => tag.name),
-    title: record.title,
-    to: record.to,
-    wordCount: record.wordCount,
-  };
-};
+export const toArticleCard = (record: ArticleCardRecord): ArticleCard => ({
+  category: record.category?.name ?? null,
+  cover: record.cover,
+  description: record.description,
+  editedAt: record.editedAt.toISOString(),
+  id: record.id,
+  publishedAt: record.publishedAt.toISOString(),
+  tags: record.tags.map((tag) => tag.name),
+  title: record.title,
+  to: record.to,
+  wordCount: record.wordCount,
+});
 
 export interface ArticleDetailRecord extends ArticleCardRecord {
   alt: string;
@@ -98,14 +92,12 @@ export interface ArticleDetailRecord extends ArticleCardRecord {
   published: boolean;
 }
 
-export const toArticleDetail = (record: ArticleDetailRecord): ArticleDetail => {
-  return {
-    ...toArticleCard(record),
-    alt: record.alt,
-    content: record.content ?? '',
-    published: record.published,
-  };
-};
+export const toArticleDetail = (record: ArticleDetailRecord): ArticleDetail => ({
+  ...toArticleCard(record),
+  alt: record.alt,
+  content: record.content ?? '',
+  published: record.published,
+});
 
 export const toArticleAdmin = (
   record: ArticleDetailRecord & {
@@ -114,14 +106,12 @@ export const toArticleAdmin = (
     id: number;
     revision: number;
   },
-  inlineAssetIds: number[],
-): ArticleAdmin => {
-  return {
-    ...toArticleDetail(record),
-    categoryId: record.categoryId,
-    coverAssetId: record.coverAssetId,
-    id: record.id,
-    inlineAssetIds,
-    revision: record.revision,
-  };
-};
+  inlineAssetIds: Array<number>,
+): ArticleAdmin => ({
+  ...toArticleDetail(record),
+  categoryId: record.categoryId,
+  coverAssetId: record.coverAssetId,
+  id: record.id,
+  inlineAssetIds,
+  revision: record.revision,
+});

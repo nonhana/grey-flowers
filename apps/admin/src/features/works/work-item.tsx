@@ -1,5 +1,4 @@
 import type { WorkAdmin } from '@grey-flowers/contracts';
-
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react';
 
 import { IconButton } from '@/ui/button';
@@ -26,17 +25,8 @@ export const WorkItem = ({
   work: WorkAdmin;
 }) => (
   <div className="flex items-center gap-4 px-4 py-3">
-    <div
-      className="
-        grid size-12 shrink-0 place-items-center overflow-hidden rounded-control
-        bg-well
-      "
-    >
-      <AssetImage
-        alt={`${work.site} 配图`}
-        className="size-full object-cover"
-        src={work.image}
-      />
+    <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-control bg-well">
+      <AssetImage alt={`${work.site} 配图`} className="size-full object-cover" src={work.image} />
     </div>
     <div className="min-w-0 flex-1">
       <p className="truncate text-md text-ink-strong">
@@ -64,20 +54,10 @@ export const WorkItem = ({
       >
         <ArrowDown aria-hidden />
       </IconButton>
-      <IconButton
-        label={`编辑作品 ${work.site}`}
-        onPress={onEdit}
-        size="sm"
-        tone="quiet"
-      >
+      <IconButton label={`编辑作品 ${work.site}`} onPress={onEdit} size="sm" tone="quiet">
         <Pencil aria-hidden />
       </IconButton>
-      <IconButton
-        label={`删除作品 ${work.site}`}
-        onPress={onDelete}
-        size="sm"
-        tone="warnish"
-      >
+      <IconButton label={`删除作品 ${work.site}`} onPress={onDelete} size="sm" tone="warnish">
         <Trash2 aria-hidden />
       </IconButton>
     </div>

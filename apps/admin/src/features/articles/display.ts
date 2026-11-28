@@ -11,6 +11,6 @@ export const articleErrorMessage = (error: unknown) =>
     },
   });
 
-export const slugFromTo = (to: string) => {
-  return to.replace(/^\/articles\//, '');
-};
+const ARTICLES_PREFIX_RE = /^\/articles\//;
+
+export const slugFromTo = (to: string) => to.replace(ARTICLES_PREFIX_RE, '');

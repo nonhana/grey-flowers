@@ -1,5 +1,4 @@
 import type { AssetListQuery } from '@grey-flowers/contracts';
-
 import {
   assetConfirmResponseSchema,
   assetDeleteResponseSchema,
@@ -9,9 +8,8 @@ import {
   assetUploadUrlResponseSchema,
 } from '@grey-flowers/contracts';
 
-import type { Channel } from '../transport';
-
 import { toSearchParams } from '../shared';
+import type { Channel } from '../transport';
 import { putUpload } from '../upload';
 
 const EXTENSION_MIME: Record<string, string> = {
@@ -76,13 +74,7 @@ export const createAssetsApi = (channel: Channel) => ({
       },
     );
 
-    await putUpload(
-      uploadUrl,
-      input.file,
-      contentType,
-      onUploadProgress,
-      signal,
-    );
+    await putUpload(uploadUrl, input.file, contentType, onUploadProgress, signal);
 
     // 图片尺寸由前端解码上报（服务端不再解析媒体）；音频不解码宽高。
     const imageSize = contentType.startsWith('audio/')
@@ -93,9 +85,7 @@ export const createAssetsApi = (channel: Channel) => ({
       json: {
         key,
         size: input.file.size,
-        ...(metadata?.durationMs === undefined
-          ? {}
-          : { durationMs: metadata.durationMs }),
+        ...(metadata?.durationMs === undefined ? {} : { durationMs: metadata.durationMs }),
         ...((imageSize ?? metadata?.width !== undefined)
           ? {
               width: metadata?.width ?? imageSize?.width,
@@ -110,8 +100,7 @@ export const createAssetsApi = (channel: Channel) => ({
     channel.patch(`/assets/${id}`, assetSetStatusResponseSchema, {
       json: { status },
     }),
-  remove: (id: number) =>
-    channel.delete(`/assets/${id}`, assetDeleteResponseSchema),
+  remove: (id: number) => channel.delete(`/assets/${id}`, assetDeleteResponseSchema),
 });
 
 export type AssetsApi = ReturnType<typeof createAssetsApi>;

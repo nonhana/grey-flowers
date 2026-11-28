@@ -6,8 +6,7 @@ import { SectionLabel } from '@/ui/surface';
 export const ReadoutDrawer = ({ children }: { children: ReactNode }) => (
   <div
     className="
-      grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-rule
-      bg-rule
+      grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-rule bg-rule
       sm:grid-cols-3
       xl:grid-cols-6
     "
@@ -41,21 +40,14 @@ export const ReadoutCell = ({
       </span>
     </div>
     <p className="font-mono text-xl font-medium text-ink-strong">{value}</p>
-    {secondary && (
-      <p className="line-clamp-2 font-mono text-2xs/snug text-ink-dim">
-        {secondary}
-      </p>
-    )}
+    {secondary && <p className="line-clamp-2 font-mono text-2xs/snug text-ink-dim">{secondary}</p>}
   </div>
 );
 
 export const ReadoutDrawerSkeleton = () => (
   <ReadoutDrawer>
     {Array.from({ length: 6 }, (_, index) => (
-      <div
-        className="grid content-start gap-1.5 bg-case-raised p-4"
-        key={index}
-      >
+      <div className="grid content-start gap-1.5 bg-case-raised p-4" key={index}>
         <div className="flex items-center justify-between gap-2">
           <Skeleton className="h-[1.45em] w-12 text-xs" />
           <Skeleton className="size-4" />

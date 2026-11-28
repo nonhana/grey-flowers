@@ -1,13 +1,12 @@
 import { Buffer } from 'node:buffer';
+
 import { z } from 'zod';
 
-const productionOrigins = [
-  'https://caelum.moe',
-  'https://admin.caelum.moe',
-] as const;
+const productionOrigins = ['https://caelum.moe', 'https://admin.caelum.moe'] as const;
+const BASE64URL_RE = /^[\w-]+$/;
 
 const base64urlSecret = z.string().superRefine((value, context) => {
-  if (!/^[A-Za-z0-9_-]+$/.test(value)) {
+  if (!BASE64URL_RE.test(value)) {
     context.addIssue({
       code: 'custom',
       message: 'must be a base64url value',
@@ -93,8 +92,7 @@ const environmentSchema = z
     if (env.AUTH_ACCESS_TOKEN_SECRET === env.AUTH_REFRESH_TOKEN_PEPPER) {
       context.addIssue({
         code: 'custom',
-        message:
-          'AUTH_ACCESS_TOKEN_SECRET and AUTH_REFRESH_TOKEN_PEPPER must differ',
+        message: 'AUTH_ACCESS_TOKEN_SECRET and AUTH_REFRESH_TOKEN_PEPPER must differ',
         path: ['AUTH_REFRESH_TOKEN_PEPPER'],
       });
     }
@@ -104,7 +102,7 @@ type ParsedApiEnvironment = z.output<typeof environmentSchema>;
 
 export type ApiEnvironment = ParsedApiEnvironment & {
   ASSET_PUBLIC_URL: string;
-  AUTH_ALLOWED_ORIGINS: string[];
+  AUTH_ALLOWED_ORIGINS: Array<string>;
   AUTH_COOKIE_SECURE: boolean;
   AUTH_JWT_ISSUER: string;
   R2_ENDPOINT: string;
@@ -112,24 +110,19 @@ export type ApiEnvironment = ParsedApiEnvironment & {
   TRUSTED_PROXY_HOPS: number;
 };
 
-const deriveAssetEnvironment = (env: ParsedApiEnvironment) => {
-  return {
-    ASSET_PUBLIC_URL: env.R2_PUBLIC_URL,
-    R2_ENDPOINT: `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-    R2_REGION: 'auto',
-  };
-};
+const deriveAssetEnvironment = (env: ParsedApiEnvironment) => ({
+  ASSET_PUBLIC_URL: env.R2_PUBLIC_URL,
+  R2_ENDPOINT: `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+  R2_REGION: 'auto',
+});
 
 /**
  * 可信反代层数：显式配置优先；未配置时 production 视为 1 层（nginx 终止 TLS
  * 后转发到本进程），development 视为 0 层直连（此时 XFF 一律不采信）。
  */
-const deriveNetworkEnvironment = (env: ParsedApiEnvironment) => {
-  return {
-    TRUSTED_PROXY_HOPS:
-      env.API_TRUSTED_PROXY_HOPS ?? (env.NODE_ENV === 'production' ? 1 : 0),
-  };
-};
+const deriveNetworkEnvironment = (env: ParsedApiEnvironment) => ({
+  TRUSTED_PROXY_HOPS: env.API_TRUSTED_PROXY_HOPS ?? (env.NODE_ENV === 'production' ? 1 : 0),
+});
 
 const deriveAuthenticationEnvironment = (env: ParsedApiEnvironment) => {
   if (env.NODE_ENV === 'production') {

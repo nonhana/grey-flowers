@@ -1,5 +1,4 @@
 import type { CommentAdmin, CommentAdminTree } from '@grey-flowers/contracts';
-
 import { useMutation } from '@tanstack/react-query';
 import { ExternalLink } from 'lucide-react';
 import { useState } from 'react';
@@ -22,8 +21,7 @@ const QuickReplyForm = ({ comment }: { comment: CommentAdminTree }) => {
   const [quickContent, setQuickContent] = useState('');
 
   const replyMutation = useMutation({
-    mutationFn: (body: string) =>
-      apiClient.comments.reply(comment.id, { content: body }),
+    mutationFn: (body: string) => apiClient.comments.reply(comment.id, { content: body }),
     onSuccess: async () => {
       setQuickContent('');
       toast.success(`已回复，将通知 ${comment.author.username}`);
@@ -92,9 +90,7 @@ export const SessionDialog = ({
 
   return (
     <AppDialog
-      footer={
-        comment ? <QuickReplyForm comment={comment} key={session} /> : undefined
-      }
+      footer={comment ? <QuickReplyForm comment={comment} key={session} /> : undefined}
       isOpen={open}
       onExited={onExited}
       onOpenChange={(nextOpen) => {
@@ -115,8 +111,7 @@ export const SessionDialog = ({
             <a
               aria-label="在访客页打开"
               className="
-                inline-flex items-center gap-0.5 font-mono text-2xs text-ink-dim
-                transition-colors
+                inline-flex items-center gap-0.5 font-mono text-2xs text-ink-dim transition-colors
                 hover:text-accent-text
               "
               href={commentPageUrl(comment.path)}
@@ -125,9 +120,7 @@ export const SessionDialog = ({
             >
               <ExternalLink aria-hidden className="size-3" />
             </a>
-            <span className="ml-auto font-mono text-2xs text-ink-dim">
-              共 {sessionCount} 条
-            </span>
+            <span className="ml-auto font-mono text-2xs text-ink-dim">共 {sessionCount} 条</span>
           </MetaLine>
 
           <CommentBody

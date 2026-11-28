@@ -3,15 +3,10 @@ import type {
   ActivityListQuery,
   ActivityUpdateInput,
 } from '@grey-flowers/contracts';
-
-import {
-  activityAdminResponseSchema,
-  activityListResponseSchema,
-} from '@grey-flowers/contracts';
-
-import type { Channel } from '../transport';
+import { activityAdminResponseSchema, activityListResponseSchema } from '@grey-flowers/contracts';
 
 import { toSearchParams } from '../shared';
+import type { Channel } from '../transport';
 
 export const createActivitiesApi = (channel: Channel) => ({
   list: (query: ActivityListQuery, signal?: AbortSignal) =>
@@ -27,8 +22,7 @@ export const createActivitiesApi = (channel: Channel) => ({
     channel.patch(`/activities/${id}`, activityAdminResponseSchema, {
       json: input,
     }),
-  remove: (id: number) =>
-    channel.delete(`/activities/${id}`, activityAdminResponseSchema),
+  remove: (id: number) => channel.delete(`/activities/${id}`, activityAdminResponseSchema),
 });
 
 export type ActivitiesApi = ReturnType<typeof createActivitiesApi>;

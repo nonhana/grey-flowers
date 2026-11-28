@@ -18,22 +18,18 @@ interface FriendLinkRecord extends Prisma.FriendLinkGetPayload<{
   select: typeof friendLinkProjection;
 }> {}
 
-export const toFriend = (record: FriendLinkRecord): Friend => {
-  return {
-    color: record.color,
-    description: record.description,
-    id: record.id,
-    image: record.image,
-    owner: record.owner,
-    site: record.site,
-    url: record.url,
-  };
-};
+export const toFriend = (record: FriendLinkRecord): Friend => ({
+  color: record.color,
+  description: record.description,
+  id: record.id,
+  image: record.image,
+  owner: record.owner,
+  site: record.site,
+  url: record.url,
+});
 
-export const toFriendAdmin = (record: FriendLinkRecord): FriendAdmin => {
-  return {
-    ...record,
-    createdAt: record.createdAt.toISOString(),
-    updatedAt: record.updatedAt.toISOString(),
-  };
-};
+export const toFriendAdmin = (record: FriendLinkRecord): FriendAdmin => ({
+  ...record,
+  createdAt: record.createdAt.toISOString(),
+  updatedAt: record.updatedAt.toISOString(),
+});

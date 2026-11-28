@@ -22,10 +22,7 @@ export const AssetImage = ({
   if (failed || src.trim() === '') {
     return (
       <span
-        className={cn(
-          'grid size-full place-items-center gap-1 bg-well text-ink-dim',
-          className,
-        )}
+        className={cn('grid size-full place-items-center gap-1 bg-well text-ink-dim', className)}
         title={src.trim() === '' ? '未设置图片' : '读不到这张图'}
       >
         <ImageOff aria-hidden className="size-5" />
@@ -35,12 +32,6 @@ export const AssetImage = ({
   }
 
   return (
-    <img
-      alt={alt}
-      className={className}
-      loading="lazy"
-      onError={() => setFailed(true)}
-      src={src}
-    />
+    <img alt={alt} className={className} loading="lazy" onError={() => setFailed(true)} src={src} />
   );
 };

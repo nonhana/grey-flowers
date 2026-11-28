@@ -1,25 +1,34 @@
 <script setup lang="ts">
-const props = withDefaults(defineProps<{
-  avatar: string
-  username: string
-  site: string | null
-  size: number
-  showInfo?: boolean
-}>(), {
-  showInfo: true,
-})
+const props = withDefaults(
+  defineProps<{
+    avatar: string;
+    username: string;
+    site: string | null;
+    size: number;
+    showInfo?: boolean;
+  }>(),
+  {
+    // 既有公开 prop API 默认开启点击查看资料，保持兼容
+    showInfo: true,
+  },
+);
 
-const [visible, toggleVisible] = useToggle(false)
+const [visible, toggleVisible] = useToggle(false);
 
-function handleClick() {
+const handleClick = () => {
   if (props.showInfo) {
-    toggleVisible()
+    toggleVisible();
   }
-}
+};
 </script>
 
 <template>
-  <div class="shrink-0 cursor-pointer overflow-hidden rounded-full" @click="handleClick">
+  <button
+    type="button"
+    :aria-label="`查看 ${username} 的资料`"
+    class="shrink-0 cursor-pointer overflow-hidden rounded-full border-0 bg-transparent p-0"
+    @click="handleClick"
+  >
     <NuxtImg
       :src="avatar"
       :alt="`${username} avatar`"
@@ -28,6 +37,6 @@ function handleClick() {
       :style="{ width: `${size / 4}rem`, height: `${size / 4}rem` }"
       class="object-cover"
     />
-  </div>
+  </button>
   <UserInfoViewer v-model="visible" v-bind="{ avatar, username, site }" />
 </template>

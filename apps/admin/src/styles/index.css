@@ -37,11 +37,9 @@
   --color-scrim: var(--gf-scrim);
 
   --font-sans:
-    'Noto Sans SC', 'Noto Sans', 'Noto Sans JP', -apple-system, 'PingFang SC',
-    'Microsoft YaHei', 'Hiragino Sans GB', sans-serif;
-  --font-mono:
-    'JetBrains Mono', 'Noto Sans SC', ui-monospace, SFMono-Regular, Menlo,
-    monospace;
+    'Noto Sans SC', 'Noto Sans', 'Noto Sans JP', -apple-system, 'PingFang SC', 'Microsoft YaHei',
+    'Hiragino Sans GB', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Noto Sans SC', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1.45;
@@ -64,12 +62,9 @@
   --radius-panel: 14px;
   --radius-sheet: 18px;
 
-  --shadow-case-down:
-    0 1px 3px var(--gf-shadow-near), 0 6px 14px -8px var(--gf-shadow-far);
-  --shadow-case-up:
-    0 -1px 3px var(--gf-shadow-near), 0 -6px 14px -8px var(--gf-shadow-far);
-  --shadow-float:
-    0 2px 6px var(--gf-shadow-near), 0 18px 44px -14px var(--gf-shadow-far);
+  --shadow-case-down: 0 1px 3px var(--gf-shadow-near), 0 6px 14px -8px var(--gf-shadow-far);
+  --shadow-case-up: 0 -1px 3px var(--gf-shadow-near), 0 -6px 14px -8px var(--gf-shadow-far);
+  --shadow-float: 0 2px 6px var(--gf-shadow-near), 0 18px 44px -14px var(--gf-shadow-far);
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-scrim-in: gf-fade-in 180ms ease-out;
@@ -268,15 +263,7 @@ html[data-theme='dark'] {
     overscroll-behavior-y: none;
   }
 
-  :where(
-    a,
-    button,
-    input,
-    textarea,
-    select,
-    summary,
-    [tabindex]
-  ):focus-visible {
+  :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }

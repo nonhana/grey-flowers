@@ -1,28 +1,33 @@
 <script setup lang="ts">
-const { articlesMap } = useRoutesMap()
+const { articlesMap } = useRoutesMap();
 
-const curRouteArr = useRoutesArr()
-const route = useRoute()
-const { name } = toRefs(route)
+const curRouteArr = useRoutesArr();
+const route = useRoute();
+const { name } = toRefs(route);
 
-const isDetail = computed(() => (name.value as string)!.startsWith(ARTICLE_DETAIL_PAGE))
+const isDetail = computed(
+  () => typeof name.value === 'string' && name.value.startsWith(ARTICLE_DETAIL_PAGE),
+);
 
-const showPage = ref(true)
+const showPage = ref(true);
 
 watch(isDetail, (_, __, onCleanup) => {
-  showPage.value = false
+  showPage.value = false;
   const timeout = setTimeout(() => {
-    showPage.value = true
-  }, 300)
-  onCleanup(() => clearTimeout(timeout))
-})
+    showPage.value = true;
+  }, 300);
+  onCleanup(() => clearTimeout(timeout));
+});
 </script>
 
 <template>
   <div>
     <div class="flex flex-col lg:flex-row lg:items-center lg:gap-20">
       <transition name="title">
-        <h1 v-if="!isDetail" class="m-0 inline-block w-40 shrink-0 text-center text-3xl text-hana-blue font-bold dark:text-hana-blue-200">
+        <h1
+          v-if="!isDetail"
+          class="m-0 inline-block w-40 shrink-0 text-center text-3xl text-hana-blue font-bold dark:text-hana-blue-200"
+        >
           一些文章
         </h1>
       </transition>

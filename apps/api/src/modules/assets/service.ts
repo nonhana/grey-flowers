@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import type {
   AssetConfirmInput,
   AssetDetailData,
@@ -7,18 +9,12 @@ import type {
   AssetUploadUrlData,
   AssetUploadUrlInput,
 } from '@grey-flowers/contracts';
+import { assetMediaTypeProfiles } from '@grey-flowers/contracts';
 import type { PrismaClient } from '@grey-flowers/db';
 
-import { assetMediaTypeProfiles } from '@grey-flowers/contracts';
-import { randomUUID } from 'node:crypto';
-
-import type {
-  HeadObjectResult,
-  ObjectStorage,
-} from '@/adapters/object-storage/r2';
+import type { HeadObjectResult, ObjectStorage } from '@/adapters/object-storage/r2';
 import type { ApiLogger } from '@/bootstrap/logger';
 import type { ApiEnvironment } from '@/env';
-
 import { ApiError } from '@/http/errors';
 import { pagination } from '@/lib/pagination';
 
@@ -65,9 +61,7 @@ export class AssetService {
    * 直传第一步：服务端生成受管 key 并签发一次性 PUT URL。
    * 密钥不出服务端；浏览器随后直接 PUT 对象，全程可见真实上传进度。
    */
-  async createUploadUrl(
-    input: AssetUploadUrlInput,
-  ): Promise<AssetUploadUrlData> {
+  async createUploadUrl(input: AssetUploadUrlInput): Promise<AssetUploadUrlData> {
     const declared = normalizeDeclaredMime(input.contentType);
     const mediaType = mediaTypeOfMime(declared);
     if (mediaType === undefined) {
@@ -93,10 +87,7 @@ export class AssetService {
    * 直传第三步：浏览器 PUT 完成后回执。HEAD 校验对象（存在、大小一致、
    * 类型在白名单内）后落库；失败补偿删除对象，防止孤儿残留。
    */
-  async confirmUpload(
-    createdById: number,
-    input: AssetConfirmInput,
-  ): Promise<AssetDto> {
+  async confirmUpload(createdById: number, input: AssetConfirmInput): Promise<AssetDto> {
     // 幂等：同 key 已落库（如前端重复回执）直接返回既有记录。
     const existing = await this.prisma.asset.findFirst({
       select: assetProjection,
@@ -141,12 +132,9 @@ export class AssetService {
         data: {
           byteSize: BigInt(head.size),
           createdById,
-          durationMs:
-            profile.mediaType === 'AUDIO' ? (input.durationMs ?? null) : null,
+          durationMs: profile.mediaType === 'AUDIO' ? (input.durationMs ?? null) : null,
           height:
-            profile.mediaType === 'IMAGE' &&
-            input.height !== undefined &&
-            input.width !== undefined
+            profile.mediaType === 'IMAGE' && input.height !== undefined && input.width !== undefined
               ? input.height
               : null,
           mediaType: profile.mediaType,
@@ -154,9 +142,7 @@ export class AssetService {
           status: 'AVAILABLE',
           storageKey: input.key,
           width:
-            profile.mediaType === 'IMAGE' &&
-            input.height !== undefined &&
-            input.width !== undefined
+            profile.mediaType === 'IMAGE' && input.height !== undefined && input.width !== undefined
               ? input.width
               : null,
         },
@@ -190,9 +176,7 @@ export class AssetService {
     ]);
 
     return {
-      items: items.map((item) =>
-        toAssetDto(item, this.environment.ASSET_PUBLIC_URL),
-      ),
+      items: items.map((item) => toAssetDto(item, this.environment.ASSET_PUBLIC_URL)),
       page: input.page,
       pageSize: input.pageSize,
       total,
@@ -225,10 +209,7 @@ export class AssetService {
     };
   }
 
-  async setStatus(
-    id: number,
-    status: 'AVAILABLE' | 'PENDING_CLEANUP',
-  ): Promise<AssetDto> {
+  async setStatus(id: number, status: 'AVAILABLE' | 'PENDING_CLEANUP'): Promise<AssetDto> {
     const existing = await this.prisma.asset.findUnique({
       select: { id: true, status: true },
       where: { id },

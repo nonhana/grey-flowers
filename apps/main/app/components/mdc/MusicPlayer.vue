@@ -1,19 +1,17 @@
 <script lang="ts" setup>
 const props = defineProps<{
-  ids: string
-}>()
+  ids: string;
+}>();
 
-const query = computed(() => ({ ids: props.ids }))
-const { data, error } = useFetch('/api/music/list', { query, server: false })
+const query = computed(() => ({ ids: props.ids }));
+const { data, error } = useFetch('/api/music/list', { query, server: false });
 
-const tracks = computed(() => data.value?.payload ?? null)
+const tracks = computed(() => data.value?.payload ?? null);
 const notice = computed(() => {
-  if (error.value)
-    return '音乐加载失败，请稍后刷新重试。'
-  if (tracks.value?.length === 0)
-    return '曲目已不可用。'
-  return ''
-})
+  if (error.value) return '音乐加载失败，请稍后刷新重试。';
+  if (tracks.value?.length === 0) return '曲目已不可用。';
+  return '';
+});
 </script>
 
 <template>

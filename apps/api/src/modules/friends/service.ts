@@ -28,7 +28,7 @@ export class FriendsService {
     return { items: rows.map(toFriendAdmin) };
   }
 
-  async listPublic(): Promise<{ items: Friend[] }> {
+  async listPublic(): Promise<{ items: Array<Friend> }> {
     const rows = await this.prisma.friendLink.findMany({
       orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
       select: friendLinkProjection,
@@ -56,8 +56,7 @@ export class FriendsService {
       });
       return toFriendAdmin(row);
     } catch (error) {
-      if (isUniqueConstraint(error))
-        throw new ApiError('CONFLICT', { cause: error });
+      if (isUniqueConstraint(error)) throw new ApiError('CONFLICT', { cause: error });
       throw error;
     }
   }
@@ -85,8 +84,7 @@ export class FriendsService {
       });
       return toFriendAdmin(row);
     } catch (error) {
-      if (isUniqueConstraint(error))
-        throw new ApiError('CONFLICT', { cause: error });
+      if (isUniqueConstraint(error)) throw new ApiError('CONFLICT', { cause: error });
       throw error;
     }
   }
@@ -103,7 +101,7 @@ export class FriendsService {
   }
 
   /** 排序：ids 全集校验失败 → VALIDATION_FAILED；否则按索引写 sortOrder。 */
-  async reorder(ids: number[]): Promise<{ ids: number[] }> {
+  async reorder(ids: Array<number>): Promise<{ ids: Array<number> }> {
     const rows = await this.prisma.friendLink.findMany({
       select: { id: true },
     });

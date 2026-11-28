@@ -1,47 +1,35 @@
 <script setup lang="ts">
-import type { ArticleHeader } from '#shared/types/content'
-import { Calendar, FileText, RefreshCw } from '@lucide/vue'
+import { Calendar, FileText, RefreshCw } from '@lucide/vue';
 
-const props = withDefaults(defineProps<ArticleHeader>(), {
-  title: '暂无标题',
-  description: '暂无简介',
-  image: '/images/not-found.webp',
-  imageSource: 'cover',
-  alt: '暂无图片',
-  tags: () => [],
-  category: '未分类',
-  publishedAt: '',
-  editedAt: '',
-  published: false,
-  wordCount: 0,
-})
+import type { ArticleHeader } from '#shared/types/content';
 
-const { articleStore } = useStore()
-const { setHeaderVisible } = articleStore
+const props = defineProps<ArticleHeader>();
 
-const articleHeadRef = useTemplateRef('articleHeadRef')
-let headObserver: IntersectionObserver | null = null
+const { articleStore } = useStore();
+const { setHeaderVisible } = articleStore;
+
+const articleHeadRef = useTemplateRef('articleHeadRef');
+let headObserver: IntersectionObserver | null = null;
 
 onMounted(() => {
-  if (!articleHeadRef.value)
-    return
+  if (!articleHeadRef.value) return;
 
   headObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      setHeaderVisible(entry.isIntersecting)
-    })
-  })
+      setHeaderVisible(entry.isIntersecting);
+    });
+  });
 
-  headObserver.observe(articleHeadRef.value)
-})
+  headObserver.observe(articleHeadRef.value);
+});
 
 onUnmounted(() => {
-  headObserver?.disconnect()
-})
+  headObserver?.disconnect();
+});
 
-const imageAlt = computed(() => props.imageSource === 'generated'
-  ? `${props.title} Nuxt OgImage`
-  : props.alt)
+const imageAlt = computed(() =>
+  props.imageSource === 'generated' ? `${props.title} Nuxt OgImage` : props.alt,
+);
 </script>
 
 <template>
@@ -54,7 +42,7 @@ const imageAlt = computed(() => props.imageSource === 'generated'
         loading="eager"
         fetchpriority="high"
         class="block aspect-[2/1] size-full transition-transform object-cover hover:scale-110"
-      >
+      />
       <NuxtPicture
         v-else
         :src="image"
@@ -78,7 +66,12 @@ const imageAlt = computed(() => props.imageSource === 'generated'
       {{ description }}
     </p>
     <div class="flex gap-2 overflow-auto">
-      <ArticleTag v-for="tag in tags" :key="tag" :name="tag" :to="`/articles/tags/filter?tag=${tag}`" />
+      <ArticleTag
+        v-for="tag in tags"
+        :key="tag"
+        :name="tag"
+        :to="`/articles/tags/filter?tag=${tag}`"
+      />
     </div>
     <div class="flex flex-wrap items-center gap-4 text-text dark:text-hana-white-700">
       <span class="flex items-center gap-2">

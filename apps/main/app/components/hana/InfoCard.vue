@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import type { LucideIcon } from '@lucide/vue'
+import type { LucideIcon } from '@lucide/vue';
 
 defineProps<{
-  title: string
-  icon: LucideIcon
-}>()
+  title: string;
+  icon: LucideIcon;
+}>();
+
+defineSlots<{
+  action?: () => unknown;
+  default?: () => unknown;
+}>();
 </script>
 
 <template>

@@ -10,7 +10,6 @@ import type {
   OverviewTrendMetric,
   OverviewTrendPoint,
 } from '@grey-flowers/contracts';
-
 import { OVERVIEW_CALENDAR_DAYS } from '@grey-flowers/contracts';
 
 // ==================== 概览（只读投影，管理端） ====================
@@ -32,7 +31,7 @@ interface RankRow {
  * 尾部可能有几百个标签，为了一个数把它们全拉回来不划算。
  */
 const toRankGroup = (
-  rows: RankRow[],
+  rows: Array<RankRow>,
   totalItems: number,
   countSum: number,
 ): OverviewRankGroup => {
@@ -49,25 +48,19 @@ const toRankGroup = (
 };
 
 interface CompositionInput {
-  categoryRows: RankRow[];
+  categoryRows: Array<RankRow>;
   categoryCountSum: number;
   categoryTotalItems: number;
-  tagRows: RankRow[];
+  tagRows: Array<RankRow>;
   tagCountSum: number;
   tagTotalItems: number;
   uncategorized: number;
 }
 
-export const toOverviewComposition = (
-  input: CompositionInput,
-): OverviewComposition => ({
+export const toOverviewComposition = (input: CompositionInput): OverviewComposition => ({
   // Category.articleCount / Tag.articleCount 都是物化列，由 taxonomy 事务维护，
   // 口径是「全部文章」（含草稿），不是已发布 —— 展示层需如实标注。
-  categories: toRankGroup(
-    input.categoryRows,
-    input.categoryTotalItems,
-    input.categoryCountSum,
-  ),
+  categories: toRankGroup(input.categoryRows, input.categoryTotalItems, input.categoryCountSum),
   tags: toRankGroup(input.tagRows, input.tagTotalItems, input.tagCountSum),
   uncategorized: input.uncategorized,
 });
@@ -185,7 +178,7 @@ export const toOverviewTrend = (
   metric: OverviewTrendMetric,
   days: OverviewTrendDays,
   start: Date,
-  rows: TrendRow[],
+  rows: Array<TrendRow>,
 ): OverviewTrendData => {
   const field = metric === 'users' ? 'createdAt' : 'publishedAt';
   const dayCount = Number(days);
@@ -198,14 +191,10 @@ export const toOverviewTrend = (
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
 
-  const points: OverviewTrendPoint[] = [];
+  const points: Array<OverviewTrendPoint> = [];
   let total = 0;
   for (let offset = 0; offset < dayCount; offset += 1) {
-    const date = new Date(
-      start.getFullYear(),
-      start.getMonth(),
-      start.getDate() + offset,
-    );
+    const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + offset);
     const key = localDayKey(date);
     const count = counts.get(key) ?? 0;
     total += count;
@@ -215,38 +204,34 @@ export const toOverviewTrend = (
   return { days, metric, points, total };
 };
 
+const bucketDatesByDay = (dates: Array<Date>) => {
+  const counts = new Map<string, number>();
+  for (const date of dates) {
+    const key = localDayKey(date);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return counts;
+};
+
 /**
  * 近 365 天逐日发布量。两个来源各自桶化后合并，含零值，末项是今天。
  * 与 toOverviewTrend 共用 localDayKey，因此日历与趋势图对同一天的归属完全一致。
  */
 export const toOverviewCalendar = (
   start: Date,
-  articleDates: Date[],
-  activityDates: Date[],
+  articleDates: Array<Date>,
+  activityDates: Array<Date>,
 ): OverviewCalendarData => {
-  const bucket = (dates: Date[]) => {
-    const counts = new Map<string, number>();
-    for (const date of dates) {
-      const key = localDayKey(date);
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-    return counts;
-  };
+  const articleCounts = bucketDatesByDay(articleDates);
+  const activityCounts = bucketDatesByDay(activityDates);
 
-  const articleCounts = bucket(articleDates);
-  const activityCounts = bucket(activityDates);
-
-  const days: OverviewCalendarDay[] = [];
+  const days: Array<OverviewCalendarDay> = [];
   let articlesTotal = 0;
   let activitiesTotal = 0;
   let peak = 0;
 
   for (let offset = 0; offset < OVERVIEW_CALENDAR_DAYS; offset += 1) {
-    const date = new Date(
-      start.getFullYear(),
-      start.getMonth(),
-      start.getDate() + offset,
-    );
+    const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + offset);
     const key = localDayKey(date);
     const articles = articleCounts.get(key) ?? 0;
     const activities = activityCounts.get(key) ?? 0;

@@ -1,7 +1,6 @@
-import type { PropsWithChildren } from 'react';
-
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from 'next-themes';
+import type { PropsWithChildren } from 'react';
 import { lazy, Suspense } from 'react';
 import { Toaster } from 'sonner';
 
@@ -16,19 +15,17 @@ const ReactQueryDevtools = import.meta.env.DEV
     )
   : null;
 
-export const AppProviders = ({ children }: PropsWithChildren) => {
-  return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="data-theme" storageKey="gf-admin-theme">
-        <PwaBridge />
-        {children}
-        <Toaster closeButton duration={3000} position="top-center" richColors />
-        {ReactQueryDevtools ? (
-          <Suspense fallback={null}>
-            <ReactQueryDevtools initialIsOpen={false} />
-          </Suspense>
-        ) : null}
-      </ThemeProvider>
-    </QueryClientProvider>
-  );
-};
+export const AppProviders = ({ children }: PropsWithChildren) => (
+  <QueryClientProvider client={queryClient}>
+    <ThemeProvider attribute="data-theme" storageKey="gf-admin-theme">
+      <PwaBridge />
+      {children}
+      <Toaster closeButton duration={3000} position="top-center" richColors />
+      {ReactQueryDevtools ? (
+        <Suspense fallback={null}>
+          <ReactQueryDevtools initialIsOpen={false} />
+        </Suspense>
+      ) : null}
+    </ThemeProvider>
+  </QueryClientProvider>
+);

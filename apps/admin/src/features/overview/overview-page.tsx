@@ -21,40 +21,24 @@ import { PageBody, PageHeader } from '@/ui/surface';
 import { CadenceCard } from './cadence-card';
 import { CompositionCard, CompositionCardSkeleton } from './composition-card';
 import { PendingPanel, PendingPanelSkeleton } from './pending-panel';
-import {
-  ReadoutCell,
-  ReadoutDrawer,
-  ReadoutDrawerSkeleton,
-} from './readout-drawer';
+import { ReadoutCell, ReadoutDrawer, ReadoutDrawerSkeleton } from './readout-drawer';
 import { StorageCard, StorageCardSkeleton } from './storage-card';
 import { TrendCard } from './trend-card';
 
 export const OverviewPage = () => {
-  const { data, error, isFetching, isPending, refetch } = useQuery(
-    overviewCountsOptions(),
-  );
+  const { data, error, isFetching, isPending, refetch } = useQuery(overviewCountsOptions());
 
   return (
     <PageBody scroll="child" width="wide">
-      <div
-        className="
-          flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain
-        "
-      >
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain">
         <PageHeader
           actions={
             <div className="flex flex-nowrap items-center gap-2 overflow-x-auto">
-              <Link
-                className={buttonClass({ tone: 'solid' })}
-                to="/articles/new"
-              >
+              <Link className={buttonClass({ tone: 'solid' })} to="/articles/new">
                 <SquarePen aria-hidden className="size-4" />
                 新建文章
               </Link>
-              <Link
-                className={buttonClass({ tone: 'quiet' })}
-                to="/activities/new"
-              >
+              <Link className={buttonClass({ tone: 'quiet' })} to="/activities/new">
                 <Send aria-hidden className="size-4" />
                 发布动态
               </Link>
@@ -62,10 +46,7 @@ export const OverviewPage = () => {
                 <Upload aria-hidden className="size-4" />
                 上传资产
               </Link>
-              <Link
-                className={buttonClass({ tone: 'quiet' })}
-                to="/music/upload"
-              >
+              <Link className={buttonClass({ tone: 'quiet' })} to="/music/upload">
                 <Music2 aria-hidden className="size-4" />
                 上传音乐
               </Link>
@@ -86,7 +67,7 @@ export const OverviewPage = () => {
             >
               无法加载概览，请稍后重试。
             </EmptyState>
-          ) : data?.counts ? (
+          ) : (
             <ReadoutDrawer>
               <ReadoutCell
                 icon={<FileText aria-hidden />}
@@ -125,7 +106,7 @@ export const OverviewPage = () => {
                 value={formatCount(data.counts.music.total)}
               />
             </ReadoutDrawer>
-          ) : null}
+          )}
         </section>
 
         {isPending ? (

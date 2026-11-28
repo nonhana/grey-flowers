@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { seoData } from '#shared/data/meta'
+import { seoData } from '#shared/data/meta';
 
 useHead({
   title: seoData.title,
@@ -16,7 +16,7 @@ useHead({
       content: seoData.keywords,
     },
   ],
-})
+});
 </script>
 
 <template>

@@ -39,9 +39,10 @@ describe('resolveRailSize · 拖拽（pointer）', () => {
   });
 
   it('折叠态：拖到最小宽度即展开并接管鼠标位置', () => {
-    expect(
-      resolveRailSize({ collapsed: true, width: 300 }, RAIL_SIZE.min),
-    ).toEqual({ collapsed: false, width: RAIL_SIZE.min });
+    expect(resolveRailSize({ collapsed: true, width: 300 }, RAIL_SIZE.min)).toEqual({
+      collapsed: false,
+      width: RAIL_SIZE.min,
+    });
     expect(resolveRailSize({ collapsed: true, width: 300 }, 320)).toEqual({
       collapsed: false,
       width: 320,
@@ -67,28 +68,19 @@ describe('resolveRailSize · 键盘（keyboard）', () => {
 
   it('折叠态：向右展开并恢复记忆宽度', () => {
     expect(
-      resolveRailSize(
-        { collapsed: true, width: 300 },
-        RAIL_SIZE.collapsed + 16,
-        'keyboard',
-      ),
+      resolveRailSize({ collapsed: true, width: 300 }, RAIL_SIZE.collapsed + 16, 'keyboard'),
     ).toEqual({ collapsed: false, width: 300 });
   });
 
   it('折叠态：End 展开到最大宽度', () => {
-    expect(
-      resolveRailSize(
-        { collapsed: true, width: 300 },
-        RAIL_SIZE.max,
-        'keyboard',
-      ),
-    ).toEqual({ collapsed: false, width: RAIL_SIZE.max });
+    expect(resolveRailSize({ collapsed: true, width: 300 }, RAIL_SIZE.max, 'keyboard')).toEqual({
+      collapsed: false,
+      width: RAIL_SIZE.max,
+    });
   });
 
   it('折叠态：向左保持折叠', () => {
     const collapsed = { collapsed: true, width: 300 };
-    expect(
-      resolveRailSize(collapsed, RAIL_SIZE.collapsed - 16, 'keyboard'),
-    ).toEqual(collapsed);
+    expect(resolveRailSize(collapsed, RAIL_SIZE.collapsed - 16, 'keyboard')).toEqual(collapsed);
   });
 });

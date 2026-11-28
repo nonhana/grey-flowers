@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import type { Friend, Work } from '@grey-flowers/contracts'
-import { BookHeart, Link as LinkIcon, Sticker } from '@lucide/vue'
-import { linksPageData } from '#shared/data/meta'
+import type { Friend, Work } from '@grey-flowers/contracts';
+import { BookHeart, Link as LinkIcon, Sticker } from '@lucide/vue';
+
+import { linksPageData } from '#shared/data/meta';
 
 useHead({
   title: linksPageData.title,
@@ -11,39 +12,51 @@ useHead({
       content: linksPageData.description,
     },
   ],
-})
+});
 
 const { data: articleResponse } = await useFetch('/api/markdown/friends', {
   key: 'friends-article',
-})
+});
 
 const { data: friendsResponse } = await useFetch('/api/friends/list', {
   key: 'friends-list',
-})
+});
 
 const { data: worksResponse } = await useFetch('/api/works/list', {
   key: 'works-list',
-})
+});
 
-const article = computed<MarkdownPagePayload | null>(() =>
-  (articleResponse.value?.payload as MarkdownPagePayload | null) ?? null,
-)
+const article = computed<MarkdownPagePayload | null>(
+  () => (articleResponse.value?.payload as MarkdownPagePayload | null) ?? null,
+);
 
-const friendCards = computed(() =>
-  ((friendsResponse.value?.payload as Friend[] | undefined) ?? [])
-    .map(friend => ({ ...friend, color: friend.color ?? '' })),
-)
-const workCards = computed(() =>
-  ((worksResponse.value?.payload as Work[] | undefined) ?? [])
-    .map(work => ({ ...work, color: work.color ?? '' })),
-)
+const friendCards = computed(() => {
+  const items = (friendsResponse.value?.payload as Array<Friend> | undefined) ?? [];
+  const cards = [];
+  for (const friend of items) {
+    cards.push({ ...friend, color: friend.color ?? '' });
+  }
+  return cards;
+});
+const workCards = computed(() => {
+  const items = (worksResponse.value?.payload as Array<Work> | undefined) ?? [];
+  const cards = [];
+  for (const work of items) {
+    cards.push({ ...work, color: work.color ?? '' });
+  }
+  return cards;
+});
 </script>
 
 <template>
   <div class="flex flex-col gap-8">
     <HanaInfoCard title="友情链接" :icon="BookHeart">
       <div class="grid grid-cols-1 gap-8 lg:grid-cols-3 md:grid-cols-2">
-        <LinksCard v-for="(friend, index) in friendCards" :key="friend.id" v-bind="{ ...friend, index }" />
+        <LinksCard
+          v-for="(friend, index) in friendCards"
+          :key="friend.id"
+          v-bind="{ ...friend, index }"
+        />
       </div>
     </HanaInfoCard>
     <HanaInfoCard title="自己写的一些作品" :icon="LinkIcon">
@@ -52,7 +65,11 @@ const workCards = computed(() =>
       </div>
     </HanaInfoCard>
     <HanaInfoCard title="来做朋友吧" :icon="Sticker">
-      <MarkdownRenderer v-if="article" :value="article" class="flex flex-col gap-4 leading-7 dark:text-hana-white" />
+      <MarkdownRenderer
+        v-if="article"
+        :value="article"
+        class="flex flex-col gap-4 leading-7 dark:text-hana-white"
+      />
     </HanaInfoCard>
     <Comment />
   </div>

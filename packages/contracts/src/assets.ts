@@ -1,20 +1,12 @@
 import { z } from 'zod';
 
-import {
-  apiSuccessSchema,
-  nonNegativeIntSchema,
-  positiveIntSchema,
-} from './common';
+import { apiSuccessSchema, nonNegativeIntSchema, positiveIntSchema } from './common';
 
 export const assetMediaTypeSchema = z.enum(['IMAGE', 'AUDIO']);
 
 export type AssetMediaType = z.infer<typeof assetMediaTypeSchema>;
 
-export const assetStatusSchema = z.enum([
-  'AVAILABLE',
-  'PENDING_CLEANUP',
-  'DELETED',
-]);
+export const assetStatusSchema = z.enum(['AVAILABLE', 'PENDING_CLEANUP', 'DELETED']);
 
 export type AssetStatus = z.infer<typeof assetStatusSchema>;
 
@@ -40,14 +32,11 @@ export const ASSET_AUDIO_MAX_BYTES = 150 * 1024 * 1024;
 export interface AssetUploadProfile {
   maxBytes: number;
   mediaType: AssetMediaType;
-  mimeTypes: readonly string[];
+  mimeTypes: ReadonlyArray<string>;
 }
 
 /** 上传档位按 mediaType（而非用途）约束：IMAGE/AUDIO 各一档。 */
-export const assetMediaTypeProfiles: Record<
-  AssetMediaType,
-  AssetUploadProfile
-> = {
+export const assetMediaTypeProfiles: Record<AssetMediaType, AssetUploadProfile> = {
   AUDIO: {
     maxBytes: ASSET_AUDIO_MAX_BYTES,
     mediaType: 'AUDIO',
@@ -128,9 +117,7 @@ export const assetDetailDataSchema = z
   })
   .strict();
 
-export const assetDetailResponseSchema = apiSuccessSchema(
-  assetDetailDataSchema,
-);
+export const assetDetailResponseSchema = apiSuccessSchema(assetDetailDataSchema);
 
 export type AssetDetailData = z.infer<typeof assetDetailDataSchema>;
 export type AssetDetailResponse = z.infer<typeof assetDetailResponseSchema>;
@@ -156,14 +143,10 @@ export const assetUploadUrlDataSchema = z
   })
   .strict();
 
-export const assetUploadUrlResponseSchema = apiSuccessSchema(
-  assetUploadUrlDataSchema,
-);
+export const assetUploadUrlResponseSchema = apiSuccessSchema(assetUploadUrlDataSchema);
 
 export type AssetUploadUrlData = z.infer<typeof assetUploadUrlDataSchema>;
-export type AssetUploadUrlResponse = z.infer<
-  typeof assetUploadUrlResponseSchema
->;
+export type AssetUploadUrlResponse = z.infer<typeof assetUploadUrlResponseSchema>;
 
 /** 直传第三步：PUT 完成后回执，服务端 HEAD 校验对象后落库。 */
 export const assetConfirmInputSchema = z
@@ -196,9 +179,7 @@ export type AssetSetStatusInput = z.infer<typeof assetSetStatusInputSchema>;
 export const assetSetStatusResponseSchema = apiSuccessSchema(assetDtoSchema);
 
 export type AssetSetStatusData = z.infer<typeof assetDtoSchema>;
-export type AssetSetStatusResponse = z.infer<
-  typeof assetSetStatusResponseSchema
->;
+export type AssetSetStatusResponse = z.infer<typeof assetSetStatusResponseSchema>;
 
 export const assetDeleteResponseSchema = apiSuccessSchema(assetDtoSchema);
 

@@ -32,7 +32,7 @@ const DEFAULT_MAX_KEYS = 10_000;
 export const createRateLimiter = (options: RateLimiterOptions): RateLimiter => {
   // 依赖 Map 的插入序即访问序：每次 check 都 delete + set，把 key 顶到表尾，
   // 于是从表头遍历就是「最久未访问优先」的 LRU 顺序。
-  const timestampsByKey = new Map<string, number[]>();
+  const timestampsByKey = new Map<string, Array<number>>();
   const windowMs = options.windowMs;
   const max = options.max;
   const maxKeys = Math.max(options.maxKeys ?? DEFAULT_MAX_KEYS, 1);
@@ -55,9 +55,7 @@ export const createRateLimiter = (options: RateLimiterOptions): RateLimiter => {
     check(key: string): boolean {
       const current = now();
       const cutoff = current - windowMs;
-      const timestamps = (timestampsByKey.get(key) ?? []).filter(
-        (timestamp) => timestamp > cutoff,
-      );
+      const timestamps = (timestampsByKey.get(key) ?? []).filter((timestamp) => timestamp > cutoff);
 
       const allowed = timestamps.length < max;
       if (allowed) timestamps.push(current);

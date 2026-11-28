@@ -1,23 +1,27 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 import { flattenJsxAttrWhitespace } from './vite/flatten-jsx-attr-whitespace.ts';
 import { themeInitScript } from './vite/theme-script-plugin.ts';
 
-const PWA_ICONS: Record<string, true> = {
-  'favicon.ico': true,
-  'pwa-64x64.png': true,
-  'pwa-192x192.png': true,
-  'pwa-512x512.png': true,
-  'maskable-icon-512x512.png': true,
-  'apple-touch-icon-180x180.png': true,
-};
+const JSX_FILE_RE = /\.[jt]sx$/;
+const LEADING_SLASH_RE = /^\//;
+
+const PWA_ICONS = new Set([
+  'favicon.ico',
+  'pwa-64x64.png',
+  'pwa-192x192.png',
+  'pwa-512x512.png',
+  'maskable-icon-512x512.png',
+  'apple-touch-icon-180x180.png',
+]);
 
 const envPath = path.join(process.cwd(), '../../');
 
@@ -35,10 +39,7 @@ export default defineConfig(({ mode }) => {
       ? `http://localhost:${apiPort}`
       : 'https://api.caelum.moe';
 
-  const mainOrigin =
-    mode === 'production'
-      ? 'https://caelum.moe'
-      : `http://localhost:${mainPort}`;
+  const mainOrigin = mode === 'production' ? 'https://caelum.moe' : `http://localhost:${mainPort}`;
 
   return {
     define: {
@@ -55,7 +56,7 @@ export default defineConfig(({ mode }) => {
       themeInitScript(),
       tailwindcss(),
       babel({
-        include: /\.[jt]sx$/,
+        include: JSX_FILE_RE,
         plugins: [flattenJsxAttrWhitespace()],
       }),
       babel({
@@ -89,19 +90,16 @@ export default defineConfig(({ mode }) => {
                 path.join(import.meta.dirname, 'dist', 'index.html'),
                 'utf8',
               );
-              const closure = [
-                ...html.matchAll(/\/assets\/[^"'>]+\.(?:js|css)/g),
-              ].map((m) => m[0].replace(/^\//, ''));
+              const closure = Array.from(html.matchAll(/\/assets\/[^"'>]+\.(?:js|css)/g), (m) =>
+                m[0].replace(LEADING_SLASH_RE, ''),
+              );
               const keep = new Set(['index.html', ...closure]);
               const seen = new Set<string>();
               const manifest = manifestEntries.filter((entry) => {
                 if (seen.has(entry.url)) return false;
                 seen.add(entry.url);
-                if (keep.has(entry.url) || PWA_ICONS[entry.url]) return true;
-                if (
-                  entry.url.startsWith('assets/workbox-window.') &&
-                  entry.url.endsWith('.js')
-                )
+                if (keep.has(entry.url) || PWA_ICONS.has(entry.url)) return true;
+                if (entry.url.startsWith('assets/workbox-window.') && entry.url.endsWith('.js'))
                   return true;
                 return entry.url.endsWith('.woff2');
               });

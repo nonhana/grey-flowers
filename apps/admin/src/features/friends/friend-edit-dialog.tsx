@@ -1,5 +1,4 @@
 import type { FriendAdmin, FriendCreateInput } from '@grey-flowers/contracts';
-
 import { friendCreateInputSchema } from '@grey-flowers/contracts';
 import { useMutation } from '@tanstack/react-query';
 import { ClipboardPaste, TriangleAlert } from 'lucide-react';
@@ -69,9 +68,7 @@ const FriendFormBody = ({
 
   const saveMutation = useMutation({
     mutationFn: (input: FriendCreateInput) =>
-      friend
-        ? apiClient.friends.update(friend.id, input)
-        : apiClient.friends.create(input),
+      friend ? apiClient.friends.update(friend.id, input) : apiClient.friends.create(input),
     onSuccess: async () => {
       onClose();
       await invalidateFriendsAfterMutation();
@@ -80,7 +77,7 @@ const FriendFormBody = ({
     onError: (saveError, input) => {
       setError(
         isApiRequestError(saveError, 'CONFLICT')
-          ? `URL「${input.url ?? ''}」已被其他友链使用。`
+          ? `URL「${input.url}」已被其他友链使用。`
           : isApiRequestError(saveError)
             ? saveError.message
             : '保存失败，请重试。',
@@ -141,11 +138,7 @@ const FriendFormBody = ({
             value={pasteText}
           />
           {pasteError ? (
-            <p
-              className="
-                flex items-start gap-1.5 text-xs/relaxed text-danger-text
-              "
-            >
+            <p className="flex items-start gap-1.5 text-xs/relaxed text-danger-text">
               <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
               {pasteError}
             </p>
@@ -161,18 +154,14 @@ const FriendFormBody = ({
       <TextField
         isRequired
         label="站点名"
-        onChange={(value) =>
-          setForm((current) => ({ ...current, site: value }))
-        }
+        onChange={(value) => setForm((current) => ({ ...current, site: value }))}
         value={form.site}
       />
 
       <TextField
         isRequired
         label="站长"
-        onChange={(value) =>
-          setForm((current) => ({ ...current, owner: value }))
-        }
+        onChange={(value) => setForm((current) => ({ ...current, owner: value }))}
         value={form.owner}
       />
 
@@ -189,9 +178,7 @@ const FriendFormBody = ({
         className="font-mono"
         isRequired
         label="头像 URL"
-        onChange={(value) =>
-          setForm((current) => ({ ...current, image: value }))
-        }
+        onChange={(value) => setForm((current) => ({ ...current, image: value }))}
         placeholder="https://"
         value={form.image}
       />
@@ -199,18 +186,14 @@ const FriendFormBody = ({
       <TextAreaField
         isRequired
         label="描述"
-        onChange={(value) =>
-          setForm((current) => ({ ...current, description: value }))
-        }
+        onChange={(value) => setForm((current) => ({ ...current, description: value }))}
         value={form.description}
       />
 
       <TextField
         className="font-mono"
         label="主题色"
-        onChange={(value) =>
-          setForm((current) => ({ ...current, color: value }))
-        }
+        onChange={(value) => setForm((current) => ({ ...current, color: value }))}
         placeholder="#00BFFF"
         value={form.color}
       />
@@ -219,11 +202,7 @@ const FriendFormBody = ({
 
       <div className="flex justify-end gap-2">
         <Button onPress={onClose}>取消</Button>
-        <Button
-          isLoading={saveMutation.isPending}
-          onPress={() => void save()}
-          tone="solid"
-        >
+        <Button isLoading={saveMutation.isPending} onPress={() => save()} tone="solid">
           {friend ? '保存修改' : '创建'}
         </Button>
       </div>

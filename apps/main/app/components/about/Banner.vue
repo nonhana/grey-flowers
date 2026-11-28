@@ -1,48 +1,50 @@
 <script setup lang="ts">
-const welcomeStr = '你好！欢迎来到这里 👋。'
-const introStr = '我是 non_hana，意为“没有花”，你也可以叫我 hana 🌷'
-const roleStr = '一个正在努力学习中的 NodeJS Developer'
+const welcomeStr = '你好！欢迎来到这里 👋。';
+const introStr = '我是 non_hana，意为“没有花”，你也可以叫我 hana 🌷';
+const roleStr = '一个正在努力学习中的 NodeJS Developer';
 
-const welcomeCharArr = [...welcomeStr]
-const introCharArr = [...introStr]
-const roleCharArr = [...roleStr]
+const splitGraphemes = (text: string) =>
+  Array.from(new Intl.Segmenter('zh', { granularity: 'grapheme' }).segment(text), (s) => s.segment);
 
-const welcomeRef = useTemplateRef('welcomeRef')
-const introRef = useTemplateRef('introRef')
-const roleRef = useTemplateRef('roleRef')
-const SNSRef = useTemplateRef('SNSRef')
+const welcomeCharArr = splitGraphemes(welcomeStr);
+const introCharArr = splitGraphemes(introStr);
+const roleCharArr = splitGraphemes(roleStr);
 
-function animateChildren(children: HTMLCollection): Promise<void> {
-  const childrenArr = [...children] as HTMLElement[]
+const welcomeRef = useTemplateRef<HTMLElement>('welcomeRef');
+const introRef = useTemplateRef<HTMLElement>('introRef');
+const roleRef = useTemplateRef<HTMLElement>('roleRef');
+const SNSRef = useTemplateRef<HTMLElement>('SNSRef');
+
+const animateChildren = (children: HTMLCollection): Promise<void> => {
+  const childrenArr = [...children] as Array<HTMLElement>;
   return new Promise((resolve) => {
     childrenArr.forEach((child, index) => {
       setTimeout(() => {
-        child.style.transition = `all 0.2s`
-        child.style.opacity = '1'
-        child.style.top = '0'
+        child.style.transition = `all 0.2s`;
+        child.style.opacity = '1';
+        child.style.top = '0';
         if (index === children.length - 1) {
-          resolve()
+          resolve();
         }
-      }, index * 40)
-    })
-  })
-}
+      }, index * 40);
+    });
+  });
+};
 
-async function animateParent(ref: Ref<HTMLElement | null>) {
-  if (ref.value) {
-    const children = ref.value.children
-    children && await animateChildren(children)
+const animateParent = async (targetRef: Readonly<Ref<HTMLElement | null>>) => {
+  if (targetRef.value) {
+    await animateChildren(targetRef.value.children);
   }
-}
+};
 
 onMounted(async () => {
-  await animateParent(welcomeRef)
-  await animateParent(introRef)
-  await animateParent(roleRef)
-  await animateParent(SNSRef)
-})
+  await animateParent(welcomeRef);
+  await animateParent(introRef);
+  await animateParent(roleRef);
+  await animateParent(SNSRef);
+});
 
-const SNSList: SNSItem[] = [
+const SNSList: Array<SNSItem> = [
   {
     icon: 'GitHub',
     name: 'GitHub',
@@ -92,7 +94,7 @@ const SNSList: SNSItem[] = [
     iconColor: '#fff',
     to: 'https://y.music.163.com/m/user?id=599663130',
   },
-]
+];
 </script>
 
 <template>
@@ -104,7 +106,8 @@ const SNSList: SNSItem[] = [
           :key="char"
           :data-index="index"
           class="relative top-10 opacity-0"
-        >{{ char }}</span>
+          >{{ char }}</span
+        >
       </p>
       <p ref="introRef" class="m-auto text-center text-xl lg:m-0 lg:text-start">
         <span
@@ -112,7 +115,8 @@ const SNSList: SNSItem[] = [
           :key="char"
           :data-index="index"
           class="relative top-10 opacity-0"
-        >{{ char }}</span>
+          >{{ char }}</span
+        >
       </p>
       <p ref="roleRef" class="m-auto text-center text-base font-code lg:m-0 lg:text-start">
         <span
@@ -120,7 +124,8 @@ const SNSList: SNSItem[] = [
           :key="char"
           :data-index="index"
           class="relative top-10 opacity-0"
-        >{{ char }}</span>
+          >{{ char }}</span
+        >
       </p>
       <div ref="SNSRef" class="m-auto flex flex-wrap justify-center gap-5 lg:m-0 lg:justify-start">
         <div v-for="sns in SNSList" :key="sns.name" class="relative top-10 opacity-0">

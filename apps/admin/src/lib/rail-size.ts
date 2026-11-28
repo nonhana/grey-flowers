@@ -35,10 +35,7 @@ export const resolveRailSize = (
       ? { collapsed: false, width: Math.min(target, RAIL_SIZE.max) }
       : current;
   }
-  const folds =
-    source === 'keyboard'
-      ? target < RAIL_SIZE.min
-      : target <= RAIL_SIZE.collapsed;
+  const folds = source === 'keyboard' ? target < RAIL_SIZE.min : target <= RAIL_SIZE.collapsed;
   if (folds) return { collapsed: true, width: current.width };
   return {
     collapsed: false,

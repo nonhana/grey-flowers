@@ -77,9 +77,7 @@ interface CommentAdminRecord extends Prisma.CommentGetPayload<{
   select: typeof commentAdminSelect;
 }> {}
 
-export const toCommentPublic = (
-  record: CommentPublicRecord,
-): CommentPublic => ({
+export const toCommentPublic = (record: CommentPublicRecord): CommentPublic => ({
   author: record.author,
   content: record.content,
   contentMarkdown: record.contentMarkdown,
@@ -108,7 +106,7 @@ export const toCommentAdmin = (record: CommentAdminRecord): CommentAdmin => ({
 
 /** 管理树：children 按 publishedAt asc（对齐主站），childrenCount 供删除确认披露。 */
 export const toCommentAdminTree = (
-  record: CommentAdminRecord & { children: CommentAdminRecord[] },
+  record: CommentAdminRecord & { children: Array<CommentAdminRecord> },
   childrenCount: number,
 ): CommentAdminTree => ({
   ...toCommentAdmin(record),
@@ -118,7 +116,7 @@ export const toCommentAdminTree = (
 
 /** 公开树：children 按 publishedAt asc（对齐主站）。 */
 export const toCommentPublicTree = (
-  record: CommentPublicRecord & { children: CommentPublicRecord[] },
+  record: CommentPublicRecord & { children: Array<CommentPublicRecord> },
 ): CommentPublicTree => ({
   ...toCommentPublic(record),
   children: record.children.map(toCommentPublic),

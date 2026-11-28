@@ -10,9 +10,7 @@ export interface LinkJsonForm {
   url: string;
 }
 
-export type LinkJsonResult =
-  | { form: LinkJsonForm; ok: true }
-  | { error: string; ok: false };
+export type LinkJsonResult = { form: LinkJsonForm; ok: true } | { error: string; ok: false };
 
 const REQUIRED_KEYS = ['description', 'image', 'owner', 'site', 'url'] as const;
 

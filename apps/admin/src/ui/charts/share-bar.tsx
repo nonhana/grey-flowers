@@ -20,7 +20,7 @@ export const ShareBar = ({
 }: {
   ariaLabel: string;
   format: (value: number) => string;
-  segments: readonly ShareSegment[];
+  segments: ReadonlyArray<ShareSegment>;
 }) => {
   const total = segments.reduce((sum, segment) => sum + segment.value, 0);
   const visible = segments.filter((segment) => segment.value > 0);
@@ -28,11 +28,9 @@ export const ShareBar = ({
 
   return (
     <div className="grid gap-3">
-      <div
-        aria-label={ariaLabel}
-        className="flex h-2.5 w-full overflow-hidden bg-well"
-        role="img"
-      >
+      {/* CSS 分段占比条，无对应原生 <img> 标签 */}
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
+      <div aria-label={ariaLabel} className="flex h-2.5 w-full overflow-hidden bg-well" role="img">
         {visible.map((segment) => (
           <span
             className={shareFillVariants({ tone: segment.tone })}
@@ -52,12 +50,8 @@ export const ShareBar = ({
                 shareFillVariants({ tone: segment.tone }),
               )}
             />
-            <span className="min-w-0 flex-1 truncate text-base text-ink">
-              {segment.label}
-            </span>
-            <span className="font-mono text-base text-ink-strong">
-              {format(segment.value)}
-            </span>
+            <span className="min-w-0 flex-1 truncate text-base text-ink">{segment.label}</span>
+            <span className="font-mono text-base text-ink-strong">{format(segment.value)}</span>
             <span className="w-10 text-right font-mono text-2xs text-ink-dim">
               {total === 0 ? '—' : `${share(segment.value).toFixed(0)}%`}
             </span>

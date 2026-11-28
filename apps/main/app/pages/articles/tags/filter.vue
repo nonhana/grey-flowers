@@ -1,17 +1,17 @@
 <script setup lang="ts">
-const route = useRoute()
+const route = useRoute();
 
-const tag = computed(() => route.query.tag)
+const tag = computed(() => (typeof route.query.tag === 'string' ? route.query.tag : ''));
 
 useHead({
-  title: tag.value as string,
+  title: () => tag.value,
   meta: [
     {
       name: 'description',
-      content: `Here you can find all articles with the ${tag.value} tag`,
+      content: () => `Here you can find all articles with the ${tag.value} tag`,
     },
   ],
-})
+});
 </script>
 
 <template>

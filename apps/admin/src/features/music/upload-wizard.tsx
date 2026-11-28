@@ -1,8 +1,7 @@
-import type * as MusicMetadata from 'music-metadata';
-
 import { musicCreateInputSchema } from '@grey-flowers/contracts';
 import { useNavigate } from '@tanstack/react-router';
 import { FileUp, ImagePlus, Upload } from 'lucide-react';
+import type * as MusicMetadata from 'music-metadata';
 import { useEffect, useRef, useState } from 'react';
 import { Form, ProgressBar } from 'react-aria-components';
 import { toast } from 'sonner';
@@ -54,8 +53,10 @@ const EMPTY_FORM: WizForm = {
   title: '',
 };
 
-const fallbackTitle = (name: string) =>
-  name.replace(/\.[^/.]+$/, '') || '未命名';
+const FILE_EXTENSION_RE = /\.[^/.]+$/;
+const AUDIO_FILENAME_RE = /\.(?:mp3|flac|wav|ogg|aac)$/i;
+
+const fallbackTitle = (name: string) => name.replace(FILE_EXTENSION_RE, '') || '未命名';
 
 // 不随上传页静态加载，改为解析前动态 import；拖入/聚焦 dropzone 时预取以抵消等待
 let parserPromise: Promise<typeof MusicMetadata> | null = null;
@@ -67,9 +68,7 @@ export const UploadWizard = () => {
   const [phase, setPhase] = useState<Phase>('idle');
   const [progress, setProgress] = useState(0);
   const [form, setForm] = useState<WizForm>(EMPTY_FORM);
-  const [embeddedCover, setEmbeddedCover] = useState<EmbeddedCover | null>(
-    null,
-  );
+  const [embeddedCover, setEmbeddedCover] = useState<EmbeddedCover | null>(null);
   const [uploaded, setUploaded] = useState<{
     coverAssetId: number | null;
     sourceAssetId: number | null;
@@ -82,17 +81,16 @@ export const UploadWizard = () => {
   const latestFileRef = useRef<File | null>(null);
 
   // 内嵌封面 objectURL 跟随组件生命周期释放
-  useEffect(() => {
-    return () => {
+  useEffect(
+    () => () => {
       if (embeddedCover) URL.revokeObjectURL(embeddedCover.objectUrl);
-    };
-  }, [embeddedCover]);
+    },
+    [embeddedCover],
+  );
 
   /** 解析唯一一次：发生在客户端（拖入即解析），服务端不再解析媒体 */
   const startWithFile = async (target: File) => {
-    const isAudio =
-      target.type.startsWith('audio/') ||
-      /\.(mp3|flac|wav|ogg|aac)$/i.test(target.name);
+    const isAudio = target.type.startsWith('audio/') || AUDIO_FILENAME_RE.test(target.name);
     if (!isAudio) {
       setError('请选择音频文件。');
       return;
@@ -140,6 +138,7 @@ export const UploadWizard = () => {
           })()
         : null;
 
+      const parsedTitle = common.title?.trim();
       setForm({
         album: common.album ?? '',
         artist: common.artist ?? '',
@@ -149,7 +148,7 @@ export const UploadWizard = () => {
           typeof format.duration === 'number' && format.duration > 0
             ? Math.round(format.duration)
             : 0,
-        title: common.title?.trim() || fallbackTitle(target.name),
+        title: parsedTitle && parsedTitle.length > 0 ? parsedTitle : fallbackTitle(target.name),
       });
       setEmbeddedCover(embedded);
       setPhase('ready');
@@ -160,10 +159,7 @@ export const UploadWizard = () => {
     }
   };
 
-  const canSave =
-    phase === 'ready' &&
-    form.title.trim().length > 0 &&
-    form.cover.trim().length > 0;
+  const canSave = phase === 'ready' && form.title.trim().length > 0 && form.cover.trim().length > 0;
 
   const save = async () => {
     if (!canSave || !file) return;
@@ -213,10 +209,7 @@ export const UploadWizard = () => {
     };
 
     try {
-      const [sourceAsset, pickedCoverAssetId] = await Promise.all([
-        uploadSource(),
-        uploadCover(),
-      ]);
+      const [sourceAsset, pickedCoverAssetId] = await Promise.all([uploadSource(), uploadCover()]);
 
       const coverAssetId = form.coverAssetId ?? pickedCoverAssetId;
 
@@ -227,9 +220,7 @@ export const UploadWizard = () => {
         sourceAssetId: sourceAsset.id,
         title: form.title.trim(),
         // 解析出的内嵌封面或资源库封面走受管资产；否则以外部 URL 为准
-        ...(coverAssetId === null
-          ? { cover: form.cover.trim() }
-          : { coverAssetId }),
+        ...(coverAssetId === null ? { cover: form.cover.trim() } : { coverAssetId }),
       });
 
       if (embeddedCover) URL.revokeObjectURL(embeddedCover.objectUrl);
@@ -261,10 +252,7 @@ export const UploadWizard = () => {
               onFile={(target) => void startWithFile(target)}
               onRejected={() => setError('请选择音频文件。')}
             >
-              <FileUp
-                aria-hidden
-                className="size-4 shrink-0 text-accent-text"
-              />
+              <FileUp aria-hidden className="size-4 shrink-0 text-accent-text" />
               <span className="truncate">
                 {isParsing || saving ? file?.name : '拖入音频文件，或点击选择'}
               </span>
@@ -279,19 +267,12 @@ export const UploadWizard = () => {
           </div>
 
           {saving ? (
-            <ProgressBar
-              aria-label="上传进度"
-              className="grid gap-1.5"
-              value={progress * 100}
-            >
+            <ProgressBar aria-label="上传进度" className="grid gap-1.5" value={progress * 100}>
               {({ percentage }) => (
                 <>
                   <div className="h-1.5 overflow-hidden rounded-full bg-rule">
                     <div
-                      className="
-                        h-full rounded-full bg-accent transition-[width]
-                        duration-150
-                      "
+                      className="h-full rounded-full bg-accent transition-[width] duration-150"
                       style={{ width: `${String(percentage ?? 0)}%` }}
                     />
                   </div>
@@ -319,43 +300,31 @@ export const UploadWizard = () => {
             <TextField
               isRequired
               label="标题"
-              onChange={(value) =>
-                setForm((current) => ({ ...current, title: value }))
-              }
+              onChange={(value) => setForm((current) => ({ ...current, title: value }))}
               placeholder="输入音乐标题"
               value={form.title}
             />
             <TextField
               label="艺术家"
-              onChange={(value) =>
-                setForm((current) => ({ ...current, artist: value }))
-              }
+              onChange={(value) => setForm((current) => ({ ...current, artist: value }))}
               placeholder="输入艺术家名称"
               value={form.artist}
             />
             <TextField
               label="专辑"
-              onChange={(value) =>
-                setForm((current) => ({ ...current, album: value }))
-              }
+              onChange={(value) => setForm((current) => ({ ...current, album: value }))}
               placeholder="输入专辑名称"
               value={form.album}
             />
             <div className="grid gap-2">
               <FieldLabel>时长（已从文件解析）</FieldLabel>
-              <p className="font-mono text-base text-ink">
-                {formatDuration(form.seconds)}
-              </p>
+              <p className="font-mono text-base text-ink">{formatDuration(form.seconds)}</p>
             </div>
 
             <div className="grid gap-2">
               <FieldLabel>封面</FieldLabel>
               {form.cover ? (
-                <div
-                  className="
-                    overflow-hidden rounded-control border border-rule bg-well
-                  "
-                >
+                <div className="overflow-hidden rounded-control border border-rule bg-well">
                   <AssetImage
                     alt="封面预览"
                     className="aspect-video w-full object-cover"
@@ -363,9 +332,7 @@ export const UploadWizard = () => {
                   />
                 </div>
               ) : (
-                <Alert tone="warn">
-                  这个文件没有内嵌封面。请上传一张封面后才能保存。
-                </Alert>
+                <Alert tone="warn">这个文件没有内嵌封面。请上传一张封面后才能保存。</Alert>
               )}
               <Button
                 icon={<ImagePlus aria-hidden />}

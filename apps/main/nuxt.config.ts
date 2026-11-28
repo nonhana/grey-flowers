@@ -1,11 +1,11 @@
-import process from 'node:process'
-import { seoData } from './shared/data/meta'
+import process from 'node:process';
 
-const mainPort = Number.parseInt(process.env.MAIN_PORT ?? '2410')
-const apiPort = Number.parseInt(process.env.API_PORT ?? '2408')
-const apiOrigin = process.env.NODE_ENV === 'production'
-  ? 'https://api.caelum.moe'
-  : `http://localhost:${apiPort}`
+import { seoData } from './shared/data/meta';
+
+const mainPort = Number.parseInt(process.env.MAIN_PORT ?? '2410');
+const apiPort = Number.parseInt(process.env.API_PORT ?? '2408');
+const apiOrigin =
+  process.env.NODE_ENV === 'production' ? 'https://api.caelum.moe' : `http://localhost:${apiPort}`;
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -32,12 +32,10 @@ export default defineNuxtConfig({
     // /links 每请求 SSR 现取 DB（友链/作品）；预渲染会把数据烤死在构建时
     '/links': { prerender: false },
   },
-  nitro: {
-    prerender: {
-      crawlLinks: true,
-      ignore: ['/_ipx/'],
-      routes: ['/', '/rss.xml'],
-    },
+  prerender: {
+    crawlLinks: true,
+    ignore: ['/_ipx/'],
+    routes: ['/', '/rss.xml'],
   },
   mdc: {
     highlight: {
@@ -80,12 +78,7 @@ export default defineNuxtConfig({
     },
   },
   image: {
-    domains: [
-      'blog-r2.caelum.moe',
-      'picgo-r2.caelum.moe',
-      'static-r2.caelum.moe',
-      'weavatar.com',
-    ],
+    domains: ['blog-r2.caelum.moe', 'picgo-r2.caelum.moe', 'static-r2.caelum.moe', 'weavatar.com'],
     quality: 78,
     format: ['avif', 'webp'],
     presets: {
@@ -111,6 +104,30 @@ export default defineNuxtConfig({
   },
   typescript: {
     strict: true,
+    tsConfig: {
+      compilerOptions: {
+        noUnusedLocals: true,
+      },
+    },
+    serverTsConfig: {
+      compilerOptions: {
+        noUnusedLocals: true,
+      },
+    },
+    sharedTsConfig: {
+      compilerOptions: {
+        noUnusedLocals: true,
+      },
+    },
+    nodeTsConfig: {
+      compilerOptions: {
+        noUnusedLocals: true,
+      },
+    },
+  },
+  vize: {
+    compiler: true,
+    lint: false,
   },
   colorMode: {
     classSuffix: '',
@@ -141,6 +158,8 @@ export default defineNuxtConfig({
     '@pinia/nuxt',
     'pinia-plugin-persistedstate/nuxt',
     '@unocss/nuxt',
+    // @vizejs/nuxt 必须放在最后，确保其 components:extend 在 @nuxt/image 等模块替换内置 stub 后注册
+    '@vizejs/nuxt',
   ],
   fonts: {
     provider: 'google',
@@ -171,4 +190,4 @@ export default defineNuxtConfig({
   linkChecker: { enabled: false }, // 中文网站无需检查链接
   sitemap: { zeroRuntime: true },
   compatibilityDate: '2024-10-05',
-})
+});

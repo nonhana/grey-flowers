@@ -22,21 +22,14 @@ export interface ReplyTarget {
 }
 
 /** 单次打开会话内的表单：content 每次打开都从空白开始 */
-const ReplyForm = ({
-  onSent,
-  target,
-}: {
-  onSent: () => void;
-  target: ReplyTarget;
-}) => {
+const ReplyForm = ({ onSent, target }: { onSent: () => void; target: ReplyTarget }) => {
   const [content, setContent] = useState('');
   const [error, setError] = useState<string | null>(null);
   // sent 态：成功到卸载之间的退出动画窗口里提交与取消都禁用——成功瞬间连点发不出第二条回复
   const [sent, setSent] = useState(false);
 
   const sendMutation = useMutation({
-    mutationFn: (body: string) =>
-      apiClient.comments.reply(target.id, { content: body }),
+    mutationFn: (body: string) => apiClient.comments.reply(target.id, { content: body }),
     onSuccess: async () => {
       setSent(true);
       onSent();
@@ -63,13 +56,13 @@ const ReplyForm = ({
       className="grid gap-4"
       onSubmit={(event) => {
         event.preventDefault();
-        void send();
+        send();
       }}
     >
       <blockquote
         className="
-          line-clamp-3 rounded-control border-l-2 border-accent-rule bg-well
-          px-3 py-2 text-sm text-ink-dim
+          line-clamp-3 rounded-control border-l-2 border-accent-rule bg-well px-3 py-2 text-sm
+          text-ink-dim
         "
       >
         {target.content}
@@ -87,19 +80,10 @@ const ReplyForm = ({
       {error ? <Alert>{error}</Alert> : null}
 
       <div className="flex justify-end gap-2">
-        <Button
-          isDisabled={sent || sendMutation.isPending}
-          onPress={onSent}
-          type="button"
-        >
+        <Button isDisabled={sent || sendMutation.isPending} onPress={onSent} type="button">
           取消
         </Button>
-        <Button
-          isDisabled={sent}
-          isLoading={sendMutation.isPending}
-          tone="solid"
-          type="submit"
-        >
+        <Button isDisabled={sent} isLoading={sendMutation.isPending} tone="solid" type="submit">
           发送回复
         </Button>
       </div>
@@ -119,26 +103,24 @@ export const ReplyDialog = ({
   open: boolean;
   session: number;
   target: ReplyTarget | null;
-}) => {
-  return (
-    <AppDialog
-      isOpen={open}
-      onExited={onExited}
-      onOpenChange={(nextOpen) => {
-        if (!nextOpen) onClose();
-      }}
-      size="md"
-      title={target ? `回复 ${target.username}` : '回复'}
-    >
-      {target ? (
-        <ReplyForm
-          key={session}
-          onSent={() => {
-            onClose();
-          }}
-          target={target}
-        />
-      ) : null}
-    </AppDialog>
-  );
-};
+}) => (
+  <AppDialog
+    isOpen={open}
+    onExited={onExited}
+    onOpenChange={(nextOpen) => {
+      if (!nextOpen) onClose();
+    }}
+    size="md"
+    title={target ? `回复 ${target.username}` : '回复'}
+  >
+    {target ? (
+      <ReplyForm
+        key={session}
+        onSent={() => {
+          onClose();
+        }}
+        target={target}
+      />
+    ) : null}
+  </AppDialog>
+);

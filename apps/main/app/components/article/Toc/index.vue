@@ -1,79 +1,80 @@
 <script setup lang="ts">
-import type { Toc, TocLink } from '@nuxtjs/mdc'
-import { FileText, List } from '@lucide/vue'
+import { FileText, List } from '@lucide/vue';
+import type { Toc, TocLink } from '@nuxtjs/mdc';
 
-const props = defineProps<{ toc: Toc }>()
+const props = defineProps<{ toc: Toc }>();
 
-const links = props.toc.links || []
+const links = props.toc.links;
 const linkIds = computed(() => {
-  const result: string[] = []
-  const collectIds = (links: TocLink[]) => {
-    links.forEach((link) => {
-      result.push(link.id)
+  const result: Array<string> = [];
+  const collectIds = (tocLinks: Array<TocLink>) => {
+    tocLinks.forEach((link) => {
+      result.push(link.id);
       if (link.children) {
-        collectIds(link.children)
+        collectIds(link.children);
       }
-    })
-  }
-  collectIds(links)
-  return result
-})
+    });
+  };
+  collectIds(links);
+  return result;
+});
 
-const route = useRoute()
-const { hash } = toRefs(route)
+const route = useRoute();
+const { hash } = toRefs(route);
 
-const activatedId = ref('')
-const activatedIdLock = ref(false)
+const activatedId = ref('');
+const activatedIdLock = ref(false);
 
 const debouncedScrollIntoView = useDebounceFn((id: string) => {
-  const targetItem = document.getElementById(`toc-${id}`)
-  targetItem && targetItem.scrollIntoView({ behavior: 'smooth' })
-}, 100)
+  const targetItem = document.getElementById(`toc-${id}`);
+  targetItem?.scrollIntoView({ behavior: 'smooth' });
+}, 100);
 
 watch(activatedId, (newV) => {
-  if (!newV)
-    return
-  debouncedScrollIntoView(newV)
-})
+  if (!newV) return;
+  void debouncedScrollIntoView(newV);
+});
 
-let linkObserver: IntersectionObserver | null = null
+let linkObserver: IntersectionObserver | null = null;
 
 onMounted(() => {
-  activatedId.value = hash.value.slice(1)
-  linkObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        if (activatedIdLock.value)
-          return
-        activatedId.value = entry.target.id
-      }
-    })
-  }, {
-    rootMargin: '0% 0% -80% 0%',
-  })
+  activatedId.value = hash.value.slice(1);
+  linkObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          if (activatedIdLock.value) return;
+          activatedId.value = entry.target.id;
+        }
+      });
+    },
+    {
+      rootMargin: '0% 0% -80% 0%',
+    },
+  );
 
   linkIds.value.forEach((id) => {
-    const element = document.getElementById(id)
+    const element = document.getElementById(id);
     if (element) {
-      linkObserver && linkObserver.observe(element)
+      linkObserver?.observe(element);
     }
-  })
-})
+  });
+});
 
 onUnmounted(() => {
-  linkObserver && linkObserver.disconnect()
-})
+  linkObserver?.disconnect();
+});
 
 watch(hash, (newHash, _, onCleanup) => {
-  activatedIdLock.value = true
-  activatedId.value = newHash.slice(1)
+  activatedIdLock.value = true;
+  activatedId.value = newHash.slice(1);
   const timeout = setTimeout(() => {
-    activatedIdLock.value = false
-  }, 1000)
+    activatedIdLock.value = false;
+  }, 1000);
   onCleanup(() => {
-    clearTimeout(timeout)
-  })
-})
+    clearTimeout(timeout);
+  });
+});
 </script>
 
 <template>
@@ -82,9 +83,9 @@ watch(hash, (newHash, _, onCleanup) => {
       <List />
       <span>文章目录</span>
     </div>
-    <hr class="my-2 border-text dark:border-hana-white-700">
+    <hr class="my-2 border-text dark:border-hana-white-700" />
     <div v-if="links.length > 0" class="max-h-60 flex flex-col gap-1 overflow-auto">
-      <ArticleTocItem v-for="link in links" :key="link.id" :link="link" :activated-id="activatedId" />
+      <ArticleTocItem v-for="link in links" :key="link.id" :link :activated-id />
     </div>
     <div v-else class="flex flex-col items-center gap-2 py-4 text-text dark:text-hana-white-700">
       <FileText :size="32" />

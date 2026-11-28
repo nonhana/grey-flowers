@@ -25,8 +25,7 @@ const buildPageItems = (
 
 const PAGE_BUTTON =
   'inline-flex h-8 min-w-8 items-center justify-center rounded-control border font-mono text-xs leading-none transition-colors duration-150 disabled:opacity-45 disabled:hover:bg-transparent';
-const PAGE_CURRENT =
-  'border-accent-rule bg-accent-wash text-accent-text font-medium';
+const PAGE_CURRENT = 'border-accent-rule bg-accent-wash text-accent-text font-medium';
 const PAGE_IDLE =
   'border-edge bg-case-raised text-ink-dim hover:not-disabled:bg-accent-wash hover:not-disabled:text-accent-text';
 
@@ -50,7 +49,7 @@ export const Paginator = ({
   total,
   unit = '条',
   siblings = 1,
-  isBusy,
+  isBusy = false,
   className,
 }: PaginatorProps) => {
   if (totalPages <= 1) return null;
@@ -92,9 +91,7 @@ export const Paginator = ({
           item === 'gap-l' || item === 'gap-r' ? (
             <span
               aria-hidden
-              className="
-                h-8 w-5 text-center font-mono text-xs/8 text-ink-dim select-none
-              "
+              className="h-8 w-5 text-center font-mono text-xs/8 text-ink-dim select-none"
               key={item}
             >
               …
@@ -103,10 +100,7 @@ export const Paginator = ({
             <AriaButton
               aria-current={item === current ? 'page' : undefined}
               aria-label={`第 ${item} 页`}
-              className={cn(
-                PAGE_BUTTON,
-                item === current ? PAGE_CURRENT : PAGE_IDLE,
-              )}
+              className={cn(PAGE_BUTTON, item === current ? PAGE_CURRENT : PAGE_IDLE)}
               key={item}
               isDisabled={isBusy}
               onPress={() => onChange(item)}

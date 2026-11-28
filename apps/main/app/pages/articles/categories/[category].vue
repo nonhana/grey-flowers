@@ -1,7 +1,7 @@
 <script setup lang="ts">
-const route = useRoute()
+const route = useRoute();
 
-const category = computed(() => route.path.split('/').pop())
+const category = computed(() => route.path.split('/').pop());
 
 useHead({
   title: category.value,
@@ -11,7 +11,7 @@ useHead({
       content: `Here you can find all articles classified under ${category.value}`,
     },
   ],
-})
+});
 </script>
 
 <template>

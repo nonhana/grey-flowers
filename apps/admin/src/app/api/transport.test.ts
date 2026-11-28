@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createTransport } from './transport';
+
 const kyHandlers = vi.hoisted(() => ({
   get: vi.fn<(path: string, options?: unknown) => Promise<unknown>>(),
   post: vi.fn<(path: string, options?: unknown) => Promise<unknown>>(),
@@ -7,13 +9,11 @@ const kyHandlers = vi.hoisted(() => ({
   delete: vi.fn<(path: string, options?: unknown) => Promise<unknown>>(),
 }));
 
-const delayModule = vi.hoisted(() => ({ readApiDelayMs: vi.fn(() => 0) }));
+const delayModule = vi.hoisted(() => ({ readApiDelayMs: vi.fn<() => number>(() => 0) }));
 
-vi.mock('ky', () => ({ default: { create: vi.fn(() => kyHandlers) } }));
+vi.mock('ky', () => ({ default: { create: vi.fn<() => typeof kyHandlers>(() => kyHandlers) } }));
 
 vi.mock('./delay', () => delayModule);
-
-import { createTransport } from './transport';
 
 const okResponse = (body: unknown) => ({
   json: () => Promise.resolve(body),

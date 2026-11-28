@@ -121,11 +121,7 @@ export type CommentAdminTree = z.infer<typeof commentAdminTreeSchema>;
 export const commentCreateInputSchema = z
   .object({
     path: z.string().min(1, 'path 不能为空').max(300),
-    content: z
-      .string()
-      .trim()
-      .min(1, '评论内容不能为空')
-      .max(2048, '评论内容不能超过 2048 字'),
+    content: z.string().trim().min(1, '评论内容不能为空').max(2048, '评论内容不能超过 2048 字'),
     parentId: positiveIntSchema.optional(),
     replyToUserId: positiveIntSchema.optional(),
     replyToCommentId: positiveIntSchema.optional(),
@@ -136,11 +132,7 @@ export type CommentCreateInput = z.infer<typeof commentCreateInputSchema>;
 
 export const commentReplyInputSchema = z
   .object({
-    content: z
-      .string()
-      .trim()
-      .min(1, '回复内容不能为空')
-      .max(2048, '回复内容不能超过 2048 字'),
+    content: z.string().trim().min(1, '回复内容不能为空').max(2048, '回复内容不能超过 2048 字'),
   })
   .strict();
 
@@ -155,9 +147,7 @@ export const commentsBatchDeleteInputSchema = z
   })
   .strict();
 
-export type CommentsBatchDeleteInput = z.infer<
-  typeof commentsBatchDeleteInputSchema
->;
+export type CommentsBatchDeleteInput = z.infer<typeof commentsBatchDeleteInputSchema>;
 
 export const commentDeleteResultSchema = z
   .object({
@@ -196,9 +186,7 @@ export const commentListDataSchema = z
 
 export type CommentListData = z.infer<typeof commentListDataSchema>;
 
-export const commentListResponseSchema = apiSuccessSchema(
-  commentListDataSchema,
-);
+export const commentListResponseSchema = apiSuccessSchema(commentListDataSchema);
 
 export type CommentListResponse = z.infer<typeof commentListResponseSchema>;
 
@@ -206,9 +194,7 @@ export const commentAdminResponseSchema = apiSuccessSchema(commentAdminSchema);
 
 export type CommentAdminResponse = z.infer<typeof commentAdminResponseSchema>;
 
-export const commentDeleteResponseSchema = apiSuccessSchema(
-  commentDeleteResultSchema,
-);
+export const commentDeleteResponseSchema = apiSuccessSchema(commentDeleteResultSchema);
 
 export type CommentDeleteResponse = z.infer<typeof commentDeleteResponseSchema>;
 
@@ -229,35 +215,24 @@ export const commentPublicListQuerySchema = z
   })
   .strict();
 
-export type CommentPublicListQuery = z.infer<
-  typeof commentPublicListQuerySchema
->;
+export type CommentPublicListQuery = z.infer<typeof commentPublicListQuerySchema>;
 
-export const commentPublicListResponseSchema = apiSuccessSchema(
-  z.array(commentPublicTreeSchema),
-);
+export const commentPublicListResponseSchema = apiSuccessSchema(z.array(commentPublicTreeSchema));
 
-export type CommentPublicListResponse = z.infer<
-  typeof commentPublicListResponseSchema
->;
+export type CommentPublicListResponse = z.infer<typeof commentPublicListResponseSchema>;
 
 export const commentCountResponseSchema = apiSuccessSchema(commentCountSchema);
 
 export type CommentCountResponse = z.infer<typeof commentCountResponseSchema>;
 
-export const commentPublicResponseSchema =
-  apiSuccessSchema(commentPublicSchema);
+export const commentPublicResponseSchema = apiSuccessSchema(commentPublicSchema);
 
 export type CommentPublicResponse = z.infer<typeof commentPublicResponseSchema>;
 
-export const commentMeResponseSchema = apiSuccessSchema(
-  z.array(commentPublicSchema),
-);
+export const commentMeResponseSchema = apiSuccessSchema(z.array(commentPublicSchema));
 
 export type CommentMeResponse = z.infer<typeof commentMeResponseSchema>;
 
-export const commentMeTreeResponseSchema = apiSuccessSchema(
-  z.array(commentPublicTreeSchema),
-);
+export const commentMeTreeResponseSchema = apiSuccessSchema(z.array(commentPublicTreeSchema));
 
 export type CommentMeTreeResponse = z.infer<typeof commentMeTreeResponseSchema>;

@@ -1,12 +1,6 @@
 import type { CommentAdmin, CommentAdminTree } from '@grey-flowers/contracts';
-
 import { cn } from 'cn';
-import {
-  ExternalLink,
-  MessageSquareReply,
-  MessageSquareText,
-  Trash2,
-} from 'lucide-react';
+import { ExternalLink, MessageSquareReply, MessageSquareText, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { formatDateTime } from '@/lib/format';
@@ -28,19 +22,10 @@ export const CommentBody = ({
     onReply: () => void;
     onDelete: () => void;
   };
-  author: Pick<
-    CommentAdmin['author'],
-    'avatar' | 'email' | 'role' | 'username'
-  >;
+  author: Pick<CommentAdmin['author'], 'avatar' | 'email' | 'role' | 'username'>;
   comment: Pick<
     CommentAdmin,
-    | 'content'
-    | 'editedAt'
-    | 'id'
-    | 'path'
-    | 'publishedAt'
-    | 'replyToComment'
-    | 'replyToUser'
+    'content' | 'editedAt' | 'id' | 'path' | 'publishedAt' | 'replyToComment' | 'replyToUser'
   >;
   isChild?: boolean;
 }) => {
@@ -55,29 +40,19 @@ export const CommentBody = ({
             isChild && 'size-5',
           )}
         >
-          <AssetImage
-            alt=""
-            className="size-full object-cover"
-            src={author.avatar}
-          />
+          <AssetImage alt="" className="size-full object-cover" src={author.avatar} />
         </span>
-        <span className="truncate text-base text-ink-strong">
-          {author.username}
-        </span>
+        <span className="truncate text-base text-ink-strong">{author.username}</span>
         {author.role === 'ADMIN' ? (
           <span
             className="
-              shrink-0 rounded-sm border border-accent-rule px-1 font-mono
-              text-2xs text-accent-text
+              shrink-0 rounded-sm border border-accent-rule px-1 font-mono text-2xs text-accent-text
             "
           >
             ADMIN
           </span>
         ) : null}
-        <span
-          className="truncate font-mono text-2xs text-ink-dim"
-          title={author.email}
-        >
+        <span className="truncate font-mono text-2xs text-ink-dim" title={author.email}>
           {author.email}
         </span>
         <span className="ml-auto shrink-0 font-mono text-2xs text-ink-dim">
@@ -86,17 +61,13 @@ export const CommentBody = ({
       </div>
 
       <MetaLine className="mt-1.5">
-        <span
-          className="max-w-56 truncate font-mono text-2xs text-ink-dim"
-          title={comment.path}
-        >
+        <span className="max-w-56 truncate font-mono text-2xs text-ink-dim" title={comment.path}>
           {comment.path}
         </span>
         <a
           aria-label="在访客页打开"
           className="
-            inline-flex items-center gap-0.5 font-mono text-2xs text-ink-dim
-            transition-colors
+            inline-flex items-center gap-0.5 font-mono text-2xs text-ink-dim transition-colors
             hover:text-accent-text
           "
           href={commentPageUrl(comment.path)}
@@ -108,21 +79,11 @@ export const CommentBody = ({
       </MetaLine>
 
       {comment.replyToComment ? (
-        <p
-          className="
-            mt-2 line-clamp-2 rounded-control bg-well px-2.5 py-1.5 text-xs
-            text-ink-dim
-          "
-        >
-          回复了 {comment.replyToUser?.username ?? '用户'}：
-          {comment.replyToComment.content}
+        <p className="mt-2 line-clamp-2 rounded-control bg-well px-2.5 py-1.5 text-xs text-ink-dim">
+          回复了 {comment.replyToUser?.username ?? '用户'}：{comment.replyToComment.content}
         </p>
       ) : comment.replyToUser ? (
-        <p
-          className="
-            mt-2 rounded-control bg-well px-2.5 py-1.5 text-xs text-ink-dim
-          "
-        >
+        <p className="mt-2 rounded-control bg-well px-2.5 py-1.5 text-xs text-ink-dim">
           回复了 {comment.replyToUser.username}
         </p>
       ) : null}
@@ -199,10 +160,7 @@ export const CommentCard = ({
 }) => (
   <article
     className={cn(
-      `
-        grid gap-3 rounded-panel border border-rule bg-case-raised p-4
-        transition-colors
-      `,
+      `grid gap-3 rounded-panel border border-rule bg-case-raised p-4 transition-colors`,
       selected && 'border-accent-rule',
     )}
   >
@@ -245,19 +203,14 @@ export const CommentCard = ({
 
     {comment.childrenCount > 0 ? (
       <MetaLine className="border-t border-rule pt-2">
-        <span className="font-mono text-2xs text-ink-dim">
-          {comment.childrenCount} 条回复
-        </span>
+        <span className="font-mono text-2xs text-ink-dim">{comment.childrenCount} 条回复</span>
       </MetaLine>
     ) : null}
   </article>
 );
 
 export const CommentCardSkeleton = () => (
-  <article
-    aria-hidden
-    className="grid gap-3 rounded-panel border border-rule bg-case-raised p-4"
-  >
+  <article aria-hidden className="grid gap-3 rounded-panel border border-rule bg-case-raised p-4">
     <div className="flex items-start gap-3">
       <Skeleton className="mt-1 size-4.5 shrink-0 rounded-sm" />
       <div className="min-w-0 flex-1">

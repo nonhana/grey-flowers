@@ -1,4 +1,4 @@
-import { type ApiErrorCode, type ApiFailure } from '@grey-flowers/contracts';
+import type { ApiErrorCode, ApiFailure } from '@grey-flowers/contracts';
 
 export class ApiRequestError extends Error {
   readonly code: ApiErrorCode;
@@ -31,21 +31,13 @@ export class ApiResponseError extends Error {
   }
 }
 
-export const isApiRequestError = (
-  error: unknown,
-  code?: ApiErrorCode,
-): error is ApiRequestError => {
-  return (
-    error instanceof ApiRequestError &&
-    (code === undefined || error.code === code)
-  );
-};
+export const isApiRequestError = (error: unknown, code?: ApiErrorCode): error is ApiRequestError =>
+  error instanceof ApiRequestError && (code === undefined || error.code === code);
 
 export const isApiNetworkError = (error: unknown): error is ApiNetworkError =>
   error instanceof ApiNetworkError;
 
-export const abortError = () =>
-  new DOMException('The operation was aborted.', 'AbortError');
+export const abortError = () => new DOMException('The operation was aborted.', 'AbortError');
 
 export const isAbortError = (error: unknown): boolean =>
   error instanceof Error && error.name === 'AbortError';

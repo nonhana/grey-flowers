@@ -1,8 +1,8 @@
-import {
-  createRestrictedMarkdown,
-  type RestrictedMarkdownFailure,
-  type RestrictedMarkdownPayload,
+import type {
+  RestrictedMarkdownFailure,
+  RestrictedMarkdownPayload,
 } from '@/lib/restricted-markdown';
+import { createRestrictedMarkdown } from '@/lib/restricted-markdown';
 
 export type ActivityMarkdownPayload = RestrictedMarkdownPayload;
 
@@ -17,15 +17,12 @@ const activityMarkdown = createRestrictedMarkdown({
   validatorKey: 'activity-markdown-validator',
 });
 
-export const shouldSkipActivityMarkdown = (content: string) =>
-  content.trim().length === 0;
+export const shouldSkipActivityMarkdown = (content: string) => content.trim().length === 0;
 
-export async function parseActivityMarkdown(
-  content: string,
-): Promise<ActivityMarkdownParseRes> {
+export const parseActivityMarkdown = async (content: string): Promise<ActivityMarkdownParseRes> => {
   if (shouldSkipActivityMarkdown(content)) {
     return { success: true, payload: null };
   }
 
   return activityMarkdown.parse(content);
-}
+};

@@ -4,14 +4,11 @@ import { pathToFileURL } from 'node:url';
 export const isLocalDatabaseUrl = (url: string | undefined): boolean => {
   if (!url) return false;
   const hostname = new URL(url).hostname;
-  return (
-    hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1'
-  );
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
 };
 
 const invokedDirectly =
-  process.argv[1] !== undefined &&
-  import.meta.url === pathToFileURL(process.argv[1]).href;
+  process.argv.length > 1 && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (invokedDirectly) {
   const url = process.env.HANA_DATABASE_URL;

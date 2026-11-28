@@ -1,19 +1,26 @@
 <script setup lang="ts">
-import type { LinkCardProps } from '#shared/types/link'
+import type { LinkCardProps } from '#shared/types/link';
 
-const props = defineProps<LinkCardProps & { index: number }>()
+const props = defineProps<LinkCardProps & { index: number }>();
 
-const opacity = ref(0)
-const top = ref('10px')
-const fallbackText = computed(() => props.site.charAt(0).toUpperCase() || '?')
+const opacity = ref(0);
+const top = ref('10px');
+const fallbackText = computed(() => props.site.charAt(0).toUpperCase() || '?');
 
 onMounted(() => {
-  floatAnimation(opacity, top)
-})
+  floatAnimation(opacity, top);
+});
 </script>
 
 <template>
-  <div class="relative" :style="{ transition: `all 0.2s ${props.index * 0.1}s`, opacity, transform: `translateY(${top})` }">
+  <div
+    class="relative"
+    :style="{
+      transition: `all 0.2s ${props.index * 0.1}s`,
+      opacity,
+      transform: `translateY(${top})`,
+    }"
+  >
     <NuxtLink
       :to="props.url"
       :aria-label="`${props.owner}的个人网站`"
@@ -26,7 +33,7 @@ onMounted(() => {
         :alt="`${props.site}_logo`"
         :width="64"
         :height="64"
-        :fallback-text="fallbackText"
+        :fallback-text
         class="shrink-0"
       />
       <div class="h-16 flex flex-col">

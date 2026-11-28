@@ -1,51 +1,54 @@
 <script setup lang="ts">
 const props = defineProps<{
   category: {
-    id: number
-    name: string
-    cover: string | null
-    articleCount: number
-  }
-  index: number
-}>()
+    id: number;
+    name: string;
+    cover: string | null;
+    articleCount: number;
+  };
+  index: number;
+}>();
 
 const { data } = await useFetch('/api/articles/list', {
   query: { category: props.category.name, page: 1, pageSize: 6 },
-})
+});
 
-const articleData = computed(() => data.value
-  ? data.value.payload
-  : [])
+const articleData = computed(() => (data.value ? data.value.payload : []));
 
-const isFlipped = ref(false)
+const isFlipped = ref(false);
 
-const opacity = ref(0)
-const top = ref('10px')
+const opacity = ref(0);
+const top = ref('10px');
 
 onMounted(() => {
-  floatAnimation(opacity, top)
-})
+  floatAnimation(opacity, top);
+});
 
-const categoryPath = computed(() =>
-  `/articles/categories/${flatStr(props.category.name)}`,
-)
+const categoryPath = computed(() => `/articles/categories/${flatStr(props.category.name)}`);
 </script>
 
 <template>
-  <div
+  <article
     class="relative h-56 perspective-10"
     :style="{ transition: `all 0.2s ${index * 0.1}s`, opacity, transform: `translateY(${top})` }"
-    @mouseenter="isFlipped = true"
-    @mouseleave="isFlipped = false"
   >
     <div
+      role="presentation"
       class="relative size-full transition-transform duration-700 transform-style-3d"
       :class="{ 'rotate-y-180': isFlipped }"
+      @mouseenter="isFlipped = true"
+      @mouseleave="isFlipped = false"
+      @focusin="isFlipped = true"
+      @focusout="isFlipped = false"
     >
       <div
         class="backface-hidden absolute inset-0 flex items-center justify-center rounded-lg text-xl text-white font-bold"
       >
-        <NuxtImg :src="category.cover || ''" :alt="category.name" class="absolute size-full rounded-lg object-cover -z-10" />
+        <NuxtImg
+          :src="category.cover || ''"
+          :alt="category.name"
+          class="absolute size-full rounded-lg object-cover -z-10"
+        />
         <span class="relative select-none">{{ category.name }}</span>
       </div>
       <div
@@ -54,7 +57,14 @@ const categoryPath = computed(() =>
         <div class="relative size-full">
           <header class="w-fit flex items-center gap-1 text-text dark:text-hana-white-700">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
-              <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+              />
             </svg>
             <NuxtLink
               class="with-underline leading-5 hover:text-hana-blue dark:hover:text-hana-blue-200"
@@ -79,10 +89,18 @@ const categoryPath = computed(() =>
               </span>
             </NuxtLink>
           </main>
-          <footer class="absolute bottom-0 left-0 w-full flex justify-between text-text dark:text-hana-white-700">
+          <footer
+            class="absolute bottom-0 left-0 w-full flex justify-between text-text dark:text-hana-white-700"
+          >
             <div class="flex items-center gap-1">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
-                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                <g
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                >
                   <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
                   <path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8m8 4H8m8 4H8" />
                 </g>
@@ -100,5 +118,5 @@ const categoryPath = computed(() =>
         </div>
       </div>
     </div>
-  </div>
+  </article>
 </template>

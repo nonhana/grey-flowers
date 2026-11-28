@@ -22,20 +22,20 @@
 
 ## 一、决策记录（本切片定案，2026-08-06 与 Hana 讨论锁定）
 
-| 决策点 | 决定 | 理由 / 备注 |
-| --- | --- | --- |
-| schema 迁移 | **不需要**。四组关键 FK 行为已由既有迁移核实（§四 表格）：`Session.userId → Cascade`、`Comment_authorId → Restrict`、`Comment_replyToUserId → SetNull`、`UserMessage_receiverId → Restrict`；子评论级联（`Comment_parentId → Cascade`）、被回复评论引用（`Comment_replyToCommentId → SetNull`）、消息级联（`UserMessage.commentId → Cascade`）也已就绪 | 删除/修改关联由 API 删除事务显式处理（与旧后台同思路）；被删用户的 `replyToUserId` 引用由 DB 层自动 `SET NULL`，**不需要**手工 `updateMany` 清理 |
-| 角色变更 seam | auth 模块导出可纳入外层事务的角色原语 `applyRoleChange(userId, role, tx?)`（更新角色 + 同事务 `ROLE_CHANGED` 撤销该用户全部 active Session）；`modules/users` 经构造注入 `AuthService` 调用；`promoteToAdmin`（CLI）改为复用该原语 | 认证设计明文强制：角色变更必须归身份模块、不能自行 `update User.role`；profile 字段与角色变更可同事务提交，保证原子 |
-| 删除有资产/快照的用户 | `CONFLICT`（409）拒绝并披露 `Asset.createdById` / `ArticleSnapshot.createdById` 的 Restrict 引用计数；**不做**软删除 | 资产有独立生命周期（切片 1），越权随用户删除违反资源边界；软删除需加 `deletedAt` + 全局过滤，改动面大且超需求 |
-| 自我保护 | `/users/:id` 的 `PATCH` 与 `DELETE` 当 `id === principal.userId` → `AUTH_FORBIDDEN`（「请通过个人资料接口修改自己的信息」） | 自我资料/密码编辑已由 `PATCH /auth/me` 覆盖；禁止目标为本人可防「自降角色 → 本人会话被 `ROLE_CHANGED` 撤销 → 请求半途失效」的自锁路径，也避免同一能力双路径 |
-| 管理编辑字段 | `{ username?, email?, site?: string\|null, role? }`；**avatar 不可管理端编辑**（系统头像由注册邮箱 weavatar 派生，`/auth/me` 也不允许改 avatar，保持一致）；邮箱变更**不**重构头像 | 与 `/auth/me` 现行为一致；管理端不设密码字段（密码属自助） |
-| 角色变更副作用 | 任何角色变更（提升或降级）都撤销该用户全部 active Session（`ROLE_CHANGED`）；角色未变则不撤销 | 对齐认证设计会话状态迁移表；编辑对话框对 role 变更给提示 |
-| 删除披露升级 | `DELETE /users/:id` 返回 `{ deleted, cascade }`：`deleted` = 实际删除评论总数（含级联子树），`cascade` = 其中非本人作者的级联子评论数 | 旧后端只披露「及其 N 条评论」（仅本人 authored 数）；升级为切片 5 的 `{ deleted, cascade }` 披露哲学 |
-| 评论历史投影 | 详情评论历史条目**复用** `commentAdminSchema`（切片 5），不另造精简投影 | 零新评论契约、跨 feature 一致性；历史都是本人评论，author 冗余无害 |
-| 错误码 | **不新增**：`NOT_FOUND`（用户不存在）、`CONFLICT`（用户名/邮箱占用、删 ADMIN、删有资产/快照用户）、`AUTH_FORBIDDEN`（非管理、目标为本人） | 与切片 5「无新增错误码」纪律一致；阻挡语义用 `CONFLICT` + 中文 message 携带披露 |
-| 列表/详情 | search(username/email contains insensitive) + role 筛选 + 分页（列表 pageSize≤100、历史 pageSize≤50，采纳旧后端上限）；`orderBy createdAt desc, id desc`（历史 `publishedAt desc, id desc`）；管理 DTO 含 email/role | 保留旧后端搜索/筛选/分页语义；email 因运营需联系用户，与切片 5 管理 DTO 含 email 一致 |
-| 主站迁移 | **验证收尾，无代码删除**：`apps/main` 已零 `prisma.user`（grep 核实），`/api/user/{comments,messages}` 已是 API 薄适配，`PATCH /auth/me` 已取代旧 `user/edit` | `server/routes/rss.xml.ts`（`prisma.article`）与 `server/api/activity/*` 属其它切片边界，本切片不触碰 |
-| 明确不做 | 软删除/封禁用户、用户消息管理页面、设备会话列表/远程踢出、管理端重置密码、发用户邮件、用户导出、自动化测试框架 | 与切片 5/7 边界清晰；不超出主站运营需求 |
+| 决策点                | 决定                                                                                                                                                                                                                                                                                                                                                   | 理由 / 备注                                                                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| schema 迁移           | **不需要**。四组关键 FK 行为已由既有迁移核实（§四 表格）：`Session.userId → Cascade`、`Comment_authorId → Restrict`、`Comment_replyToUserId → SetNull`、`UserMessage_receiverId → Restrict`；子评论级联（`Comment_parentId → Cascade`）、被回复评论引用（`Comment_replyToCommentId → SetNull`）、消息级联（`UserMessage.commentId → Cascade`）也已就绪 | 删除/修改关联由 API 删除事务显式处理（与旧后台同思路）；被删用户的 `replyToUserId` 引用由 DB 层自动 `SET NULL`，**不需要**手工 `updateMany` 清理            |
+| 角色变更 seam         | auth 模块导出可纳入外层事务的角色原语 `applyRoleChange(userId, role, tx?)`（更新角色 + 同事务 `ROLE_CHANGED` 撤销该用户全部 active Session）；`modules/users` 经构造注入 `AuthService` 调用；`promoteToAdmin`（CLI）改为复用该原语                                                                                                                     | 认证设计明文强制：角色变更必须归身份模块、不能自行 `update User.role`；profile 字段与角色变更可同事务提交，保证原子                                         |
+| 删除有资产/快照的用户 | `CONFLICT`（409）拒绝并披露 `Asset.createdById` / `ArticleSnapshot.createdById` 的 Restrict 引用计数；**不做**软删除                                                                                                                                                                                                                                   | 资产有独立生命周期（切片 1），越权随用户删除违反资源边界；软删除需加 `deletedAt` + 全局过滤，改动面大且超需求                                               |
+| 自我保护              | `/users/:id` 的 `PATCH` 与 `DELETE` 当 `id === principal.userId` → `AUTH_FORBIDDEN`（「请通过个人资料接口修改自己的信息」）                                                                                                                                                                                                                            | 自我资料/密码编辑已由 `PATCH /auth/me` 覆盖；禁止目标为本人可防「自降角色 → 本人会话被 `ROLE_CHANGED` 撤销 → 请求半途失效」的自锁路径，也避免同一能力双路径 |
+| 管理编辑字段          | `{ username?, email?, site?: string\|null, role? }`；**avatar 不可管理端编辑**（系统头像由注册邮箱 weavatar 派生，`/auth/me` 也不允许改 avatar，保持一致）；邮箱变更**不**重构头像                                                                                                                                                                     | 与 `/auth/me` 现行为一致；管理端不设密码字段（密码属自助）                                                                                                  |
+| 角色变更副作用        | 任何角色变更（提升或降级）都撤销该用户全部 active Session（`ROLE_CHANGED`）；角色未变则不撤销                                                                                                                                                                                                                                                          | 对齐认证设计会话状态迁移表；编辑对话框对 role 变更给提示                                                                                                    |
+| 删除披露升级          | `DELETE /users/:id` 返回 `{ deleted, cascade }`：`deleted` = 实际删除评论总数（含级联子树），`cascade` = 其中非本人作者的级联子评论数                                                                                                                                                                                                                  | 旧后端只披露「及其 N 条评论」（仅本人 authored 数）；升级为切片 5 的 `{ deleted, cascade }` 披露哲学                                                        |
+| 评论历史投影          | 详情评论历史条目**复用** `commentAdminSchema`（切片 5），不另造精简投影                                                                                                                                                                                                                                                                                | 零新评论契约、跨 feature 一致性；历史都是本人评论，author 冗余无害                                                                                          |
+| 错误码                | **不新增**：`NOT_FOUND`（用户不存在）、`CONFLICT`（用户名/邮箱占用、删 ADMIN、删有资产/快照用户）、`AUTH_FORBIDDEN`（非管理、目标为本人）                                                                                                                                                                                                              | 与切片 5「无新增错误码」纪律一致；阻挡语义用 `CONFLICT` + 中文 message 携带披露                                                                             |
+| 列表/详情             | search(username/email contains insensitive) + role 筛选 + 分页（列表 pageSize≤100、历史 pageSize≤50，采纳旧后端上限）；`orderBy createdAt desc, id desc`（历史 `publishedAt desc, id desc`）；管理 DTO 含 email/role                                                                                                                                   | 保留旧后端搜索/筛选/分页语义；email 因运营需联系用户，与切片 5 管理 DTO 含 email 一致                                                                       |
+| 主站迁移              | **验证收尾，无代码删除**：`apps/main` 已零 `prisma.user`（grep 核实），`/api/user/{comments,messages}` 已是 API 薄适配，`PATCH /auth/me` 已取代旧 `user/edit`                                                                                                                                                                                          | `server/routes/rss.xml.ts`（`prisma.article`）与 `server/api/activity/*` 属其它切片边界，本切片不触碰                                                       |
+| 明确不做              | 软删除/封禁用户、用户消息管理页面、设备会话列表/远程踢出、管理端重置密码、发用户邮件、用户导出、自动化测试框架                                                                                                                                                                                                                                         | 与切片 5/7 边界清晰；不超出主站运营需求                                                                                                                     |
 
 ## 二、运营结果与完成边界
 
@@ -53,16 +53,16 @@
 
 ## 三、行为清单（旧 nuxt-admin 与主站的采纳/调整/拒绝）
 
-| 旧行为 / 主站行为 | 处置 | 结论 |
-| --- | --- | --- |
-| 列表 `index.get`：search(username/email contains insensitive) + role 筛选 + 分页 page/pageSize(≤100) + `orderBy createdAt desc` + `_count.comments` | 采纳（调整） | 语义照迁；DTO 进统一信封；补 `id desc` 决胜；管理 DTO 含 email/role |
-| 详情 `[id].get`：user + 评论历史分页 commentPage/commentPageSize(≤50) + `replyToUser` join | 采纳（调整） | 评论条目复用 `commentAdminSchema`；404 → `NOT_FOUND` 信封 |
-| 编辑 `[id].patch`：username/email/**avatar**/site/role + 唯一性检查 + 404 | **调整** | avatar 取消可编辑；唯一性冲突 400 → `CONFLICT` 409；禁止目标为本人；role 变更附加 `ROLE_CHANGED` 撤全会话 |
-| 删除 `[id].delete`：事务删用户评论（级联子树、清 `replyToUserId`、清 `UserMessage`）+ 禁删 ADMIN | **调整** | ① 旧代码 `tx.message.deleteMany({ authorId })` 引用的 `message` 模型已不存在，属死代码 → **拒绝**，按当前 `UserMessage`（`receiverId`）清理；② `replyToUserId` 由 DB `SET NULL` 自动处理，不再手工 `updateMany`；③ 补 `Asset.createdById` / `ArticleSnapshot.createdById` Restrict 守卫；④ sessions 自动 Cascade；⑤ 披露升级 `{ deleted, cascade }` |
-| 页面 `index.vue`：UCard 列表 + UserCard（头像/用户名/邮箱/角色徽章/日期/评论数/查看/编辑/删除）+ Modal 详情（评论历史分页） | 采纳（调整） | React Aria 组件、AppDialog 一码双端、ConfirmDialog 危险披露、移动筛选 BottomSheet |
-| 主站自助读 `/api/user/{comments,messages}` | 采纳（保持） | 切片 5 已迁移为薄适配（`authorized` 脉络），本切片不动 |
-| 主站 `user/edit` | 采纳（保持） | 认证切片已用 `PATCH /auth/me` 取代，无遗留 |
-| 新能力：角色变更撤会话、删除级联披露、禁止自改/自删 | 新增 | 切片 6 完成边界显式要求（权限边界、删除或修改后的关联处理、敏感字段保护） |
+| 旧行为 / 主站行为                                                                                                                                   | 处置         | 结论                                                                                                                                                                                                                                                                                                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 列表 `index.get`：search(username/email contains insensitive) + role 筛选 + 分页 page/pageSize(≤100) + `orderBy createdAt desc` + `_count.comments` | 采纳（调整） | 语义照迁；DTO 进统一信封；补 `id desc` 决胜；管理 DTO 含 email/role                                                                                                                                                                                                                                                                                 |
+| 详情 `[id].get`：user + 评论历史分页 commentPage/commentPageSize(≤50) + `replyToUser` join                                                          | 采纳（调整） | 评论条目复用 `commentAdminSchema`；404 → `NOT_FOUND` 信封                                                                                                                                                                                                                                                                                           |
+| 编辑 `[id].patch`：username/email/**avatar**/site/role + 唯一性检查 + 404                                                                           | **调整**     | avatar 取消可编辑；唯一性冲突 400 → `CONFLICT` 409；禁止目标为本人；role 变更附加 `ROLE_CHANGED` 撤全会话                                                                                                                                                                                                                                           |
+| 删除 `[id].delete`：事务删用户评论（级联子树、清 `replyToUserId`、清 `UserMessage`）+ 禁删 ADMIN                                                    | **调整**     | ① 旧代码 `tx.message.deleteMany({ authorId })` 引用的 `message` 模型已不存在，属死代码 → **拒绝**，按当前 `UserMessage`（`receiverId`）清理；② `replyToUserId` 由 DB `SET NULL` 自动处理，不再手工 `updateMany`；③ 补 `Asset.createdById` / `ArticleSnapshot.createdById` Restrict 守卫；④ sessions 自动 Cascade；⑤ 披露升级 `{ deleted, cascade }` |
+| 页面 `index.vue`：UCard 列表 + UserCard（头像/用户名/邮箱/角色徽章/日期/评论数/查看/编辑/删除）+ Modal 详情（评论历史分页）                         | 采纳（调整） | React Aria 组件、AppDialog 一码双端、ConfirmDialog 危险披露、移动筛选 BottomSheet                                                                                                                                                                                                                                                                   |
+| 主站自助读 `/api/user/{comments,messages}`                                                                                                          | 采纳（保持） | 切片 5 已迁移为薄适配（`authorized` 脉络），本切片不动                                                                                                                                                                                                                                                                                              |
+| 主站 `user/edit`                                                                                                                                    | 采纳（保持） | 认证切片已用 `PATCH /auth/me` 取代，无遗留                                                                                                                                                                                                                                                                                                          |
+| 新能力：角色变更撤会话、删除级联披露、禁止自改/自删                                                                                                 | 新增         | 切片 6 完成边界显式要求（权限边界、删除或修改后的关联处理、敏感字段保护）                                                                                                                                                                                                                                                                           |
 
 ## 四、数据模型与数据库迁移
 
@@ -72,17 +72,17 @@
 
 ### 外键行为核实（来源：`packages/db/prisma/migrations/`）
 
-| 外键 | 当前行为 | 迁移来源 | 对切片 6 的影响 |
-| --- | --- | --- | --- |
-| `Session_userId` | `CASCADE` | `20260802023840_add_auth_sessions` | 删用户自动清会话，无需处理 |
-| `Comment_authorId` | `RESTRICT` | `0_init` | 必填；删除事务须先删本人评论 |
-| `Comment_replyToUserId` | `SET NULL` | `0_init` | 可选；删用户自动清「被回复目标」引用，**不需手工 updateMany** |
-| `Comment_replyToCommentId` | `SET NULL` | `0_init`（切片 5 复核） | 删评论后兄弟回复引用自动清空 |
-| `Comment_parentId` | `CASCADE` | `0_init` | 删父评论自动级联子树 |
-| `UserMessage_receiverId` | `RESTRICT` | `0_init` | 必填；删除事务须先删收件消息 |
-| `UserMessage_commentId` | `CASCADE` | `20260806120000_comment_moderation_fks` | 删评论自动联动清消息 |
-| `Asset_createdById` | `RESTRICT`（schema 显式） | `20260801093420_asset_schema_foundation` | 删除守卫：有资产即拒绝 |
-| `ArticleSnapshot_createdById` | `RESTRICT`（schema 显式） | `20260802173055_add_article_versioning` | 删除守卫：有快照即拒绝 |
+| 外键                          | 当前行为                  | 迁移来源                                 | 对切片 6 的影响                                               |
+| ----------------------------- | ------------------------- | ---------------------------------------- | ------------------------------------------------------------- |
+| `Session_userId`              | `CASCADE`                 | `20260802023840_add_auth_sessions`       | 删用户自动清会话，无需处理                                    |
+| `Comment_authorId`            | `RESTRICT`                | `0_init`                                 | 必填；删除事务须先删本人评论                                  |
+| `Comment_replyToUserId`       | `SET NULL`                | `0_init`                                 | 可选；删用户自动清「被回复目标」引用，**不需手工 updateMany** |
+| `Comment_replyToCommentId`    | `SET NULL`                | `0_init`（切片 5 复核）                  | 删评论后兄弟回复引用自动清空                                  |
+| `Comment_parentId`            | `CASCADE`                 | `0_init`                                 | 删父评论自动级联子树                                          |
+| `UserMessage_receiverId`      | `RESTRICT`                | `0_init`                                 | 必填；删除事务须先删收件消息                                  |
+| `UserMessage_commentId`       | `CASCADE`                 | `20260806120000_comment_moderation_fks`  | 删评论自动联动清消息                                          |
+| `Asset_createdById`           | `RESTRICT`（schema 显式） | `20260801093420_asset_schema_foundation` | 删除守卫：有资产即拒绝                                        |
+| `ArticleSnapshot_createdById` | `RESTRICT`（schema 显式） | `20260802173055_add_article_versioning`  | 删除守卫：有快照即拒绝                                        |
 
 ### 删除事务的关联处理总览
 
@@ -115,72 +115,88 @@ DELETE /users/:id 单事务内：
 
 ```ts
 // —— 管理投影：合计评论数，无 password ——
-export const userAdminSummarySchema = z.object({
-  id: z.number().int().positive(),
-  email: z.string().email(),
-  username: z.string(),
-  avatar: z.string(),
-  site: z.string().nullable(),
-  role: userRoleSchema,
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
-  commentCount: z.number().int().min(0),
-}).strict();
+export const userAdminSummarySchema = z
+  .object({
+    id: z.number().int().positive(),
+    email: z.string().email(),
+    username: z.string(),
+    avatar: z.string(),
+    site: z.string().nullable(),
+    role: userRoleSchema,
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
+    commentCount: z.number().int().min(0),
+  })
+  .strict();
 export type UserAdminSummary = z.infer<typeof userAdminSummarySchema>;
 
 // —— 列表查询（管理）——
-export const userListQuerySchema = z.object({
-  search: z.string().max(100).optional(),          // username/email contains insensitive
-  role: userRoleSchema.optional(),                 // 角色筛选
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(20),
-}).strict();
+export const userListQuerySchema = z
+  .object({
+    search: z.string().max(100).optional(), // username/email contains insensitive
+    role: userRoleSchema.optional(), // 角色筛选
+    page: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  })
+  .strict();
 export type UserListQuery = z.infer<typeof userListQuerySchema>;
 
-export const userAdminListDataSchema = z.object({
-  items: z.array(userAdminSummarySchema),
-  total: z.number().int().min(0),
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(100),
-}).strict();
+export const userAdminListDataSchema = z
+  .object({
+    items: z.array(userAdminSummarySchema),
+    total: z.number().int().min(0),
+    page: z.number().int().min(1),
+    pageSize: z.number().int().min(1).max(100),
+  })
+  .strict();
 export type UserAdminListData = z.infer<typeof userAdminListDataSchema>;
 export const userAdminListResponseSchema = apiSuccessSchema(userAdminListDataSchema);
 
 // —— 详情：资料 + 分页评论历史（复用 commentAdminSchema）——
-export const userAdminDetailQuerySchema = z.object({
-  commentPage: z.coerce.number().int().min(1).default(1),
-  commentPageSize: z.coerce.number().int().min(1).max(50).default(10),
-}).strict();
+export const userAdminDetailQuerySchema = z
+  .object({
+    commentPage: z.coerce.number().int().min(1).default(1),
+    commentPageSize: z.coerce.number().int().min(1).max(50).default(10),
+  })
+  .strict();
 export type UserAdminDetailQuery = z.infer<typeof userAdminDetailQuerySchema>;
 
-export const userAdminDetailDataSchema = z.object({
-  user: userAdminSummarySchema,
-  comments: z.object({
-    items: z.array(commentAdminSchema),
-    total: z.number().int().min(0),
-    page: z.number().int().min(1),
-    pageSize: z.number().int().min(1).max(50),
-  }).strict(),
-}).strict();
+export const userAdminDetailDataSchema = z
+  .object({
+    user: userAdminSummarySchema,
+    comments: z
+      .object({
+        items: z.array(commentAdminSchema),
+        total: z.number().int().min(0),
+        page: z.number().int().min(1),
+        pageSize: z.number().int().min(1).max(50),
+      })
+      .strict(),
+  })
+  .strict();
 export type UserAdminDetailData = z.infer<typeof userAdminDetailDataSchema>;
 export const userAdminDetailResponseSchema = apiSuccessSchema(userAdminDetailDataSchema);
 
 // —— 编辑（管理）——avatar 不在可编辑集合；site: null 清空 ——
-export const userUpdateInputSchema = z.object({
-  username: usernameSchema.optional(),
-  email: emailInputSchema.optional(),
-  site: siteSchema.nullable().optional(),          // string | null
-  role: userRoleSchema.optional(),                 // 变更触发 ROLE_CHANGED 撤全会话
-}).strict();
+export const userUpdateInputSchema = z
+  .object({
+    username: usernameSchema.optional(),
+    email: emailInputSchema.optional(),
+    site: siteSchema.nullable().optional(), // string | null
+    role: userRoleSchema.optional(), // 变更触发 ROLE_CHANGED 撤全会话
+  })
+  .strict();
 export type UserUpdateInput = z.infer<typeof userUpdateInputSchema>;
 
 export const userAdminResponseSchema = apiSuccessSchema(userAdminSummarySchema);
 
 // —— 删除结果（级联披露）——
-export const userDeleteResultSchema = z.object({
-  deleted: z.number().int().min(0),   // 实际删除评论总数（含级联子树）
-  cascade: z.number().int().min(0),   // 其中非本人作者的级联子评论数
-}).strict();
+export const userDeleteResultSchema = z
+  .object({
+    deleted: z.number().int().min(0), // 实际删除评论总数（含级联子树）
+    cascade: z.number().int().min(0), // 其中非本人作者的级联子评论数
+  })
+  .strict();
 export type UserDeleteResult = z.infer<typeof userDeleteResultSchema>;
 export const userDeleteResponseSchema = apiSuccessSchema(userDeleteResultSchema);
 ```
@@ -205,6 +221,7 @@ async applyRoleChange(
 ```
 
 要点：
+
 - 事务内 `user.update({ role })` + `session.updateMany({ userId, revokedAt: null, expiresAt: { gt: now } }, { revokedAt: now, revokeReason: 'ROLE_CHANGED' })`；角色未变 → `'unchanged'`（不撤销会话）。
 - `PrismaTransactionLike` 收敛为 `user`/`session` 两个委托的最小接口，兼容 `PrismaClient` 与事务客户端（对齐 Prisma 7 客户端事务类型）。
 - `promoteToAdmin(email)` 改为「按 email 查用户 → 调 `applyRoleChange`」，保持 CLI 的 `not_found`/`already_admin`/`promoted` 语义不变。
@@ -215,12 +232,12 @@ async applyRoleChange(
 
 ### 6.3 路由表
 
-| 端点 | 认证 | 输入 | 成功 `data` | 特殊规则 |
-| --- | --- | --- | --- | --- |
-| `GET /users` | ADMIN | `userListQuerySchema` | `userAdminListDataSchema` | search(username/email contains insensitive) + role + 分页；`orderBy createdAt desc, id desc`；`_count.comments` |
-| `GET /users/:id` | ADMIN | `userAdminDetailQuerySchema` | `userAdminDetailDataSchema` | 不存在 → `NOT_FOUND`；评论历史 `orderBy publishedAt desc, id desc` |
-| `PATCH /users/:id` | ADMIN | `userUpdateInputSchema` | `userAdminSummarySchema` | 目标本人 → `AUTH_FORBIDDEN`；username/email 唯一（排除目标自身）→ `CONFLICT`；role 变更 → auth `applyRoleChange`（同事务撤全会话） |
-| `DELETE /users/:id` | ADMIN | 无 body | `userDeleteResultSchema` | 守卫（§四）→ 事务级联 → 返回 `{ deleted, cascade }` |
+| 端点                | 认证  | 输入                         | 成功 `data`                 | 特殊规则                                                                                                                           |
+| ------------------- | ----- | ---------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /users`        | ADMIN | `userListQuerySchema`        | `userAdminListDataSchema`   | search(username/email contains insensitive) + role + 分页；`orderBy createdAt desc, id desc`；`_count.comments`                    |
+| `GET /users/:id`    | ADMIN | `userAdminDetailQuerySchema` | `userAdminDetailDataSchema` | 不存在 → `NOT_FOUND`；评论历史 `orderBy publishedAt desc, id desc`                                                                 |
+| `PATCH /users/:id`  | ADMIN | `userUpdateInputSchema`      | `userAdminSummarySchema`    | 目标本人 → `AUTH_FORBIDDEN`；username/email 唯一（排除目标自身）→ `CONFLICT`；role 变更 → auth `applyRoleChange`（同事务撤全会话） |
+| `DELETE /users/:id` | ADMIN | 无 body                      | `userDeleteResultSchema`    | 守卫（§四）→ 事务级联 → 返回 `{ deleted, cascade }`                                                                                |
 
 挂载（`apps/api/src/app.ts`）：
 
@@ -265,11 +282,23 @@ app.route('/users', createUserRoutes(dependencies));
 ```ts
 export const createUsersApi = (http: Http) => ({
   list: (query: UserListQuery): Promise<UserAdminListData> =>
-    http.get('/users', { authenticated: true, schema: userAdminListResponseSchema, searchParams: listSearchParams(query) }),
+    http.get('/users', {
+      authenticated: true,
+      schema: userAdminListResponseSchema,
+      searchParams: listSearchParams(query),
+    }),
   detail: (id: number, query?: UserAdminDetailQuery): Promise<UserAdminDetailData> =>
-    http.get(`/users/${id}`, { authenticated: true, schema: userAdminDetailResponseSchema, searchParams: detailSearchParams(query) }),
+    http.get(`/users/${id}`, {
+      authenticated: true,
+      schema: userAdminDetailResponseSchema,
+      searchParams: detailSearchParams(query),
+    }),
   update: (id: number, input: UserUpdateInput): Promise<UserAdminSummary> =>
-    http.patch(`/users/${id}`, { authenticated: true, json: input, schema: userAdminResponseSchema }),
+    http.patch(`/users/${id}`, {
+      authenticated: true,
+      json: input,
+      schema: userAdminResponseSchema,
+    }),
   remove: (id: number): Promise<UserDeleteResult> =>
     http.delete(`/users/${id}`, { authenticated: true, schema: userDeleteResponseSchema }),
 });

@@ -9,9 +9,7 @@ const parseDelay = (value: string | undefined | null): number => {
 export const readApiDelayMs = (): number => {
   if (import.meta.env.PROD) return 0;
 
-  const urlDelay = parseDelay(
-    new URLSearchParams(window.location.search).get('apiDelay'),
-  );
+  const urlDelay = parseDelay(new URLSearchParams(window.location.search).get('apiDelay'));
   if (Number.isFinite(urlDelay)) return urlDelay;
 
   const storedDelay = parseDelay(localStorage.getItem(API_DELAY_STORAGE_KEY));

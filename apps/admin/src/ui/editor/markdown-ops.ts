@@ -1,28 +1,22 @@
+import { syntaxTree } from '@codemirror/language';
 import type { Text } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 import type { AssetDto } from '@grey-flowers/contracts';
 
-import { syntaxTree } from '@codemirror/language';
-
-export const isInsideCode = (
-  view: Pick<EditorView, 'state'>,
-  position: number,
-) => syntaxTree(view.state).resolveInner(position).name.includes('Code');
+export const isInsideCode = (view: Pick<EditorView, 'state'>, position: number) =>
+  syntaxTree(view.state).resolveInner(position).name.includes('Code');
 
 export const wrappedMarkdown = (asset: AssetDto, alt: string) =>
   `![${alt}](${asset.deliveryUrl}){asset-id=${asset.id}}`;
 
-export const altForFile = (file: File) =>
-  file.name.replace(/\.[^.]+$/, '') || '图片';
+const FILE_EXTENSION_RE = /\.[^.]+$/;
+
+export const altForFile = (file: File) => file.name.replace(FILE_EXTENSION_RE, '') || '图片';
 
 export const altForAsset = (asset: AssetDto) =>
-  (asset.storageKey.split('/').pop() ?? '图片').replace(/\.[^.]+$/, '');
+  (asset.storageKey.split('/').pop() ?? '图片').replace(FILE_EXTENSION_RE, '');
 
-export const wrapSelection = (
-  view: EditorView,
-  before: string,
-  after: string,
-) => {
+export const wrapSelection = (view: EditorView, before: string, after: string) => {
   const selection = view.state.selection.main;
   const selected = view.state.sliceDoc(selection.from, selection.to);
   const content = selected || '文本';
@@ -53,8 +47,7 @@ export const blockInsertChange = (doc: Text, head: number, text: string) => {
   const line = doc.lineAt(head);
   const isBlank = line.text.trim() === '';
   const previous = line.number > 1 ? doc.line(line.number - 1).text.trim() : '';
-  const nextIsBlankLine =
-    line.number < doc.lines && doc.line(line.number + 1).text.trim() === '';
+  const nextIsBlankLine = line.number < doc.lines && doc.line(line.number + 1).text.trim() === '';
 
   const prefix = isBlank ? (previous === '' ? '' : '\n') : '\n\n';
   const suffix = nextIsBlankLine ? '' : '\n';
@@ -89,11 +82,7 @@ export const prefixLine = (view: EditorView, prefix: string) => {
   view.focus();
 };
 
-export const lineWrappedMarkdown = (
-  view: EditorView,
-  open: string,
-  close: string,
-) => {
+export const lineWrappedMarkdown = (view: EditorView, open: string, close: string) => {
   const selection = view.state.selection.main;
   const from = view.state.doc.lineAt(selection.from).from;
   const to = view.state.doc.lineAt(selection.to).to;

@@ -3,7 +3,6 @@ import { Hono } from 'hono';
 
 import type { AppDependencies } from '@/bootstrap/dependencies';
 import type { ApiEnvironment } from '@/http/context';
-
 import { createSuccess } from '@/http/errors';
 import { adminGuard } from '@/http/middleware/admin-guard';
 import { parseQuery } from '@/lib/parser';
@@ -27,10 +26,7 @@ export const createOverviewRoutes = (dependencies: AppDependencies) => {
 
   routes.get('/trends', principal, admin, async (context) => {
     const query = parseQuery(context.req.query(), overviewTrendQuerySchema);
-    const data = await dependencies.overview.getTrends(
-      query.metric,
-      query.days,
-    );
+    const data = await dependencies.overview.getTrends(query.metric, query.days);
     return createSuccess(context, data);
   });
 

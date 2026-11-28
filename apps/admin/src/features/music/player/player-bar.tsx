@@ -1,6 +1,5 @@
-import type { LucideIcon } from 'lucide-react';
-
 import { cn } from 'cn';
+import type { LucideIcon } from 'lucide-react';
 import {
   Disc3,
   Loader2,
@@ -17,7 +16,8 @@ import {
   X,
 } from 'lucide-react';
 
-import { usePlayerStore, type LoopMode } from '@/store/player';
+import type { LoopMode } from '@/store/player';
+import { usePlayerStore } from '@/store/player';
 import { IconButton } from '@/ui/button';
 import { AssetImage } from '@/ui/image';
 
@@ -54,14 +54,11 @@ export const PlayerBar = () => {
   const hasPrev = usePlayerStore(
     (s) =>
       s.playlist.length > 0 &&
-      (s.loopMode !== 'shuffle' ||
-        s.shuffleHistory.length > 0 ||
-        s.currentTime > 3),
+      (s.loopMode !== 'shuffle' || s.shuffleHistory.length > 0 || s.currentTime > 3),
   );
   const hasNext = usePlayerStore(
     (s) =>
-      s.playlist.length > 0 &&
-      (s.loopMode !== 'off' || s.currentIndex < s.playlist.length - 1),
+      s.playlist.length > 0 && (s.loopMode !== 'off' || s.currentIndex < s.playlist.length - 1),
   );
   const prev = usePlayerStore((s) => s.prev);
   const toggle = usePlayerStore((s) => s.toggle);
@@ -85,18 +82,9 @@ export const PlayerBar = () => {
         lg:flex
       "
     >
-      <div
-        className="
-          grid size-10 shrink-0 place-items-center overflow-hidden
-          rounded-control bg-well
-        "
-      >
+      <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-control bg-well">
         {track.cover ? (
-          <AssetImage
-            alt=""
-            className="size-full object-cover"
-            src={track.cover}
-          />
+          <AssetImage alt="" className="size-full object-cover" src={track.cover} />
         ) : (
           <Disc3 aria-hidden className="size-5 text-ink-dim" />
         )}
@@ -109,25 +97,14 @@ export const PlayerBar = () => {
         "
       >
         <span className="truncate text-sm text-ink-strong">{track.title}</span>
-        <span className="truncate text-2xs text-ink-dim">
-          {track.artist || '未知艺术家'}
-        </span>
+        <span className="truncate text-2xs text-ink-dim">{track.artist || '未知艺术家'}</span>
       </span>
 
       <span className="flex items-center gap-1">
-        <IconButton
-          label="上一首"
-          isDisabled={!hasPrev}
-          onPress={prev}
-          size="sm"
-        >
+        <IconButton label="上一首" isDisabled={!hasPrev} onPress={prev} size="sm">
           <SkipBack aria-hidden />
         </IconButton>
-        <IconButton
-          label={isPlaying ? '暂停' : '播放'}
-          onPress={toggle}
-          tone="solid"
-        >
+        <IconButton label={isPlaying ? '暂停' : '播放'} onPress={toggle} tone="solid">
           {isLoading ? (
             <Loader2 aria-hidden className="animate-spin" />
           ) : isPlaying ? (
@@ -136,12 +113,7 @@ export const PlayerBar = () => {
             <Play aria-hidden />
           )}
         </IconButton>
-        <IconButton
-          label="下一首"
-          isDisabled={!hasNext}
-          onPress={next}
-          size="sm"
-        >
+        <IconButton label="下一首" isDisabled={!hasNext} onPress={next} size="sm">
           <SkipForward aria-hidden />
         </IconButton>
       </span>
@@ -168,11 +140,7 @@ export const PlayerBar = () => {
           <LoopIcon aria-hidden />
         </IconButton>
         <span className="flex items-center gap-1">
-          <IconButton
-            label={muted ? '取消静音' : '静音'}
-            onPress={toggleMute}
-            size="sm"
-          >
+          <IconButton label={muted ? '取消静音' : '静音'} onPress={toggleMute} size="sm">
             <VolumeIcon muted={muted} volume={volume} />
           </IconButton>
           <TrackSlider

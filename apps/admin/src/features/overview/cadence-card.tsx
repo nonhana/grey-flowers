@@ -27,12 +27,8 @@ const HeatmapSkeleton = () => (
         {Array.from({ length: 53 }, (_, column) => (
           <Fragment key={column}>
             <span aria-hidden className="h-[1.45em] text-2xs" />
-            {Array.from({ length: 7 }, (_, row) => (
-              <div
-                aria-hidden
-                className="aspect-square w-full animate-pulse bg-rule"
-                key={row}
-              />
+            {Array.from({ length: 7 }, (_cell, row) => (
+              <div aria-hidden className="aspect-square w-full animate-pulse bg-rule" key={row} />
             ))}
           </Fragment>
         ))}
@@ -42,9 +38,7 @@ const HeatmapSkeleton = () => (
 );
 
 export const CadenceCard = ({ className }: { className?: string }) => {
-  const { data, error, isPending, refetch } = useQuery(
-    overviewCalendarOptions(),
-  );
+  const { data, error, isPending, refetch } = useQuery(overviewCalendarOptions());
 
   return (
     <Panel
@@ -56,16 +50,11 @@ export const CadenceCard = ({ className }: { className?: string }) => {
         className,
       )}
     >
-      <div
-        className="
-          flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1
-        "
-      >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <SectionLabel>发布节奏 · 近 12 个月</SectionLabel>
         {data ? (
           <span className="font-mono text-2xs text-ink-dim">
-            文章 {data.articlesTotal} · 动态 {data.activitiesTotal} · 峰值{' '}
-            {data.peak}
+            文章 {data.articlesTotal} · 动态 {data.activitiesTotal} · 峰值 {data.peak}
           </span>
         ) : null}
       </div>
@@ -80,12 +69,12 @@ export const CadenceCard = ({ className }: { className?: string }) => {
         >
           无法加载发布节奏，请稍后重试。
         </EmptyState>
-      ) : data ? (
+      ) : (
         <CalendarHeatmap
           ariaLabel={`近 12 个月逐日发布量，文章 ${data.articlesTotal} 篇、动态 ${data.activitiesTotal} 条`}
           days={data.days}
         />
-      ) : null}
+      )}
     </Panel>
   );
 };

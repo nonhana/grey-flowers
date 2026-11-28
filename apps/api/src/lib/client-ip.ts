@@ -22,7 +22,8 @@ export interface ClientIpInput {
 export const UNKNOWN_CLIENT_IP = 'unknown';
 
 export const resolveClientIp = (input: ClientIpInput): string => {
-  const fallback = input.remoteAddress?.trim() || UNKNOWN_CLIENT_IP;
+  const trimmedRemote = input.remoteAddress?.trim() ?? '';
+  const fallback = trimmedRemote.length > 0 ? trimmedRemote : UNKNOWN_CLIENT_IP;
   if (input.trustedProxyHops <= 0) return fallback;
 
   const entries = (input.forwardedFor ?? '')

@@ -1,8 +1,4 @@
-import type {
-  MusicAdmin,
-  MusicAssetSummary,
-  MusicTrack,
-} from '@grey-flowers/contracts';
+import type { MusicAdmin, MusicAssetSummary, MusicTrack } from '@grey-flowers/contracts';
 import type { Prisma } from '@grey-flowers/db';
 
 import { concatUrl } from '@/lib/concat-url';
@@ -53,25 +49,18 @@ export const toMusicAssetSummary = (
   deliveryUrl: concatUrl(assetPublicUrl, record.storageKey),
 });
 
-export const toMusicAdmin = (
-  record: MusicAdminRecord,
-  assetPublicUrl: string,
-): MusicAdmin => ({
+export const toMusicAdmin = (record: MusicAdminRecord, assetPublicUrl: string): MusicAdmin => ({
   activityCount: record._count.activities,
   album: record.album,
   artist: record.artist,
   cover: record.cover,
   coverAssetId: record.coverAssetId,
-  coverAsset: record.coverAsset
-    ? toMusicAssetSummary(record.coverAsset, assetPublicUrl)
-    : null,
+  coverAsset: record.coverAsset ? toMusicAssetSummary(record.coverAsset, assetPublicUrl) : null,
   createdAt: record.createdAt.toISOString(),
   id: record.id,
   inActivity: record._count.activities > 0,
   seconds: record.seconds,
-  sourceAsset: record.sourceAsset
-    ? toMusicAssetSummary(record.sourceAsset, assetPublicUrl)
-    : null,
+  sourceAsset: record.sourceAsset ? toMusicAssetSummary(record.sourceAsset, assetPublicUrl) : null,
   sourceAssetId: record.sourceAssetId,
   src: record.src,
   title: record.title,

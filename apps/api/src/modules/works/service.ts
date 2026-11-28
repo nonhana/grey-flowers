@@ -10,12 +10,10 @@ import type {
   WorkLogoUploadUrlInput,
   WorkUpdateInput,
 } from '@grey-flowers/contracts';
+import { WORK_LOGO_MAX_BYTES } from '@grey-flowers/contracts';
 import type { Prisma, PrismaClient } from '@grey-flowers/db';
 
-import { WORK_LOGO_MAX_BYTES } from '@grey-flowers/contracts';
-
 import type { ObjectStorage } from '@/adapters/object-storage/r2';
-
 import { ApiError } from '@/http/errors';
 import { isUniqueConstraint } from '@/lib/prisma';
 
@@ -49,7 +47,7 @@ export class WorksService {
     return { items: rows.map(toWorkAdmin) };
   }
 
-  async listPublic(): Promise<{ items: Work[] }> {
+  async listPublic(): Promise<{ items: Array<Work> }> {
     const rows = await this.prisma.work.findMany({
       orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
       select: workProjection,
@@ -77,8 +75,7 @@ export class WorksService {
       });
       return toWorkAdmin(row);
     } catch (error) {
-      if (isUniqueConstraint(error))
-        throw new ApiError('CONFLICT', { cause: error });
+      if (isUniqueConstraint(error)) throw new ApiError('CONFLICT', { cause: error });
       throw error;
     }
   }
@@ -106,8 +103,7 @@ export class WorksService {
       });
       return toWorkAdmin(row);
     } catch (error) {
-      if (isUniqueConstraint(error))
-        throw new ApiError('CONFLICT', { cause: error });
+      if (isUniqueConstraint(error)) throw new ApiError('CONFLICT', { cause: error });
       throw error;
     }
   }
@@ -124,7 +120,7 @@ export class WorksService {
   }
 
   /** 排序：ids 全集校验失败 → VALIDATION_FAILED；否则按索引写 sortOrder。 */
-  async reorder(ids: number[]): Promise<{ ids: number[] }> {
+  async reorder(ids: Array<number>): Promise<{ ids: Array<number> }> {
     const rows = await this.prisma.work.findMany({
       select: { id: true },
     });
@@ -151,9 +147,7 @@ export class WorksService {
   }
 
   /** Logo 直传第一步：文件名即 key 末段；HEAD 防覆盖后签发原资产桶 PUT URL。 */
-  async createLogoUploadUrl(
-    input: WorkLogoUploadUrlInput,
-  ): Promise<WorkLogoUploadUrlData> {
+  async createLogoUploadUrl(input: WorkLogoUploadUrlInput): Promise<WorkLogoUploadUrlData> {
     if (input.size !== undefined && input.size > WORK_LOGO_MAX_BYTES) {
       throw new ApiError('VALIDATION_FAILED', {
         message: `Logo 不能超过 ${Math.floor(WORK_LOGO_MAX_BYTES / 1024 / 1024)}MB`,
@@ -183,13 +177,8 @@ export class WorksService {
   }
 
   /** Logo 直传第三步：HEAD 校验对象存在后换取公开 delivery URL。 */
-  async confirmLogoUpload(
-    input: WorkLogoConfirmInput,
-  ): Promise<WorkLogoConfirmData> {
-    if (
-      !input.key.startsWith(LOGO_KEY_PREFIX) ||
-      logoContentTypeOfKey(input.key) === undefined
-    ) {
+  async confirmLogoUpload(input: WorkLogoConfirmInput): Promise<WorkLogoConfirmData> {
+    if (!input.key.startsWith(LOGO_KEY_PREFIX) || logoContentTypeOfKey(input.key) === undefined) {
       throw new ApiError('VALIDATION_FAILED', {
         message: 'key 必须位于 works-logo/ 前缀下且为受支持的图片格式',
       });
@@ -215,7 +204,7 @@ export class WorksService {
     if (work.image === '') return { id };
 
     const key = logoKeyFromUrl(this.publicUrl, work.image);
-    if (key !== null && key.startsWith(LOGO_KEY_PREFIX)) {
+    if (key?.startsWith(LOGO_KEY_PREFIX)) {
       await this.objectStorage.deleteObject(key);
     }
     await this.prisma.work.update({ data: { image: '' }, where: { id } });
@@ -228,8 +217,7 @@ export class WorksService {
       return true;
     } catch (error) {
       if (
-        (error as { $metadata?: { httpStatusCode?: number } }).$metadata
-          ?.httpStatusCode === 404
+        (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 404
       ) {
         return false;
       }

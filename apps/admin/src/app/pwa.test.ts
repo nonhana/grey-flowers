@@ -1,15 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PwaBridge } from './pwa';
+
 const pwa = vi.hoisted(() => ({
   needRefresh: false,
   offlineReady: false,
-  setNeedRefresh: vi.fn(),
-  setOfflineReady: vi.fn(),
-  updateServiceWorker: vi.fn(),
+  setNeedRefresh: vi.fn<(value: boolean) => void>(),
+  setOfflineReady: vi.fn<(value: boolean) => void>(),
+  updateServiceWorker: vi.fn<(reloadPage?: boolean) => Promise<void>>(),
 }));
 
 const sonner = vi.hoisted(() => {
-  const toast = Object.assign(vi.fn(), { success: vi.fn() });
+  const toast = Object.assign(vi.fn<(...args: Array<unknown>) => void>(), {
+    success: vi.fn<(...args: Array<unknown>) => void>(),
+  });
   return { toast };
 });
 
@@ -26,8 +30,6 @@ vi.mock('virtual:pwa-register/react', () => ({
     updateServiceWorker: pwa.updateServiceWorker,
   }),
 }));
-
-import { PwaBridge } from './pwa';
 
 beforeEach(() => {
   vi.resetAllMocks();

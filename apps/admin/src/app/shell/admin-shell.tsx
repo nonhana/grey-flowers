@@ -1,15 +1,8 @@
-import type { ReactNode } from 'react';
-
 import { authLoginInputSchema } from '@grey-flowers/contracts';
 import { RouterProvider } from '@tanstack/react-router';
 import { cn } from 'cn';
-import {
-  CloudOff,
-  Flower2,
-  LockKeyhole,
-  RefreshCw,
-  ShieldX,
-} from 'lucide-react';
+import { CloudOff, Flower2, LockKeyhole, RefreshCw, ShieldX } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { Form } from 'react-aria-components';
 
@@ -28,8 +21,7 @@ const Stage = ({ children }: { children: ReactNode }) => (
   >
     <div
       className="
-        grid w-full max-w-104 gap-6 rounded-sheet bg-case-raised p-7
-        shadow-float
+        grid w-full max-w-104 gap-6 rounded-sheet bg-case-raised p-7 shadow-float
         max-stage:p-6
       "
     >
@@ -48,8 +40,8 @@ const StatusMark = ({
   <span
     className={cn(
       `
-        inline-grid size-11 place-items-center justify-self-center rounded-full
-        border border-current
+        inline-grid size-11 place-items-center justify-self-center rounded-full border
+        border-current
         [&_svg]:size-5
       `,
       tone === 'waiting' &&
@@ -92,13 +84,7 @@ const LoadingScreen = () => (
   </Stage>
 );
 
-const LoginScreen = ({
-  error,
-  isSubmitting,
-}: {
-  error?: string;
-  isSubmitting: boolean;
-}) => {
+const LoginScreen = ({ error, isSubmitting }: { error?: string; isSubmitting: boolean }) => {
   const { signIn } = useAuth();
   const [account, setAccount] = useState('');
   const [password, setPassword] = useState('');
@@ -173,10 +159,7 @@ const ForbiddenScreen = () => {
         </StatusMark>
         <Headline>此账户没有后台权限</Headline>
         <Muted>Hana 酱输入你自己的管理账户哦</Muted>
-        <Button
-          className="mt-1 justify-self-center"
-          onPress={useAnotherAccount}
-        >
+        <Button className="mt-1 justify-self-center" onPress={useAnotherAccount}>
           使用其他账户
         </Button>
       </div>
@@ -221,5 +204,7 @@ export const AdminShell = () => {
       return <NetworkErrorScreen error={state.error} />;
     case 'authenticated':
       return <RouterProvider router={router} />;
+    default:
+      return state satisfies never;
   }
 };

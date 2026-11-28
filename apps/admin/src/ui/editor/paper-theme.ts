@@ -178,7 +178,6 @@ export const paperTheme = EditorView.theme({
     cursor: 'pointer',
     textDecoration: 'underline',
     textUnderlineOffset: '2px',
-    textDecorationColor:
-      'color-mix(in srgb, var(--color-accent-text) 45%, transparent)',
+    textDecorationColor: 'color-mix(in srgb, var(--color-accent-text) 45%, transparent)',
   },
 });

@@ -65,14 +65,10 @@ export const friendResponseSchema = apiSuccessSchema(friendAdminSchema);
 
 export type FriendResponse = z.infer<typeof friendResponseSchema>;
 
-const friendWriteResultDataSchema = z
-  .object({ id: positiveIntSchema })
-  .strict();
+const friendWriteResultDataSchema = z.object({ id: positiveIntSchema }).strict();
 
 /** 删除/排序响应：返回受影响的 id（删除）或新顺序（排序）。 */
-export const friendDeleteResponseSchema = apiSuccessSchema(
-  friendWriteResultDataSchema,
-);
+export const friendDeleteResponseSchema = apiSuccessSchema(friendWriteResultDataSchema);
 
 export type FriendDeleteData = z.infer<typeof friendWriteResultDataSchema>;
 export type FriendDeleteResponse = z.infer<typeof friendDeleteResponseSchema>;
@@ -89,11 +85,7 @@ export const friendPublicListDataSchema = z
   })
   .strict();
 
-export const friendPublicListResponseSchema = apiSuccessSchema(
-  friendPublicListDataSchema,
-);
+export const friendPublicListResponseSchema = apiSuccessSchema(friendPublicListDataSchema);
 
 export type FriendPublicListData = z.infer<typeof friendPublicListDataSchema>;
-export type FriendPublicListResponse = z.infer<
-  typeof friendPublicListResponseSchema
->;
+export type FriendPublicListResponse = z.infer<typeof friendPublicListResponseSchema>;

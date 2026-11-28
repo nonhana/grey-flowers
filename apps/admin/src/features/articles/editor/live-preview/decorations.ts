@@ -1,26 +1,15 @@
+import { syntaxTree } from '@codemirror/language';
 import type { Range } from '@codemirror/state';
 import type { DecorationSet, EditorView, ViewUpdate } from '@codemirror/view';
-
-import { syntaxTree } from '@codemirror/language';
 import { Decoration, ViewPlugin } from '@codemirror/view';
 
-import {
-  ASSET_ID_TAIL,
-  imageCover,
-  imageInCode,
-  parseImage,
-} from './image-parse';
-import {
-  insertUpload,
-  removeUpload,
-  updateUpload,
-  uploadField,
-} from './upload-state';
+import { ASSET_ID_TAIL, imageCover, imageInCode, parseImage } from './image-parse';
+import { insertUpload, removeUpload, updateUpload, uploadField } from './upload-state';
 import { InlineImageWidget, UploadGhostWidget } from './widgets';
 
 export const blockLineStarts = (view: EditorView, from: number, to: number) => {
   const doc = view.state.doc;
-  const starts: number[] = [];
+  const starts: Array<number> = [];
   if (from >= doc.length) return starts;
   let line = doc.lineAt(Math.min(from, doc.length));
   while (line.from <= to && line.from <= doc.length) {
@@ -39,7 +28,7 @@ const codeLine = Decoration.line({ class: 'gf-live-code' });
 const linkMark = Decoration.mark({ class: 'gf-live-link' });
 
 const buildDecorations = (view: EditorView): DecorationSet => {
-  const ranges: Range<Decoration>[] = [];
+  const ranges: Array<Range<Decoration>> = [];
   const doc = view.state.doc;
 
   const uploads = view.state.field(uploadField, false);
@@ -80,17 +69,10 @@ const buildDecorations = (view: EditorView): DecorationSet => {
         const { from, to } = imageCover(view, node.from, node.to);
         const parsed = parseImage(view, from, to);
         if (!parsed) return false;
-        const assetId =
-          ASSET_ID_TAIL.exec(view.state.sliceDoc(node.to, node.to + 30))?.[1] ??
-          null;
+        const assetId = ASSET_ID_TAIL.exec(view.state.sliceDoc(node.to, node.to + 30))?.[1] ?? null;
         ranges.push(
           Decoration.replace({
-            widget: new InlineImageWidget(
-              parsed.src,
-              parsed.alt,
-              assetId,
-              node.from,
-            ),
+            widget: new InlineImageWidget(parsed.src, parsed.alt, assetId, node.from),
           }).range(from, to),
         );
         return false;
@@ -98,7 +80,7 @@ const buildDecorations = (view: EditorView): DecorationSet => {
       if (node.name === 'Link') {
         const firstChild = node.node.firstChild;
         // `[![图](…)](链接)` 里让图片接管，链接不再包一层
-        if (firstChild && firstChild.name === 'Image') return false;
+        if (firstChild?.name === 'Image') return false;
         ranges.push(linkMark.range(node.from, node.to));
         return undefined;
       }
@@ -112,10 +94,7 @@ const buildDecorations = (view: EditorView): DecorationSet => {
 const hasUploadEffect = (update: ViewUpdate) =>
   update.transactions.some((transaction) =>
     transaction.effects.some(
-      (effect) =>
-        effect.is(insertUpload) ||
-        effect.is(updateUpload) ||
-        effect.is(removeUpload),
+      (effect) => effect.is(insertUpload) || effect.is(updateUpload) || effect.is(removeUpload),
     ),
   );
 
@@ -128,11 +107,7 @@ export const livePreviewPlugin = ViewPlugin.fromClass(
     }
 
     update(update: ViewUpdate) {
-      if (
-        update.docChanged ||
-        update.viewportChanged ||
-        hasUploadEffect(update)
-      ) {
+      if (update.docChanged || update.viewportChanged || hasUploadEffect(update)) {
         this.decorations = buildDecorations(update.view);
       }
     }

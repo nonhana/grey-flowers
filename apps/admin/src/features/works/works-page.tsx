@@ -1,14 +1,10 @@
 import type { WorkAdmin } from '@grey-flowers/contracts';
-
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Package, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { apiClient } from '@/app/api/index';
-import {
-  invalidateWorksAfterMutation,
-  worksListOptions,
-} from '@/app/server-state/modules/works';
+import { invalidateWorksAfterMutation, worksListOptions } from '@/app/server-state/modules/works';
 import { useDialog } from '@/hooks/use-dialog';
 import { toastError } from '@/lib/toast';
 import { Button } from '@/ui/button';
@@ -38,7 +34,7 @@ export const WorksPage = () => {
   });
 
   const reorderMutation = useMutation({
-    mutationFn: (ids: number[]) => apiClient.works.reorder(ids),
+    mutationFn: (ids: Array<number>) => apiClient.works.reorder(ids),
     onSuccess: () => invalidateWorksAfterMutation(),
     onError: (reorderError) => {
       toastError(reorderError);
@@ -66,11 +62,7 @@ export const WorksPage = () => {
     <PageBody scroll="child" width="narrow">
       <PageHeader
         actions={
-          <Button
-            icon={<Plus aria-hidden />}
-            onPress={() => editDialog.open(null)}
-            tone="solid"
-          >
+          <Button icon={<Plus aria-hidden />} onPress={() => editDialog.open(null)} tone="solid">
             新建作品
           </Button>
         }
@@ -137,11 +129,9 @@ export const WorksPage = () => {
             : ''
         }
         onCancel={deleteDialog.dismiss}
-        onConfirm={() => void remove()}
+        onConfirm={() => remove()}
         onExited={deleteDialog.clear}
-        title={
-          deleteDialog.data ? `删除作品「${deleteDialog.data.site}」？` : ''
-        }
+        title={deleteDialog.data ? `删除作品「${deleteDialog.data.site}」？` : ''}
       />
     </PageBody>
   );

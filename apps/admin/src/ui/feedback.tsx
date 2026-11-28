@@ -1,15 +1,12 @@
+import type { VariantProps } from 'class-variance-authority';
+import { cva } from 'class-variance-authority';
+import { cn } from 'cn';
 import type { LucideIcon } from 'lucide-react';
+import { AlertTriangle, Info, Loader2, OctagonAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { cva, type VariantProps } from 'class-variance-authority';
-import { cn } from 'cn';
-import { AlertTriangle, Info, Loader2, OctagonAlert } from 'lucide-react';
-
 const alertVariants = cva(
-  `
-    flex items-start gap-2.5 rounded-control border px-3 py-2.5
-    text-base/relaxed
-  `,
+  `flex items-start gap-2.5 rounded-control border px-3 py-2.5 text-base/relaxed`,
   {
     variants: {
       tone: {
@@ -66,24 +63,21 @@ export const EmptyState = ({
 }) => (
   <div
     className="
-      grid justify-items-center gap-3 rounded-panel border border-dashed
-      border-edge px-6 py-14 text-center
+      grid justify-items-center gap-3 rounded-panel border border-dashed border-edge px-6 py-14
+      text-center
     "
   >
     <span
       aria-hidden
       className="
-        grid size-11 place-items-center rounded-full bg-accent-wash
-        text-accent-text
+        grid size-11 place-items-center rounded-full bg-accent-wash text-accent-text
         [&_svg]:size-5
       "
     >
       {icon}
     </span>
     <p className="text-md font-bold text-ink-strong">{title}</p>
-    {children ? (
-      <p className="max-w-sm text-base/relaxed text-ink-dim">{children}</p>
-    ) : null}
+    {children ? <p className="max-w-sm text-base/relaxed text-ink-dim">{children}</p> : null}
     {action ? <div className="mt-1">{action}</div> : null}
     {hint ? <p className="font-mono text-2xs text-ink-dim">{hint}</p> : null}
   </div>
@@ -93,40 +87,26 @@ export const Skeleton = ({ className }: { className?: string }) => (
   <div className={cn('animate-pulse rounded-control bg-rule', className)} />
 );
 
-export const Spinner = ({
-  className,
-  label,
-}: {
-  className?: string;
-  label: string;
-}) => (
-  <span
-    className={cn('inline-flex items-center gap-2 text-ink-dim', className)}
-    role="status"
-  >
+export const Spinner = ({ className, label }: { className?: string; label: string }) => (
+  <output className={cn('inline-flex items-center gap-2 text-ink-dim', className)}>
     <Loader2 aria-hidden className="size-4 animate-spin" />
     <span className="font-mono text-xs">{label}</span>
-  </span>
+  </output>
 );
 
 export const PublishBadge = ({ published }: { published: boolean }) => (
   <span
     className={cn(
       `
-        inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5
-        py-0.5 font-mono text-2xs
+        inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono
+        text-2xs
       `,
-      published
-        ? 'border-accent-rule bg-accent-wash text-accent-text'
-        : 'border-edge text-ink-dim',
+      published ? 'border-accent-rule bg-accent-wash text-accent-text' : 'border-edge text-ink-dim',
     )}
   >
     <span
       aria-hidden
-      className={cn(
-        'size-1.5 rounded-full',
-        published ? 'bg-accent' : 'bg-ink-dim',
-      )}
+      className={cn('size-1.5 rounded-full', published ? 'bg-accent' : 'bg-ink-dim')}
     />
     {published ? '已发布' : '草稿'}
   </span>
@@ -136,8 +116,8 @@ type ReadoutTone = NonNullable<VariantProps<typeof readoutVariants>['tone']>;
 
 const readoutVariants = cva(
   `
-    inline-flex min-h-7 items-center gap-1.5 rounded-full border px-2.5
-    font-mono text-2xs whitespace-nowrap
+    inline-flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 font-mono text-2xs
+    whitespace-nowrap
     [&_svg]:size-3.5
   `,
   {

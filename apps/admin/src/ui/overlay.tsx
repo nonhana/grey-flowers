@@ -1,16 +1,13 @@
-import type { ReactNode } from 'react';
-
 import { cn } from 'cn';
 import { X } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
+import type { ReactNode } from 'react';
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { FocusScope, mergeProps, useDialog, useModalOverlay } from 'react-aria';
 import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components';
 import { Sheet } from 'react-modal-sheet';
-import {
-  type OverlayTriggerState,
-  useOverlayTriggerState,
-} from 'react-stately';
+import type { OverlayTriggerState } from 'react-stately';
+import { useOverlayTriggerState } from 'react-stately';
 
 import { useMediaQuery } from '@/hooks/use-media-query';
 
@@ -37,11 +34,7 @@ const BottomSheetContents = ({
 }) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const { dialogProps, titleProps } = useDialog({}, panelRef);
-  const { modalProps } = useModalOverlay(
-    { isDismissable: true },
-    state,
-    panelRef,
-  );
+  const { modalProps } = useModalOverlay({ isDismissable: true }, state, panelRef);
   const {
     'aria-describedby': ariaDescribedBy,
     'aria-labelledby': ariaLabelledBy,
@@ -64,8 +57,8 @@ const BottomSheetContents = ({
         role={role}
         tabIndex={tabIndex}
         className="
-          max-h-[88dvh]! overflow-hidden rounded-t-sheet bg-case-raised
-          shadow-float outline-none [--gf-surface:var(--color-case-raised)]
+          max-h-[88dvh]! overflow-hidden rounded-t-sheet bg-case-raised shadow-float outline-none
+          [--gf-surface:var(--color-case-raised)]
         "
         ref={panelRef}
         unstyled
@@ -98,12 +91,7 @@ const BottomSheetContents = ({
   );
 };
 
-export const BottomSheet = ({
-  children,
-  isOpen,
-  onOpenChange,
-  title,
-}: BottomSheetProps) => {
+export const BottomSheet = ({ children, isOpen, onOpenChange, title }: BottomSheetProps) => {
   const prefersReducedMotion = useReducedMotion();
   const state = useOverlayTriggerState({ isOpen, onOpenChange });
 
@@ -111,7 +99,7 @@ export const BottomSheet = ({
     <Sheet
       detent="content"
       isOpen={isOpen}
-      onClose={state.close}
+      onClose={() => state.close()}
       prefersReducedMotion={prefersReducedMotion ?? false}
       style={{ zIndex: 50 }}
       unstyled
@@ -140,9 +128,8 @@ export const SidePanel = ({
     aria-label={label}
     className={cn(
       `
-        h-full shrink-0 overflow-hidden border-l border-rule bg-case
-        transition-[width] duration-200 ease-out
-        [--gf-surface:var(--color-case)]
+        h-full shrink-0 overflow-hidden border-l border-rule bg-case transition-[width] duration-200
+        ease-out [--gf-surface:var(--color-case)]
       `,
       !isOpen && 'pointer-events-none border-l-0',
     )}
@@ -192,8 +179,8 @@ const AppDialogSheetContents = ({
         role={role}
         tabIndex={tabIndex}
         className="
-          max-h-[88dvh]! overflow-hidden rounded-t-sheet bg-case-raised
-          shadow-float outline-none [--gf-surface:var(--color-case-raised)]
+          max-h-[88dvh]! overflow-hidden rounded-t-sheet bg-case-raised shadow-float outline-none
+          [--gf-surface:var(--color-case-raised)]
         "
         ref={panelRef}
         unstyled
@@ -210,15 +197,8 @@ const AppDialogSheetContents = ({
         >
           <span aria-hidden className="h-1 w-10 rounded-full bg-edge" />
         </Sheet.Header>
-        <div
-          className="
-            flex items-center justify-between gap-3 border-b border-rule px-5
-            py-3
-          "
-        >
-          <span className="truncate text-md font-bold text-ink-strong">
-            {title}
-          </span>
+        <div className="flex items-center justify-between gap-3 border-b border-rule px-5 py-3">
+          <span className="truncate text-md font-bold text-ink-strong">{title}</span>
           {isDismissable ? (
             <IconButton label="关闭" onPress={() => state.close()} size="sm">
               <X aria-hidden />
@@ -234,11 +214,7 @@ const AppDialogSheetContents = ({
           }}
           unstyled
         >
-          <div
-            className="
-              min-h-0 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]
-            "
-          >
+          <div className="min-h-0 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             {children}
           </div>
         </Sheet.Content>
@@ -299,8 +275,7 @@ export const AppDialog = ({
         <Modal
           className={cn(
             `
-              w-full overflow-hidden rounded-sheet bg-case-raised shadow-float
-              outline-none
+              w-full overflow-hidden rounded-sheet bg-case-raised shadow-float outline-none
               data-entering:animate-dialog-in
               data-exiting:animate-dialog-out
             `,
@@ -316,32 +291,19 @@ export const AppDialog = ({
               footer ? 'grid-rows-[auto_1fr_auto]' : 'grid-rows-[auto_1fr]',
             )}
           >
-            <div
-              className="
-                flex items-center justify-between gap-3 border-b border-rule
-                px-5 py-3.5
-              "
-            >
-              <Heading
-                className="truncate text-md font-bold text-ink-strong"
-                slot="title"
-              >
+            <div className="flex items-center justify-between gap-3 border-b border-rule px-5 py-3.5">
+              <Heading className="truncate text-md font-bold text-ink-strong" slot="title">
                 {title}
               </Heading>
               {isDismissable ? (
-                <IconButton
-                  label="关闭"
-                  onPress={() => onOpenChange(false)}
-                  size="sm"
-                >
+                <IconButton label="关闭" onPress={() => onOpenChange(false)} size="sm">
                   <X aria-hidden />
                 </IconButton>
               ) : null}
             </div>
             <div
               className="
-                min-h-0 overflow-y-auto px-5 py-4
-                pb-[max(1rem,env(safe-area-inset-bottom))]
+                min-h-0 overflow-y-auto px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]
               "
             >
               {children}
@@ -417,8 +379,7 @@ export const ConfirmDialog = ({
   >
     <Modal
       className="
-        w-full max-w-md rounded-sheet bg-case-raised p-5 shadow-float
-        outline-none
+        w-full max-w-md rounded-sheet bg-case-raised p-5 shadow-float outline-none
         data-entering:animate-dialog-in
         data-exiting:animate-dialog-out
       "

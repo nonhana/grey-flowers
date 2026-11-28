@@ -30,8 +30,7 @@ export const formatDurationMs = (ms: number) => {
 };
 
 /** s -> mm:ss */
-export const formatDuration = (seconds: number) =>
-  formatDurationMs(seconds * 1000);
+export const formatDuration = (seconds: number) => formatDurationMs(seconds * 1000);
 
 export const formatCount = (value: number) => {
   if (value < 10000) return String(value);

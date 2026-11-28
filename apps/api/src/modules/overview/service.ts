@@ -5,10 +5,10 @@ import type {
   OverviewTrendDays,
   OverviewTrendMetric,
 } from '@grey-flowers/contracts';
+import { OVERVIEW_CALENDAR_DAYS } from '@grey-flowers/contracts';
 import type { PrismaClient } from '@grey-flowers/db';
 
-import { OVERVIEW_CALENDAR_DAYS } from '@grey-flowers/contracts';
-
+import type { TrendFetchArgs } from './contracts';
 import {
   RANK_TAKE,
   toOverviewCalendar,
@@ -17,7 +17,6 @@ import {
   toOverviewStorage,
   toOverviewTrend,
   TREND_TARGET,
-  type TrendFetchArgs,
 } from './contracts';
 
 interface TrendRow {
@@ -37,11 +36,7 @@ export class OverviewService {
   async get(): Promise<OverviewData> {
     const now = new Date();
     // 本地 now-30d 零点：与评论列表 startDate 的本地解析语义一致。
-    const monthStart = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate() - 30,
-    );
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
 
     const [
       // 文章
@@ -136,8 +131,7 @@ export class OverviewService {
     ]);
 
     const bytesOf = (mediaType: 'IMAGE' | 'AUDIO') =>
-      availableBytes.find((row) => row.mediaType === mediaType)?._sum
-        .byteSize ?? null;
+      availableBytes.find((row) => row.mediaType === mediaType)?._sum.byteSize ?? null;
 
     return toOverviewData(
       {
@@ -220,11 +214,7 @@ export class OverviewService {
     const dayCount = Number(days);
     const now = new Date();
     // 本地日窗口：[today-(days-1) 00:00, tomorrow 00:00)
-    const start = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate() - (dayCount - 1),
-    );
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (dayCount - 1));
     const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
 
     const rows = await this.fetchRows(target.model, target.field, {
@@ -239,13 +229,13 @@ export class OverviewService {
     model: 'article' | 'comment' | 'activity' | 'user',
     field: 'createdAt' | 'publishedAt',
     window: { end: Date; start: Date },
-  ): Promise<TrendRow[]> {
+  ): Promise<Array<TrendRow>> {
     const args: TrendFetchArgs = {
       select: { [field]: true },
       where: { [field]: { gte: window.start, lt: window.end } },
     };
     const delegate = this.prisma[model] as unknown as {
-      findMany: (args: TrendFetchArgs) => Promise<TrendRow[]>;
+      findMany: (args: TrendFetchArgs) => Promise<Array<TrendRow>>;
     };
     return await delegate.findMany(args);
   }

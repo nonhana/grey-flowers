@@ -14,9 +14,7 @@ const server = serve(
     port: environment.API_PORT,
   },
   (info) => {
-    dependencies.logger.info(
-      `🚀 server listening on http://localhost:${info.port}`,
-    );
+    dependencies.logger.info(`🚀 server listening on http://localhost:${info.port}`);
     process.send?.('ready');
   },
 );

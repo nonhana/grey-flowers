@@ -86,11 +86,7 @@ flowchart LR
 语义与现 `api-client.ts` 中的实现逐字节一致，仅搬迁并收紧 import。
 
 ```ts
-import {
-  apiFailureSchema,
-  type ApiErrorCode,
-  type ApiFailure,
-} from '@grey-flowers/contracts';
+import { apiFailureSchema, type ApiErrorCode, type ApiFailure } from '@grey-flowers/contracts';
 
 export class ApiRequestError extends Error {
   readonly code: ApiErrorCode;
@@ -123,14 +119,8 @@ export class ApiResponseError extends Error {
   }
 }
 
-export function isApiRequestError(
-  error: unknown,
-  code?: ApiErrorCode,
-): error is ApiRequestError {
-  return (
-    error instanceof ApiRequestError &&
-    (code === undefined || error.code === code)
-  );
+export function isApiRequestError(error: unknown, code?: ApiErrorCode): error is ApiRequestError {
+  return error instanceof ApiRequestError && (code === undefined || error.code === code);
 }
 
 export function isApiNetworkError(error: unknown): error is ApiNetworkError {
@@ -156,12 +146,7 @@ import {
 } from '@grey-flowers/contracts';
 import ky, { type KyInstance } from 'ky';
 
-import {
-  ApiNetworkError,
-  ApiRequestError,
-  ApiResponseError,
-  isApiRequestError,
-} from './errors.js';
+import { ApiNetworkError, ApiRequestError, ApiResponseError, isApiRequestError } from './errors.js';
 
 const LOCAL_AUTH_REQUIRED_MESSAGE = '需要重新登录。';
 
@@ -173,17 +158,15 @@ export interface HttpOptions {
 
 /** contracts 的 response envelope schema 的结构鸭子类型 */
 interface ResponseSchema<TData> {
-  safeParse: (
-    value: unknown,
-  ) => { success: true; data: { data: TData } } | { success: false };
+  safeParse: (value: unknown) => { success: true; data: { data: TData } } | { success: false };
 }
 
-type ResponseData<TSchema> =
-  TSchema extends ResponseSchema<infer TData> ? TData : never;
+type ResponseData<TSchema> = TSchema extends ResponseSchema<infer TData> ? TData : never;
 
-export interface HttpRequestOptions<
-  TSchema extends ResponseSchema<unknown>,
-> extends Omit<RequestInit, 'body' | 'headers' | 'method' | 'signal'> {
+export interface HttpRequestOptions<TSchema extends ResponseSchema<unknown>> extends Omit<
+  RequestInit,
+  'body' | 'headers' | 'method' | 'signal'
+> {
   authenticated?: boolean;
   retryOnAuthRequired?: boolean;
   json?: unknown;

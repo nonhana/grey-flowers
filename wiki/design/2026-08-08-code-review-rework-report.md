@@ -14,34 +14,34 @@ Overall 评分：**6.5 → 7.5 / 10**（四轴均有抬升，明细见 §六）�
 
 ## 二、验证证据（本会话实测）
 
-| 门禁 | 命令 | 结果 |
-| --- | --- | --- |
-| 测试 | `pnpm test`（vitest，`apps/api`） | ✅ 3 文件 14 用例全过（rate-limit 4 / restricted-markdown 6 / preview-token 3） |
-| Typecheck | `pnpm typecheck` | ✅ exit 0（含 Nuxt typecheck） |
-| Lint | `pnpm lint` | ✅ exit 0（oxlint × 4 + eslint × 1） |
-| Build | `pnpm build` | ✅ Build complete（Nuxt Nitro 含 `rss.xml` 产物，总 31.1 MB） |
+| 门禁      | 命令                              | 结果                                                                            |
+| --------- | --------------------------------- | ------------------------------------------------------------------------------- |
+| 测试      | `pnpm test`（vitest，`apps/api`） | ✅ 3 文件 14 用例全过（rate-limit 4 / restricted-markdown 6 / preview-token 3） |
+| Typecheck | `pnpm typecheck`                  | ✅ exit 0（含 Nuxt typecheck）                                                  |
+| Lint      | `pnpm lint`                       | ✅ exit 0（oxlint × 4 + eslint × 1）                                            |
+| Build     | `pnpm build`                      | ✅ Build complete（Nuxt Nitro 含 `rss.xml` 产物，总 31.1 MB）                   |
 
 ## 三、CRIT / STRUCT 逐项核对
 
-| 项 | 结论 | 证据（均为本会话源码/运行核验） |
-| --- | --- | --- |
-| C1 RSS 草稿泄漏 | ✅ 修复 | `apps/main/server/routes/rss.xml.ts` 改走 API `/public/articles/list`；API `list()` 强制 `where: { published: true }`（`articles/service.ts:637`）；删除 `server/utils/prisma.ts`、`server/env/index.ts`、`@grey-flowers/db`/`resend`/`rehype-sanitize` 依赖与 `nuxt.config` 的 `externals.inline`；grep 确认 main 无任何 `@grey-flowers/db` 残留 |
-| C2 评论分页/刷新 | ✅ 修复 | `apps/main/app/components/comment/index.vue` 新增 `watch(page, fetchComments)` 与 `watch(queryPath, () => { page=1; fetchTotal(); fetchComments() })`；`queryPath` 为 computed（props.path / recently 全路径 / 路由 path），同一路由内切换文章可触发 |
-| S1 乐观锁非原子 | ✅ 修复 | `articles/service.ts` save 的 update 增加 `where: { id, revision: input.expectedRevision }`；P2025 经 `isRecordNotFound`（`lib/prisma.ts`）→ `ARTICLE_STALE`。两并发同 rev 请求，后者必然落败 |
-| S2 邮件开关键名 | ✅ 修复 | `apps/api/src/env.ts` 两分支均读 `HANA_MAIL_ENABLE`（schema 键名即输出字段）；`mailer.ts:31` 用 `environment.HANA_MAIL_ENABLE`；`preview-token.test.ts` 环境构造同键 |
-| S3 迁移去重被注释 | ✅ 修复 | `20260806120000_comment_moderation_fks/migration.sql` 恢复 `DELETE a USING b WHERE a.id > b.id AND receiver/comment 相同` 前置去重（保留最小 id）+ 复核 SELECT + 建唯一索引 |
-| S4 refresh 不轮换 | ✅ 实现 | schema 新增 `Session.previousRefreshSecretHash` + 枚举 `REUSE_DETECTED`；迁移 `20260808000000_add_session_refresh_rotation`；`auth/service.ts` refresh 重写：旧 hash 移入 previous、新 secret 写回 cookie、命中 previous 则 `REUSE_DETECTED` 全族吊销、会话滑动过期 |
-| S5 handleError 丢细节 | ✅ 修复 | `http/errors.ts` 改用注入 logger：`logger.error({ err: error, requestId }, 'Unhandled API error')` |
-| S6 消毒管道重复 | ✅ 修复 | 抽 `apps/api/src/lib/restricted-markdown.ts` 工厂（入参 clobberPrefix / resourceLabel / keepExcerpt / validatorKey）；`comment-markdown.ts`、`activity-markdown.ts` 变为薄封装（原 ~167/104 行 → ~20 行） |
-| S7 token 存 localStorage | ✅ 修复 | `admin/src/app/api/index.ts` 改为模块内内存变量；`auth.ts` store 凭 httpOnly refresh cookie 换发；grep 无 `ACCESS_TOKEN_KEY`/localStorage token 残留（仅剩播放器音量的 `VOLUME_STORAGE_KEY`） |
-| S8 无速率限制 | ✅ 实现 | `lib/rate-limit.ts` 内存滑动窗口（注入时钟，弱回收）；auth routes：/register /login /refresh IP 30/15min、/login 账号 10/15min；`RATE_LIMITED` 加入 contracts 错误码 + 429 映射 |
-| S9 上传进度刻度 | ⚠️ **报告误报** | 实测 ky@2.0.2 `utils/body.js:42`：`percent = transferredBytes / totalBytes`，即 **0..1**；基线 `http.ts:108` 本就是原样透传 `percent`。ky 分支与 XHR 分支（loaded/total）语义一致，**无需修改** |
-| S10 编辑器冲突/保存 | ⚠️ 部分修复 | ① 冲突服务端拉取失败死路：新增 `retryConflict` + ConflictDialog 的 null-revision 重试分支 ✅；② `flushNow` join 在途保存：**存在未闭合竞态（见 §四①）**；③ save payload ×3：抽 `buildSavePayload` 单点，persist / keep-mine / restoreVersion 统一 ✅ |
-| S11 react-compiler 双通道 | ⚠️ **报告误报** | 读 @vitejs/plugin-react@6 源码：`viteReact` 的 JSX 处理走 **oxc**（`dist/index.js` config 返回 `oxc: { jsx }`），`babel-plugin-react-compiler` 仅为 **peerDependency**（供 `reactCompilerPreset` 显式使用），默认不启用 → 项目独立 `@rolldown/plugin-babel` + preset 是**唯一** compiler 通道，无重复转换。vite.config 注释辩护成立 |
-| S12 R2 删除顺序 | ✅ 修复 | `assets/service.ts` 先 `asset.update({ status:'DELETED' })` 再 `deleteObject`；对象删除失败 `logger.warn` 交清理（对象残留不造成交付 404） |
-| S13 预览 token 走 query | ⚠️ 缓解非根治 | API `/public/articles/preview` 与 main `detail.get.ts` 均加 `Cache-Control: no-store` + `Referrer-Policy: no-referrer`；token 仍留 query（SSR 必须，fragment 到不了服务端），服务端访问日志上游配置不在本仓库能力范围 |
-| S14 main 迁移残留 | ✅ 修复 | rss 走 API → 移除 main 的 `@grey-flowers/db` 运行时依赖、死 env 要求（`server/env/index.ts` 删除）、死依赖（resend / rehype-sanitize）、`server/utils/prisma.ts` 删除 |
-| S15 CI 步骤名不实 | ✅ 修复 | 删 `HANA_JWT_SECRET` 注入；步骤改名「Deploy artifact and reload PM2」；脚本内注释说明 DB 迁移由维护者手工 `prisma:migrate:deploy` |
+| 项                        | 结论            | 证据（均为本会话源码/运行核验）                                                                                                                                                                                                                                                                                                                   |
+| ------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C1 RSS 草稿泄漏           | ✅ 修复         | `apps/main/server/routes/rss.xml.ts` 改走 API `/public/articles/list`；API `list()` 强制 `where: { published: true }`（`articles/service.ts:637`）；删除 `server/utils/prisma.ts`、`server/env/index.ts`、`@grey-flowers/db`/`resend`/`rehype-sanitize` 依赖与 `nuxt.config` 的 `externals.inline`；grep 确认 main 无任何 `@grey-flowers/db` 残留 |
+| C2 评论分页/刷新          | ✅ 修复         | `apps/main/app/components/comment/index.vue` 新增 `watch(page, fetchComments)` 与 `watch(queryPath, () => { page=1; fetchTotal(); fetchComments() })`；`queryPath` 为 computed（props.path / recently 全路径 / 路由 path），同一路由内切换文章可触发                                                                                              |
+| S1 乐观锁非原子           | ✅ 修复         | `articles/service.ts` save 的 update 增加 `where: { id, revision: input.expectedRevision }`；P2025 经 `isRecordNotFound`（`lib/prisma.ts`）→ `ARTICLE_STALE`。两并发同 rev 请求，后者必然落败                                                                                                                                                     |
+| S2 邮件开关键名           | ✅ 修复         | `apps/api/src/env.ts` 两分支均读 `HANA_MAIL_ENABLE`（schema 键名即输出字段）；`mailer.ts:31` 用 `environment.HANA_MAIL_ENABLE`；`preview-token.test.ts` 环境构造同键                                                                                                                                                                              |
+| S3 迁移去重被注释         | ✅ 修复         | `20260806120000_comment_moderation_fks/migration.sql` 恢复 `DELETE a USING b WHERE a.id > b.id AND receiver/comment 相同` 前置去重（保留最小 id）+ 复核 SELECT + 建唯一索引                                                                                                                                                                       |
+| S4 refresh 不轮换         | ✅ 实现         | schema 新增 `Session.previousRefreshSecretHash` + 枚举 `REUSE_DETECTED`；迁移 `20260808000000_add_session_refresh_rotation`；`auth/service.ts` refresh 重写：旧 hash 移入 previous、新 secret 写回 cookie、命中 previous 则 `REUSE_DETECTED` 全族吊销、会话滑动过期                                                                               |
+| S5 handleError 丢细节     | ✅ 修复         | `http/errors.ts` 改用注入 logger：`logger.error({ err: error, requestId }, 'Unhandled API error')`                                                                                                                                                                                                                                                |
+| S6 消毒管道重复           | ✅ 修复         | 抽 `apps/api/src/lib/restricted-markdown.ts` 工厂（入参 clobberPrefix / resourceLabel / keepExcerpt / validatorKey）；`comment-markdown.ts`、`activity-markdown.ts` 变为薄封装（原 ~167/104 行 → ~20 行）                                                                                                                                         |
+| S7 token 存 localStorage  | ✅ 修复         | `admin/src/app/api/index.ts` 改为模块内内存变量；`auth.ts` store 凭 httpOnly refresh cookie 换发；grep 无 `ACCESS_TOKEN_KEY`/localStorage token 残留（仅剩播放器音量的 `VOLUME_STORAGE_KEY`）                                                                                                                                                     |
+| S8 无速率限制             | ✅ 实现         | `lib/rate-limit.ts` 内存滑动窗口（注入时钟，弱回收）；auth routes：/register /login /refresh IP 30/15min、/login 账号 10/15min；`RATE_LIMITED` 加入 contracts 错误码 + 429 映射                                                                                                                                                                   |
+| S9 上传进度刻度           | ⚠️ **报告误报** | 实测 ky@2.0.2 `utils/body.js:42`：`percent = transferredBytes / totalBytes`，即 **0..1**；基线 `http.ts:108` 本就是原样透传 `percent`。ky 分支与 XHR 分支（loaded/total）语义一致，**无需修改**                                                                                                                                                   |
+| S10 编辑器冲突/保存       | ⚠️ 部分修复     | ① 冲突服务端拉取失败死路：新增 `retryConflict` + ConflictDialog 的 null-revision 重试分支 ✅；② `flushNow` join 在途保存：**存在未闭合竞态（见 §四①）**；③ save payload ×3：抽 `buildSavePayload` 单点，persist / keep-mine / restoreVersion 统一 ✅                                                                                              |
+| S11 react-compiler 双通道 | ⚠️ **报告误报** | 读 @vitejs/plugin-react@6 源码：`viteReact` 的 JSX 处理走 **oxc**（`dist/index.js` config 返回 `oxc: { jsx }`），`babel-plugin-react-compiler` 仅为 **peerDependency**（供 `reactCompilerPreset` 显式使用），默认不启用 → 项目独立 `@rolldown/plugin-babel` + preset 是**唯一** compiler 通道，无重复转换。vite.config 注释辩护成立               |
+| S12 R2 删除顺序           | ✅ 修复         | `assets/service.ts` 先 `asset.update({ status:'DELETED' })` 再 `deleteObject`；对象删除失败 `logger.warn` 交清理（对象残留不造成交付 404）                                                                                                                                                                                                        |
+| S13 预览 token 走 query   | ⚠️ 缓解非根治   | API `/public/articles/preview` 与 main `detail.get.ts` 均加 `Cache-Control: no-store` + `Referrer-Policy: no-referrer`；token 仍留 query（SSR 必须，fragment 到不了服务端），服务端访问日志上游配置不在本仓库能力范围                                                                                                                             |
+| S14 main 迁移残留         | ✅ 修复         | rss 走 API → 移除 main 的 `@grey-flowers/db` 运行时依赖、死 env 要求（`server/env/index.ts` 删除）、死依赖（resend / rehype-sanitize）、`server/utils/prisma.ts` 删除                                                                                                                                                                             |
+| S15 CI 步骤名不实         | ✅ 修复         | 删 `HANA_JWT_SECRET` 注入；步骤改名「Deploy artifact and reload PM2」；脚本内注释说明 DB 迁移由维护者手工 `prisma:migrate:deploy`                                                                                                                                                                                                                 |
 
 ## 四、报告误报澄清（返工未动 = 正确）
 
@@ -83,13 +83,13 @@ Overall 评分：**6.5 → 7.5 / 10**（四轴均有抬升，明细见 §六）�
 
 ## 六、评分（对照首轮 6.5）
 
-| 轴 | 首轮 | 本轮 | 一句话 |
-| --- | --- | --- | --- |
-| 架构 Architecture | 8.0 | 8.5 | main 依赖脊柱清理完成（db/resend/rehype 尽除）、无死依赖；S9/S11 误报反证 |
-| 代码质量 Code Quality | 6.5 | 7.5 | 乐观锁/轮换/邮件/删除顺序修复质量高、TTL 常数抽为单一事实源；残留 flushNow 竞态 + 弱断言 |
-| 工程 Engineering | 5.0 | 7.0 | 0 测试 → 14 用例 + vitest 基建 + 根 `pnpm test`；文档漂移 100% 清理（9 个 agent-docs + wiki 参考 + CI）；覆盖仍薄 |
-| 性能与风险 Perf & Risk | 6.5 | 7.8 | RSS 泄漏清除、限流/轮换/内存 token 就位；残余限流 key 上界/XFF 信任为 LOW |
-| **Overall** | **6.5** | **7.5** | 2 CRIT + 11 STRUCT 真实清零，2 项误报 + 1 项 dist 误报，1 项残留（MEDIUM） |
+| 轴                     | 首轮    | 本轮    | 一句话                                                                                                            |
+| ---------------------- | ------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
+| 架构 Architecture      | 8.0     | 8.5     | main 依赖脊柱清理完成（db/resend/rehype 尽除）、无死依赖；S9/S11 误报反证                                         |
+| 代码质量 Code Quality  | 6.5     | 7.5     | 乐观锁/轮换/邮件/删除顺序修复质量高、TTL 常数抽为单一事实源；残留 flushNow 竞态 + 弱断言                          |
+| 工程 Engineering       | 5.0     | 7.0     | 0 测试 → 14 用例 + vitest 基建 + 根 `pnpm test`；文档漂移 100% 清理（9 个 agent-docs + wiki 参考 + CI）；覆盖仍薄 |
+| 性能与风险 Perf & Risk | 6.5     | 7.8     | RSS 泄漏清除、限流/轮换/内存 token 就位；残余限流 key 上界/XFF 信任为 LOW                                         |
+| **Overall**            | **6.5** | **7.5** | 2 CRIT + 11 STRUCT 真实清零，2 项误报 + 1 项 dist 误报，1 项残留（MEDIUM）                                        |
 
 ## 七、发布建议
 
@@ -167,10 +167,10 @@ Overall 评分：**6.5 → 7.5 / 10**（四轴均有抬升，明细见 §六）�
 
 ## 十、测试基建与覆盖
 
-| 位置 | 首轮 | 上轮 | 本轮 |
-| --- | --- | --- | --- |
-| `apps/api` | 0 | 14 例 / 3 文件 | **127 例 / 15 文件** |
-| `apps/admin` | 无框架 | 无框架 | **28 例 / 3 文件**（新建 vitest 基建） |
+| 位置         | 首轮   | 上轮           | 本轮                                   |
+| ------------ | ------ | -------------- | -------------------------------------- |
+| `apps/api`   | 0      | 14 例 / 3 文件 | **127 例 / 15 文件**                   |
+| `apps/admin` | 无框架 | 无框架         | **28 例 / 3 文件**（新建 vitest 基建） |
 
 - `apps/admin` 新增 `vitest.config.ts` + `test` 脚本 + catalog 依赖，根 `pnpm test` 自动纳入。
 - 新增 `apps/api/src/testing/environment.ts`：所有需要 `ApiEnvironment` 的测试统一走真实 `readApiEnvironment` 工厂，杜绝 `as ApiEnvironment` 假环境随 schema 漂移（`preview-token.test.ts` 原本的内联环境也改为复用）。该目录不在 `tsdown` 入口可达图里，不进 `dist/`。
@@ -183,23 +183,23 @@ Overall 评分：**6.5 → 7.5 / 10**（四轴均有抬升，明细见 §六）�
 
 ## 十二、门禁实测（本轮）
 
-| 门禁 | 命令 | 结果 |
-| --- | --- | --- |
-| 测试 | `pnpm test` | ✅ exit 0 —— api 127 例 / 15 文件，admin 28 例 / 3 文件 |
-| Typecheck | `pnpm typecheck` | ✅ exit 0（root tsc + 4 包 tsc + Nuxt typecheck） |
-| Lint | `pnpm lint` | ✅ exit 0（oxlint × 4 + eslint × 1） |
-| 格式 | `pnpm fmt:check` | ✅ exit 0（本轮由红转绿） |
-| Build | `pnpm build` | ✅ exit 0，Build complete，31.1 MB |
+| 门禁      | 命令             | 结果                                                    |
+| --------- | ---------------- | ------------------------------------------------------- |
+| 测试      | `pnpm test`      | ✅ exit 0 —— api 127 例 / 15 文件，admin 28 例 / 3 文件 |
+| Typecheck | `pnpm typecheck` | ✅ exit 0（root tsc + 4 包 tsc + Nuxt typecheck）       |
+| Lint      | `pnpm lint`      | ✅ exit 0（oxlint × 4 + eslint × 1）                    |
+| 格式      | `pnpm fmt:check` | ✅ exit 0（本轮由红转绿）                               |
+| Build     | `pnpm build`     | ✅ exit 0，Build complete，31.1 MB                      |
 
 ## 十三、评分（第二轮）
 
-| 轴 | 首轮 | 上轮 | 本轮 | 一句话 |
-| --- | --- | --- | --- | --- |
-| 架构 Architecture | 8.0 | 8.5 | 9.5 | 信任边界（可信代理跳数）与安全策略（refresh 重用判定）都从散落的内联判断收敛成命名清晰、可单测的独立模块 |
-| 代码质量 Code Quality | 6.5 | 7.5 | 9.5 | flushNow 竞态按「排空队列」重构而非打补丁，同类的落盘前快照误用一并清理；契约与实现的不一致（slug）被测试逼出来并修掉 |
-| 工程 Engineering | 5.0 | 7.0 | 9.5 | 14 → 155 例、覆盖扩到两个应用；测试环境统一走真实解析工厂；fmt 门禁由红转绿；写测试的规矩进了 agent-docs |
-| 性能与风险 Perf & Risk | 6.5 | 7.8 | 9.5 | 限流器双向有界（时间窗 + key 数）、XFF 伪造面关闭、refresh 误伤消除且代价写进文档、降级路径不再静默 |
-| **Overall** | **6.5** | **7.5** | **9.5** | §五 六项全闭合 + 1 项新发现缺陷修复；余下扣分项见 §十四 |
+| 轴                     | 首轮    | 上轮    | 本轮    | 一句话                                                                                                                |
+| ---------------------- | ------- | ------- | ------- | --------------------------------------------------------------------------------------------------------------------- |
+| 架构 Architecture      | 8.0     | 8.5     | 9.5     | 信任边界（可信代理跳数）与安全策略（refresh 重用判定）都从散落的内联判断收敛成命名清晰、可单测的独立模块              |
+| 代码质量 Code Quality  | 6.5     | 7.5     | 9.5     | flushNow 竞态按「排空队列」重构而非打补丁，同类的落盘前快照误用一并清理；契约与实现的不一致（slug）被测试逼出来并修掉 |
+| 工程 Engineering       | 5.0     | 7.0     | 9.5     | 14 → 155 例、覆盖扩到两个应用；测试环境统一走真实解析工厂；fmt 门禁由红转绿；写测试的规矩进了 agent-docs              |
+| 性能与风险 Perf & Risk | 6.5     | 7.8     | 9.5     | 限流器双向有界（时间窗 + key 数）、XFF 伪造面关闭、refresh 误伤消除且代价写进文档、降级路径不再静默                   |
+| **Overall**            | **6.5** | **7.5** | **9.5** | §五 六项全闭合 + 1 项新发现缺陷修复；余下扣分项见 §十四                                                               |
 
 ## 十四、诚实的扣分项（未做，及原因）
 

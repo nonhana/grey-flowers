@@ -1,45 +1,44 @@
 <script setup lang="ts">
-import { Ellipsis } from '@lucide/vue'
+import { Ellipsis } from '@lucide/vue';
 
 const props = defineProps<{
-  currentPage: number
-  totalPages: number
-  maxButtonCount: number
-  sideButtonCount: number
-}>()
+  currentPage: number;
+  totalPages: number;
+  maxButtonCount: number;
+  sideButtonCount: number;
+}>();
 
 const emits = defineEmits<{
-  (e: 'click', page: number): void
-}>()
+  (e: 'click', page: number): void;
+}>();
 
-const { currentPage, totalPages, maxButtonCount, sideButtonCount } = toRefs(props)
+const { currentPage, totalPages, maxButtonCount, sideButtonCount } = toRefs(props);
 
-const isCompact = computed(() => totalPages.value > maxButtonCount.value)
-const sanitizedCurrentPage = computed(() => Math.max(1, Math.min(currentPage.value, totalPages.value)))
+const isCompact = computed(() => totalPages.value > maxButtonCount.value);
+const sanitizedCurrentPage = computed(() =>
+  Math.max(1, Math.min(currentPage.value, totalPages.value)),
+);
 
 const start = computed(() => {
-  if (!isCompact.value)
-    return 1
+  if (!isCompact.value) return 1;
   if (sanitizedCurrentPage.value > totalPages.value - maxButtonCount.value + 2)
-    return totalPages.value - maxButtonCount.value + 2
-  return Math.max(sanitizedCurrentPage.value - sideButtonCount.value, 2)
-})
+    return totalPages.value - maxButtonCount.value + 2;
+  return Math.max(sanitizedCurrentPage.value - sideButtonCount.value, 2);
+});
 
 const end = computed(() => {
-  if (!isCompact.value)
-    return totalPages.value
-  if (sanitizedCurrentPage.value + 1 < maxButtonCount.value - 1)
-    return maxButtonCount.value - 1
-  return Math.min(sanitizedCurrentPage.value + sideButtonCount.value, totalPages.value - 1)
-})
+  if (!isCompact.value) return totalPages.value;
+  if (sanitizedCurrentPage.value + 1 < maxButtonCount.value - 1) return maxButtonCount.value - 1;
+  return Math.min(sanitizedCurrentPage.value + sideButtonCount.value, totalPages.value - 1);
+});
 
 const pages = computed(() => {
-  const pageArray: number[] = []
+  const pageArray: Array<number> = [];
   for (let i = start.value; i <= end.value; i++) {
-    pageArray.push(i)
+    pageArray.push(i);
   }
-  return pageArray
-})
+  return pageArray;
+});
 </script>
 
 <template>

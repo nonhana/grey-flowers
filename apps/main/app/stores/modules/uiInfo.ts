@@ -1,23 +1,23 @@
-import { breakpointsTailwind } from '@vueuse/core'
+import { breakpointsTailwind } from '@vueuse/core';
 
 export const useUIInfoStore = defineStore('ui-info', () => {
-  const breakpoints = useBreakpoints(breakpointsTailwind)
+  const breakpoints = useBreakpoints(breakpointsTailwind);
 
-  const scrollTop = ref(0)
-  const scrollHeight = ref(0)
-  const clientHeight = ref(0)
+  const scrollTop = ref(0);
+  const scrollHeight = ref(0);
+  const clientHeight = ref(0);
 
-  function setScrollTop(val: number) {
-    scrollTop.value = val
-  }
+  const setScrollTop = (val: number) => {
+    scrollTop.value = val;
+  };
 
-  function setScrollHeight(val: number) {
-    scrollHeight.value = val
-  }
+  const setScrollHeight = (val: number) => {
+    scrollHeight.value = val;
+  };
 
-  function setClientHeight(val: number) {
-    clientHeight.value = val
-  }
+  const setClientHeight = (val: number) => {
+    clientHeight.value = val;
+  };
 
   return {
     breakpoints,
@@ -27,5 +27,5 @@ export const useUIInfoStore = defineStore('ui-info', () => {
     setScrollTop,
     setScrollHeight,
     setClientHeight,
-  }
-})
+  };
+});

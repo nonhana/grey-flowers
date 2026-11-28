@@ -17,11 +17,7 @@ export const clampPage = (input: PageClampFacts) => {
   const totalPages = Math.max(1, Math.ceil(input.total / input.pageSize));
 
   return {
-    clamping:
-      input.emptyPage &&
-      input.page > 1 &&
-      input.total > 0 &&
-      totalPages < input.page,
+    clamping: input.emptyPage && input.page > 1 && input.total > 0 && totalPages < input.page,
     totalPages,
   };
 };

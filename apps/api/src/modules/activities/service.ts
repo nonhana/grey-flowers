@@ -8,11 +8,10 @@ import type {
   ActivityPublicListData,
   ActivityUpdateInput,
 } from '@grey-flowers/contracts';
-
-import { Prisma, type PrismaClient } from '@grey-flowers/db';
+import type { PrismaClient } from '@grey-flowers/db';
+import { Prisma } from '@grey-flowers/db';
 
 import type { ApiEnvironment } from '@/env';
-
 import { ApiError } from '@/http/errors';
 import { concatUrl } from '@/lib/concat-url';
 import { pagination } from '@/lib/pagination';
@@ -46,13 +45,10 @@ export class ActivityService {
 
   async create(input: ActivityCreateInput): Promise<ActivityAdmin> {
     return await this.prisma.$transaction(async (tx) => {
-      const content = input.content ?? '';
+      const content = input.content;
       const contentMarkdown = await this.resolveContentMarkdown(content);
 
-      const { images, imageRows } = await this.normalizeImages(
-        tx,
-        input.images,
-      );
+      const { images, imageRows } = await this.normalizeImages(tx, input.images);
       const musicIds = [...new Set(input.musicIds ?? [])];
       await this.assertMusicExists(tx, musicIds);
 
@@ -98,10 +94,7 @@ export class ActivityService {
       }
 
       if (input.images !== undefined) {
-        const { images, imageRows } = await this.normalizeImages(
-          tx,
-          input.images,
-        );
+        const { images, imageRows } = await this.normalizeImages(tx, input.images);
         await tx.activityImageAsset.deleteMany({ where: { activityId: id } });
         if (imageRows.length > 0) {
           await tx.activityImageAsset.createMany({
@@ -202,9 +195,7 @@ export class ActivityService {
     );
 
     return {
-      items: items.map((record) =>
-        toActivityPublic(record, counts.get(record.id) ?? 0),
-      ),
+      items: items.map((record) => toActivityPublic(record, counts.get(record.id) ?? 0)),
       page: query.page,
       pageSize: query.pageSize,
       total,
@@ -218,9 +209,7 @@ export class ActivityService {
     });
     if (!record) throw new ApiError('NOT_FOUND');
 
-    const counts = await this.commentCounts(this.prisma, [
-      activityCommentPath(id),
-    ]);
+    const counts = await this.commentCounts(this.prisma, [activityCommentPath(id)]);
     return toActivityPublic(record, counts.get(id) ?? 0);
   }
 
@@ -249,9 +238,9 @@ export class ActivityService {
   /** images 归一：受管资产 → position 行 + deliveryUrl；外部 URL → 原样保留、无连接行。 */
   private async normalizeImages(
     client: Client,
-    items: ActivityImageItem[] | undefined,
+    items: Array<ActivityImageItem> | undefined,
   ): Promise<{
-    images: string[];
+    images: Array<string>;
     imageRows: Array<{ assetId: number; position: number }>;
   }> {
     const entries: Array<
@@ -285,19 +274,14 @@ export class ActivityService {
 
     return {
       images: resolved.map(({ url }) => url),
-      imageRows: resolved.flatMap(({ imageRow }) =>
-        imageRow ? [imageRow] : [],
-      ),
+      imageRows: resolved.flatMap(({ imageRow }) => (imageRow ? [imageRow] : [])),
     };
   }
 
   /** 图片必须是 AVAILABLE 的 IMAGE；否则 VALIDATION_FAILED。 */
-  private async assertActivityImage(
-    client: Client,
-    assetId: number,
-  ): Promise<string> {
+  private async assertActivityImage(client: Client, assetId: number): Promise<string> {
     const asset = await client.asset.findUnique({ where: { id: assetId } });
-    if (!asset || asset.status !== 'AVAILABLE' || asset.mediaType !== 'IMAGE') {
+    if (asset?.status !== 'AVAILABLE' || asset.mediaType !== 'IMAGE') {
       throw new ApiError('VALIDATION_FAILED', {
         fields: { images: ['图片必须是可用的受管「动态图片」资产'] },
       });
@@ -305,7 +289,7 @@ export class ActivityService {
     return concatUrl(this.environment.ASSET_PUBLIC_URL, asset.storageKey);
   }
 
-  private async assertMusicExists(client: Client, musicIds: number[]) {
+  private async assertMusicExists(client: Client, musicIds: Array<number>) {
     if (musicIds.length === 0) return;
     const found = await client.music.findMany({
       select: { id: true },
@@ -319,10 +303,7 @@ export class ActivityService {
   }
 
   /** commentCount 只读投影：与主站既有一字不差（Comment groupBy path，正则提取缺省 0）。 */
-  private async commentCounts(
-    client: Client,
-    paths: string[],
-  ): Promise<Map<number, number>> {
+  private async commentCounts(client: Client, paths: Array<string>): Promise<Map<number, number>> {
     if (paths.length === 0) return new Map();
     const rows = await client.comment.groupBy({
       by: ['path'],

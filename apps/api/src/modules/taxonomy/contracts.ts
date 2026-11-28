@@ -1,9 +1,4 @@
-import type {
-  CategoryAdmin,
-  PublicCategory,
-  PublicTag,
-  TagAdmin,
-} from '@grey-flowers/contracts';
+import type { CategoryAdmin, PublicCategory, PublicTag, TagAdmin } from '@grey-flowers/contracts';
 
 export const tagProjection = {
   articleCount: true,
@@ -17,13 +12,11 @@ export interface TagRecord {
   name: string;
 }
 
-export const toTagAdmin = (record: TagRecord): TagAdmin => {
-  return {
-    articleCount: record.articleCount,
-    id: record.id,
-    name: record.name,
-  };
-};
+export const toTagAdmin = (record: TagRecord): TagAdmin => ({
+  articleCount: record.articleCount,
+  id: record.id,
+  name: record.name,
+});
 
 export const categoryProjection = {
   articleCount: true,
@@ -41,15 +34,13 @@ export interface CategoryRecord {
   name: string;
 }
 
-export const toCategoryAdmin = (record: CategoryRecord): CategoryAdmin => {
-  return {
-    articleCount: record.articleCount,
-    cover: record.cover,
-    coverAssetId: record.coverAssetId,
-    id: record.id,
-    name: record.name,
-  };
-};
+export const toCategoryAdmin = (record: CategoryRecord): CategoryAdmin => ({
+  articleCount: record.articleCount,
+  cover: record.cover,
+  coverAssetId: record.coverAssetId,
+  id: record.id,
+  name: record.name,
+});
 
 interface TagWithPublishedCount {
   name: string;
@@ -58,9 +49,10 @@ interface TagWithPublishedCount {
   };
 }
 
-export const toPublicTag = (record: TagWithPublishedCount): PublicTag => {
-  return { count: record._count.articles, name: record.name };
-};
+export const toPublicTag = (record: TagWithPublishedCount): PublicTag => ({
+  count: record._count.articles,
+  name: record.name,
+});
 
 interface CategoryWithPublishedCount {
   cover: string;
@@ -71,13 +63,9 @@ interface CategoryWithPublishedCount {
   };
 }
 
-export const toPublicCategory = (
-  record: CategoryWithPublishedCount,
-): PublicCategory => {
-  return {
-    articleCount: record._count.articles,
-    cover: record.cover,
-    id: record.id,
-    name: record.name,
-  };
-};
+export const toPublicCategory = (record: CategoryWithPublishedCount): PublicCategory => ({
+  articleCount: record._count.articles,
+  cover: record.cover,
+  id: record.id,
+  name: record.name,
+});

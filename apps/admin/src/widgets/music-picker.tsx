@@ -1,5 +1,4 @@
 import type { MusicListQuery, MusicTrack } from '@grey-flowers/contracts';
-
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Check, Disc3, ListMusic } from 'lucide-react';
@@ -18,10 +17,7 @@ import { Paginator } from '@/ui/paginator';
 const PAGE_SIZE = 20;
 
 const MusicRowSkeleton = () => (
-  <div
-    aria-hidden
-    className="flex w-full items-center gap-3 rounded-control p-2"
-  >
+  <div aria-hidden className="flex w-full items-center gap-3 rounded-control p-2">
     <Skeleton className="size-11 shrink-0 rounded-control" />
     <span className="min-w-0 flex-1">
       <Skeleton className="h-[1.45em] w-3/5 text-base" />
@@ -41,9 +37,9 @@ const MusicPickerSession = ({
 }: {
   isOpen: boolean;
   maxSelection: number;
-  onConfirm: (tracks: MusicTrack[]) => void;
+  onConfirm: (tracks: Array<MusicTrack>) => void;
   onOpenChange: (open: boolean) => void;
-  selected: MusicTrack[];
+  selected: Array<MusicTrack>;
   session: number;
 }) => {
   const [selection, setSelection] = useState<Map<number, MusicTrack>>(
@@ -101,11 +97,7 @@ const MusicPickerSession = ({
           <Paginator onChange={setPage} page={page} totalPages={totalPages} />
         ) : null}
         <Button onPress={() => onOpenChange(false)}>取消</Button>
-        <Button
-          isDisabled={selection.size === 0}
-          onPress={confirm}
-          tone="solid"
-        >
+        <Button isDisabled={selection.size === 0} onPress={confirm} tone="solid">
           确定
         </Button>
       </div>
@@ -131,9 +123,7 @@ const MusicPickerSession = ({
         <div className="flex flex-col gap-1">
           {error ? (
             <EmptyState
-              action={
-                <Button onPress={() => void pickerQuery.refetch()}>重试</Button>
-              }
+              action={<Button onPress={() => void pickerQuery.refetch()}>重试</Button>}
               icon={<Disc3 aria-hidden />}
               title="没能连上音乐库"
             >
@@ -150,17 +140,15 @@ const MusicPickerSession = ({
               icon={<ListMusic aria-hidden />}
               title={committedQuery ? '没有匹配的音乐' : '音乐库是空的'}
             >
-              {committedQuery
-                ? '换一个关键词试试。'
-                : '先去音乐库上传一首音乐，再回来关联到这里。'}
+              {committedQuery ? '换一个关键词试试。' : '先去音乐库上传一首音乐，再回来关联到这里。'}
             </EmptyState>
           ) : data ? (
             <ul
               className="
-                m-0 list-none divide-y divide-rule rounded-panel border
-                border-rule bg-case-raised p-1
-                md:grid md:grid-cols-2 md:gap-3 md:divide-y-0 md:rounded-none
-                md:border-0 md:bg-transparent md:p-0
+                m-0 list-none divide-y divide-rule rounded-panel border border-rule bg-case-raised
+                p-1
+                md:grid md:grid-cols-2 md:gap-3 md:divide-y-0 md:rounded-none md:border-0
+                md:bg-transparent md:p-0
               "
             >
               {data.items.map((music) => {
@@ -171,11 +159,11 @@ const MusicPickerSession = ({
                     <button
                       className={cn(
                         `
-                          flex w-full items-center gap-3 rounded-control p-2
-                          text-left transition-colors
+                          flex w-full items-center gap-3 rounded-control p-2 text-left
+                          transition-colors
                           hover:bg-accent-wash
-                          md:h-full md:rounded-panel md:border md:border-rule
-                          md:bg-case-raised md:p-3
+                          md:h-full md:rounded-panel md:border md:border-rule md:bg-case-raised
+                          md:p-3
                         `,
                         isSelected &&
                           `
@@ -188,17 +176,13 @@ const MusicPickerSession = ({
                     >
                       <span
                         className="
-                          grid size-11 shrink-0 place-items-center
-                          overflow-hidden rounded-control bg-well
+                          grid size-11 shrink-0 place-items-center overflow-hidden rounded-control
+                          bg-well
                           md:size-14
                         "
                       >
                         {cover ? (
-                          <AssetImage
-                            alt=""
-                            className="size-full object-cover"
-                            src={cover}
-                          />
+                          <AssetImage alt="" className="size-full object-cover" src={cover} />
                         ) : (
                           <Disc3 aria-hidden className="size-5 text-ink-dim" />
                         )}
@@ -207,28 +191,18 @@ const MusicPickerSession = ({
                         <span className="block truncate text-base text-ink-strong">
                           {music.title}
                         </span>
-                        <span
-                          className="
-                            block truncate font-mono text-2xs text-ink-dim
-                          "
-                        >
-                          {music.artist || '未知艺术家'} ·
-                          {music.album || '未知专辑'}
+                        <span className="block truncate font-mono text-2xs text-ink-dim">
+                          {music.artist || '未知艺术家'} ·{music.album || '未知专辑'}
                         </span>
                       </span>
-                      {music.inActivity ? (
-                        <StatusReadout label="动态中" tone="busy" />
-                      ) : null}
+                      {music.inActivity ? <StatusReadout label="动态中" tone="busy" /> : null}
                       <span className="shrink-0 font-mono text-2xs text-ink-dim">
                         {formatDuration(music.seconds)}
                       </span>
                       <span
                         aria-hidden
                         className={cn(
-                          `
-                            grid size-5 shrink-0 place-items-center rounded-full
-                            border
-                          `,
+                          `grid size-5 shrink-0 place-items-center rounded-full border`,
                           isSelected
                             ? 'border-accent bg-accent text-accent-on'
                             : 'border-edge text-transparent',
@@ -257,9 +231,9 @@ export const MusicPickerDialog = ({
 }: {
   isOpen: boolean;
   maxSelection: number;
-  onConfirm: (tracks: MusicTrack[]) => void;
+  onConfirm: (tracks: Array<MusicTrack>) => void;
   onOpenChange: (open: boolean) => void;
-  selected: MusicTrack[];
+  selected: Array<MusicTrack>;
 }) => {
   const [session, setSession] = useState(0);
   const [wasOpen, setWasOpen] = useState(isOpen);

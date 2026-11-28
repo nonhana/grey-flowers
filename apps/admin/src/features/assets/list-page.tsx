@@ -4,7 +4,6 @@ import type {
   AssetMediaType,
   AssetStatus,
 } from '@grey-flowers/contracts';
-
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearch } from '@tanstack/react-router';
 import { cn } from 'cn';
@@ -28,8 +27,8 @@ import { UploadDialog } from './upload-dialog';
 
 const PAGE_SIZE = 12;
 type AssetFilterStatus = 'AVAILABLE' | 'PENDING_CLEANUP';
-const STATUS_OPTIONS: AssetFilterStatus[] = ['AVAILABLE', 'PENDING_CLEANUP'];
-const MEDIA_OPTIONS: AssetMediaType[] = ['IMAGE', 'AUDIO'];
+const STATUS_OPTIONS: Array<AssetFilterStatus> = ['AVAILABLE', 'PENDING_CLEANUP'];
+const MEDIA_OPTIONS: Array<AssetMediaType> = ['IMAGE', 'AUDIO'];
 
 const statusTone = (status: AssetStatus) =>
   status === 'AVAILABLE' ? 'ok' : status === 'PENDING_CLEANUP' ? 'warn' : 'err';
@@ -37,8 +36,8 @@ const statusTone = (status: AssetStatus) =>
 const AssetCard = ({ asset }: { asset: AssetListData['items'][number] }) => (
   <Link
     className="
-      group flex h-full flex-col overflow-hidden rounded-panel border
-      border-rule bg-case-raised transition-colors
+      group flex h-full flex-col overflow-hidden rounded-panel border border-rule bg-case-raised
+      transition-colors
       hover:border-accent-rule
     "
     params={{ assetId: String(asset.id) }}
@@ -46,8 +45,8 @@ const AssetCard = ({ asset }: { asset: AssetListData['items'][number] }) => (
   >
     <div
       className="
-        relative grid min-h-28 flex-1 place-items-center overflow-hidden
-        border-b border-rule bg-well
+        relative grid min-h-28 flex-1 place-items-center overflow-hidden border-b border-rule
+        bg-well
       "
     >
       {asset.mediaType === 'AUDIO' ? (
@@ -70,10 +69,7 @@ const AssetCard = ({ asset }: { asset: AssetListData['items'][number] }) => (
         >
           {mediaTypeLabels[asset.mediaType]}
         </span>
-        <StatusReadout
-          label={statusLabels[asset.status]}
-          tone={statusTone(asset.status)}
-        />
+        <StatusReadout label={statusLabels[asset.status]} tone={statusTone(asset.status)} />
       </div>
       <MetaLine>
         <span>{formatBytes(asset.byteSize)}</span>
@@ -89,10 +85,7 @@ const GRID_CLASS =
 const AssetCardSkeleton = () => (
   <div
     aria-hidden
-    className="
-      flex h-full flex-col overflow-hidden rounded-panel border border-rule
-      bg-case-raised
-    "
+    className="flex h-full flex-col overflow-hidden rounded-panel border border-rule bg-case-raised"
   >
     <Skeleton className="min-h-28 w-full flex-1 rounded-none" />
     <div className="grid gap-1 px-3 py-2.5">
@@ -134,14 +127,13 @@ export const AssetsListPage = () => {
   const error = assetsQuery.error;
 
   const { totalPages } = usePageClamp({
-    emptyPage: data !== undefined && data.items.length === 0,
+    emptyPage: data?.items.length === 0,
     page,
     pageSize: PAGE_SIZE,
     setPage: (next) => navigateSearch({ page: next }, true),
     total: data?.total ?? 0,
   });
-  const hasFilter =
-    search.status !== undefined || search.mediaType !== undefined;
+  const hasFilter = search.status !== undefined || search.mediaType !== undefined;
 
   const clearFilters = () =>
     navigateSearch(
@@ -157,11 +149,7 @@ export const AssetsListPage = () => {
     <PageBody scroll="child" width="wide">
       <PageHeader
         actions={
-          <Button
-            icon={<Upload aria-hidden />}
-            onPress={() => setUploadOpen(true)}
-            tone="solid"
-          >
+          <Button icon={<Upload aria-hidden />} onPress={() => setUploadOpen(true)} tone="solid">
             上传资产
           </Button>
         }
@@ -179,9 +167,7 @@ export const AssetsListPage = () => {
           className="sm:w-32"
           hideLabel
           label="类型"
-          onChange={(value) =>
-            navigateSearch({ page: undefined, mediaType: value })
-          }
+          onChange={(value) => navigateSearch({ page: undefined, mediaType: value })}
           optionLabels={mediaTypeLabels}
           options={MEDIA_OPTIONS}
           placeholderLabel="全部类型"
@@ -191,21 +177,14 @@ export const AssetsListPage = () => {
           className="sm:w-32"
           hideLabel
           label="状态"
-          onChange={(value) =>
-            navigateSearch({ page: undefined, status: value })
-          }
+          onChange={(value) => navigateSearch({ page: undefined, status: value })}
           optionLabels={statusLabels}
           options={STATUS_OPTIONS}
           placeholderLabel="全部状态"
           value={search.status}
         />
         {hasFilter ? (
-          <Button
-            icon={<X aria-hidden />}
-            onPress={clearFilters}
-            size="lg"
-            tone="ghost"
-          >
+          <Button icon={<X aria-hidden />} onPress={clearFilters} size="lg" tone="ghost">
             清除
           </Button>
         ) : null}
@@ -216,10 +195,7 @@ export const AssetsListPage = () => {
         inert={placeholder}
         ref={listRef}
         className={cn(
-          `
-            mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain
-            transition-opacity
-          `,
+          `mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain transition-opacity`,
           placeholder && 'opacity-60',
         )}
       >
@@ -231,9 +207,7 @@ export const AssetsListPage = () => {
           </div>
         ) : error ? (
           <EmptyState
-            action={
-              <Button onPress={() => void assetsQuery.refetch()}>重试</Button>
-            }
+            action={<Button onPress={() => void assetsQuery.refetch()}>重试</Button>}
             icon={<CloudOff aria-hidden />}
             title="没能连上资产库"
           >
@@ -274,9 +248,7 @@ export const AssetsListPage = () => {
         <Paginator
           className="mt-5"
           isBusy={placeholder}
-          onChange={(next) =>
-            navigateSearch({ page: next > 1 ? next : undefined })
-          }
+          onChange={(next) => navigateSearch({ page: next > 1 ? next : undefined })}
           page={page}
           total={data.total}
           totalPages={totalPages}

@@ -1,5 +1,4 @@
 import type { Principal } from '@grey-flowers/contracts';
-
 import { toast } from 'sonner';
 import { create } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';

@@ -3,7 +3,6 @@ import type {
   ArticleListAdminQuery,
   ArticleSaveInput,
 } from '@grey-flowers/contracts';
-
 import {
   articleAdminResponseSchema,
   articleListAdminResponseSchema,
@@ -11,9 +10,8 @@ import {
   previewTokenResponseSchema,
 } from '@grey-flowers/contracts';
 
-import type { Channel } from '../transport';
-
 import { toSearchParams } from '../shared';
+import type { Channel } from '../transport';
 
 export const createArticlesApi = (channel: Channel) => ({
   list: (query: ArticleListAdminQuery, signal?: AbortSignal) =>
@@ -29,12 +27,9 @@ export const createArticlesApi = (channel: Channel) => ({
     channel.patch(`/articles/${id}`, articleAdminResponseSchema, {
       json: input,
     }),
-  publish: (id: number) =>
-    channel.post(`/articles/${id}/publish`, articleAdminResponseSchema),
-  unpublish: (id: number) =>
-    channel.post(`/articles/${id}/unpublish`, articleAdminResponseSchema),
-  remove: (id: number) =>
-    channel.delete(`/articles/${id}`, articleAdminResponseSchema),
+  publish: (id: number) => channel.post(`/articles/${id}/publish`, articleAdminResponseSchema),
+  unpublish: (id: number) => channel.post(`/articles/${id}/unpublish`, articleAdminResponseSchema),
+  remove: (id: number) => channel.delete(`/articles/${id}`, articleAdminResponseSchema),
   snapshots: (id: number) =>
     channel.get(`/articles/${id}/snapshots`, articleSnapshotListResponseSchema),
   requestPreviewToken: (id: number) =>

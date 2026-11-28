@@ -19,7 +19,7 @@ export const assertAvailableAssetDeliveryUrl = async (
     select: { status: true, storageKey: true },
     where: { id: assetId },
   });
-  if (!asset || asset.status !== 'AVAILABLE') {
+  if (asset?.status !== 'AVAILABLE') {
     throw new ApiError('VALIDATION_FAILED', {
       fields: { [field]: ['Selected managed asset is not available'] },
     });

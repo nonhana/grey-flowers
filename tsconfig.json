@@ -3,11 +3,12 @@
     "customConditions": ["@grey-flowers/source"],
     "module": "esnext",
     "moduleResolution": "bundler",
+    "rewriteRelativeImportExtensions": true,
     "skipLibCheck": true,
     "strict": true,
     "target": "esnext",
     "types": ["node"],
     "noUnusedLocals": true
   },
-  "include": ["*.ts", "*.tsx"]
+  "include": ["*.ts", "*.tsx", "*.mts", "lint/**/*.mts"]
 }

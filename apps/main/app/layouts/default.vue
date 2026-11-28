@@ -1,19 +1,25 @@
 <script setup lang="ts">
-const route = useRoute()
-const { headerStatusStore, uiInfoStore } = useStore()
-useRouterOptions()
+defineSlots<{
+  default?: () => unknown;
+}>();
 
-const isHome = computed(() => route.fullPath === '/')
-const headerTop = computed(() => headerStatusStore.hidden ? '-100px' : '0px')
+const route = useRoute();
+const { headerStatusStore, uiInfoStore } = useStore();
+useRouterOptions();
 
-const scrollViewRef = useTemplateRef('scrollViewRef')
+const isHome = computed(() => route.fullPath === '/');
+const headerTop = computed(() => (headerStatusStore.hidden ? '-100px' : '0px'));
+
+const scrollViewRef = useTemplateRef<{ contentHeight: number; containerHeight: number }>(
+  'scrollViewRef',
+);
 
 watchEffect(() => {
   if (scrollViewRef.value) {
-    uiInfoStore.setScrollHeight(scrollViewRef.value.contentHeight)
-    uiInfoStore.setClientHeight(scrollViewRef.value.containerHeight)
+    uiInfoStore.setScrollHeight(scrollViewRef.value.contentHeight);
+    uiInfoStore.setClientHeight(scrollViewRef.value.containerHeight);
   }
-})
+});
 </script>
 
 <template>
@@ -36,7 +42,9 @@ watchEffect(() => {
         <MainHeader />
       </header>
       <main class="flex-1">
-        <div class="mx-auto flex-1 p-8 2xl:max-w-[60%] lg:max-w-[80%] md:max-w-[90%] xl:max-w-[70%]">
+        <div
+          class="mx-auto flex-1 p-8 2xl:max-w-[60%] lg:max-w-[80%] md:max-w-[90%] xl:max-w-[70%]"
+        >
           <slot />
         </div>
       </main>

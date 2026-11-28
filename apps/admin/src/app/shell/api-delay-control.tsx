@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { DialogTrigger, Popover } from 'react-aria-components';
 
 import { readApiDelayMs, writeApiDelayMs } from '@/app/api/delay';
-import { Button, IconButton, buttonClass } from '@/ui/button';
+import { Button, buttonClass, IconButton } from '@/ui/button';
 import { controlClass } from '@/ui/form';
 
 const PRESETS = [0, 300, 1000, 3000] as const;
@@ -27,16 +27,11 @@ export const ApiDelayControl = () => {
 
   return (
     <DialogTrigger isOpen={open} onOpenChange={setOpen}>
-      <IconButton
-        label={value > 0 ? `接口延迟 ${value} ms` : '接口延迟（调试）'}
-        size="sm"
-      >
+      <IconButton label={value > 0 ? `接口延迟 ${value} ms` : '接口延迟（调试）'} size="sm">
         <Gauge aria-hidden />
       </IconButton>
       <Popover
-        className="
-          grid w-64 gap-2.5 rounded-panel bg-case-raised p-3 shadow-float
-        "
+        className="grid w-64 gap-2.5 rounded-panel bg-case-raised p-3 shadow-float"
         placement="top"
       >
         <div className="flex items-baseline justify-between gap-3">
@@ -84,8 +79,7 @@ export const ApiDelayControl = () => {
         </div>
 
         <p className="font-mono text-2xs text-ink-dim">
-          仅开发模式；localStorage 保存，刷新保留。URL ?apiDelay=3000
-          可临时覆盖。
+          仅开发模式；localStorage 保存，刷新保留。URL ?apiDelay=3000 可临时覆盖。
         </p>
       </Popover>
     </DialogTrigger>

@@ -1,14 +1,14 @@
-import type { ComponentProps, ReactNode } from 'react';
-
-import { cva, type VariantProps } from 'class-variance-authority';
+import type { VariantProps } from 'class-variance-authority';
+import { cva } from 'class-variance-authority';
 import { cn } from 'cn';
 import { Loader2 } from 'lucide-react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 
 export const buttonVariants = cva(
   `
-    shrink-0 rounded-control border font-mono leading-none whitespace-nowrap
-    transition-colors duration-150
+    shrink-0 rounded-control border font-mono leading-none whitespace-nowrap transition-colors
+    duration-150
     disabled:opacity-45
     disabled:hover:bg-transparent
   `,
@@ -100,9 +100,7 @@ export const buttonClass = ({
 } = {}) => cn(buttonVariants({ size, tone }), className);
 
 interface ButtonProps
-  extends
-    Omit<ComponentProps<typeof AriaButton>, 'className' | 'children'>,
-    ButtonVariantProps {
+  extends Omit<ComponentProps<typeof AriaButton>, 'className' | 'children'>, ButtonVariantProps {
   children?: ReactNode;
   className?: string;
   icon?: ReactNode;
@@ -130,9 +128,7 @@ export const Button = ({
 );
 
 interface IconButtonProps
-  extends
-    Omit<ComponentProps<typeof AriaButton>, 'className' | 'children'>,
-    ButtonVariantProps {
+  extends Omit<ComponentProps<typeof AriaButton>, 'className' | 'children'>, ButtonVariantProps {
   label: string;
   children: ReactNode;
   className?: string;

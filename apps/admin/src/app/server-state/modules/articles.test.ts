@@ -1,20 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const articlesApi = vi.hoisted(() => ({
-  list: vi.fn<
-    (
-      query: Record<string, unknown>,
-      options?: { signal?: AbortSignal },
-    ) => Promise<unknown>
-  >(),
-  detail:
-    vi.fn<
-      (id: number, options?: { signal?: AbortSignal }) => Promise<unknown>
-    >(),
-}));
-
-vi.mock('@/app/api/index', () => ({ apiClient: { articles: articlesApi } }));
-
 import { queryClient } from '../client';
 import { musicRoot } from '../roots';
 import {
@@ -25,6 +10,15 @@ import {
 } from './articles';
 import { overviewKeys } from './overview';
 import { taxonomyKeys } from './taxonomy';
+
+const articlesApi = vi.hoisted(() => ({
+  list: vi.fn<
+    (query: Record<string, unknown>, options?: { signal?: AbortSignal }) => Promise<unknown>
+  >(),
+  detail: vi.fn<(id: number, options?: { signal?: AbortSignal }) => Promise<unknown>>(),
+}));
+
+vi.mock('@/app/api/index', () => ({ apiClient: { articles: articlesApi } }));
 
 describe('invalidateArticlesAfterContentSave', () => {
   beforeEach(() => {
@@ -40,18 +34,10 @@ describe('invalidateArticlesAfterContentSave', () => {
 
     await invalidateArticlesAfterContentSave();
 
-    expect(
-      queryClient.getQueryState(articlesKeys.list(listQuery))?.isInvalidated,
-    ).toBe(true);
-    expect(
-      queryClient.getQueryState(articlesKeys.detail(3))?.isInvalidated,
-    ).toBe(true);
-    expect(
-      queryClient.getQueryState(taxonomyKeys.categories)?.isInvalidated,
-    ).toBe(false);
-    expect(queryClient.getQueryState(overviewKeys.counts)?.isInvalidated).toBe(
-      false,
-    );
+    expect(queryClient.getQueryState(articlesKeys.list(listQuery))?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(articlesKeys.detail(3))?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(taxonomyKeys.categories)?.isInvalidated).toBe(false);
+    expect(queryClient.getQueryState(overviewKeys.counts)?.isInvalidated).toBe(false);
   });
 });
 
@@ -69,19 +55,12 @@ describe('invalidateArticlesAfterMutation', () => {
 
     await invalidateArticlesAfterMutation();
 
-    expect(
-      queryClient.getQueryState(articlesKeys.list(listQuery))?.isInvalidated,
-    ).toBe(true);
-    expect(
-      queryClient.getQueryState(taxonomyKeys.categories)?.isInvalidated,
-    ).toBe(true);
-    expect(queryClient.getQueryState(overviewKeys.counts)?.isInvalidated).toBe(
-      true,
+    expect(queryClient.getQueryState(articlesKeys.list(listQuery))?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(taxonomyKeys.categories)?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(overviewKeys.counts)?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState([...musicRoot, 'list', { page: 1 }])?.isInvalidated).toBe(
+      false,
     );
-    expect(
-      queryClient.getQueryState([...musicRoot, 'list', { page: 1 }])
-        ?.isInvalidated,
-    ).toBe(false);
   });
 });
 
@@ -92,9 +71,9 @@ describe('articles list query', () => {
   });
 
   it('空 q 与无 q 是同一个缓存键,同一请求只占一份缓存', () => {
-    expect(
-      articlesKeys.list({ status: 'all', page: 1, pageSize: 20, q: '' }),
-    ).toEqual(articlesKeys.list({ status: 'all', page: 1, pageSize: 20 }));
+    expect(articlesKeys.list({ status: 'all', page: 1, pageSize: 20, q: '' })).toEqual(
+      articlesKeys.list({ status: 'all', page: 1, pageSize: 20 }),
+    );
   });
 
   it('list query 归一化 q(去空白、空白即未搜索)并消费 signal', async () => {

@@ -1,8 +1,4 @@
-import type {
-  ActivityAdmin,
-  ActivityImageOutput,
-  ActivityPublic,
-} from '@grey-flowers/contracts';
+import type { ActivityAdmin, ActivityImageOutput, ActivityPublic } from '@grey-flowers/contracts';
 import type { Prisma } from '@grey-flowers/db';
 
 import { musicTrackSelect, toMusicTrack } from '../music/contracts';
@@ -44,17 +40,15 @@ interface ActivityImageAssetRecord {
 
 /** images 列是有序 URL 数组（position = 下标）；imageAssets 行把受管资产的 position 回映射成 assetId。 */
 const toActivityImages = (
-  images: string[],
-  rows: ActivityImageAssetRecord[],
-): ActivityImageOutput[] =>
+  images: Array<string>,
+  rows: Array<ActivityImageAssetRecord>,
+): Array<ActivityImageOutput> =>
   images.map((url, position) => {
     const row = rows.find((item) => item.position === position);
     return { assetId: row?.asset.id ?? null, url };
   });
 
-export const toActivityAdmin = (
-  record: ActivityAdminRecord,
-): ActivityAdmin => ({
+export const toActivityAdmin = (record: ActivityAdminRecord): ActivityAdmin => ({
   content: record.content,
   editedAt: record.editedAt.toISOString(),
   id: record.id,

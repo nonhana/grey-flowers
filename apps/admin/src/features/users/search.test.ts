@@ -9,9 +9,7 @@ describe('usersSearchSchema', () => {
       role: undefined,
       page: undefined,
     });
-    expect(
-      usersSearchSchema.parse({ page: 'bogus', search: '   ', role: 'nope' }),
-    ).toEqual({
+    expect(usersSearchSchema.parse({ page: 'bogus', search: '   ', role: 'nope' })).toEqual({
       search: undefined,
       role: undefined,
       page: undefined,
@@ -19,9 +17,11 @@ describe('usersSearchSchema', () => {
   });
 
   it('合法参数按类型收敛：role 限枚举、search 去空白、page 转数字', () => {
-    expect(
-      usersSearchSchema.parse({ page: '3', search: '  花园  ', role: 'ADMIN' }),
-    ).toEqual({ page: 3, search: '花园', role: 'ADMIN' });
+    expect(usersSearchSchema.parse({ page: '3', search: '  花园  ', role: 'ADMIN' })).toEqual({
+      page: 3,
+      search: '花园',
+      role: 'ADMIN',
+    });
   });
 
   it('page 必须是正整数，0、负数与小数降级', () => {
@@ -39,8 +39,6 @@ describe('usersSearchSchema', () => {
   });
 
   it('超长 search 按 DTO 上限降级为 undefined', () => {
-    expect(
-      usersSearchSchema.parse({ search: 'a'.repeat(101) }).search,
-    ).toBeUndefined();
+    expect(usersSearchSchema.parse({ search: 'a'.repeat(101) }).search).toBeUndefined();
   });
 });
