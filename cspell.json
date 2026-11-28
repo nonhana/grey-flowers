@@ -1,0 +1,115 @@
+{
+  "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
+  "version": "0.2",
+  "language": "en,en-GB",
+  "useGitignore": true,
+  "ignoreRandomStrings": true,
+  "ignorePaths": [
+    ".git/**",
+    ".codegraph/**",
+    "**/node_modules/**",
+    "**/.nuxt/**",
+    "**/.output/**",
+    "**/dist/**",
+    "apps/admin/src/routeTree.gen.ts",
+    "packages/db/prisma/generated/**",
+    "packages/db/prisma/migrations/**",
+    "pnpm-lock.yaml",
+    ".agents/**",
+    ".cspell/**",
+    "cspell.json",
+    ".cspellcache",
+    "**/public/**",
+    "apps/admin/pwa-source/**",
+    "*.svg",
+    "*.png",
+    "*.webp",
+    "*.jpg",
+    "*.jpeg",
+    "*.ico",
+    "*.woff2"
+  ],
+  "dictionaryDefinitions": [
+    {
+      "name": "project-words",
+      "description": "Grey Flowers 项目专有名词、技术栈术语与领域词表",
+      "path": "./.cspell/project-words.txt",
+      "addWords": true
+    }
+  ],
+  "dictionaries": ["fullstack", "html", "fonts", "sql", "docker", "project-words"],
+  "ignoreRegExpList": ["/\\b[0-9a-f]{32}\\b/i"],
+  "overrides": [
+    {
+      "filename": ".vscode/**",
+      "words": [
+        "bradlc",
+        "dbaeumer",
+        "esbenp",
+        "safelist",
+        "streetsidesoftware",
+        "tsdk",
+        "tsgo",
+        "volar"
+      ]
+    },
+    {
+      "filename": ".github/workflows/**",
+      "words": ["appleboy"]
+    },
+    {
+      "filename": "pnpm-workspace.yaml",
+      "words": ["citty", "demi", "magicast", "trickfilm"]
+    },
+    {
+      "filename": "scripts/**",
+      "words": ["nostream"]
+    },
+    {
+      "filename": "apps/api/src/modules/articles/slug.test.ts",
+      "words": ["Émoji"]
+    },
+    {
+      "filename": "wiki/**",
+      "words": [
+        "ALPN",
+        "beforeinstallprompt",
+        "Btapp",
+        "Cbuy",
+        "certbot",
+        "cmdk",
+        "cnfast",
+        "confdeltype",
+        "controllerchange",
+        "cutover",
+        "dragenter",
+        "dragleave",
+        "durationchange",
+        "ECONNREFUSED",
+        "fkey",
+        "golar",
+        "HMAC",
+        "insens",
+        "loadstart",
+        "Milkdown",
+        "mobdel",
+        "nivo",
+        "Njaug",
+        "pkey",
+        "pointerdown",
+        "reka",
+        "rmse",
+        "rolecheck",
+        "schemeful",
+        "surma",
+        "Tabler",
+        "timeupdate",
+        "TOCTOU",
+        "trickfilm",
+        "uall",
+        "ying"
+      ]
+    }
+  ],
+  "words": []
+}

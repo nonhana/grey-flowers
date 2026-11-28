@@ -41,6 +41,7 @@ catalog:
   '@tailwindcss/vite': ^4.3.5
   '@types/node': ^26.6.11
   bcryptjs: ^3.0.3
+  cspell: ^10.6.0
   eslint-plugin-better-tailwindcss: ^4.11.0
   eslint-plugin-regexp: ^3.3.3
   oxfmt: ^0.80.0

@@ -21,12 +21,14 @@
     "prisma:reset": "pnpm -F @grey-flowers/db run prisma:migrate:reset",
     "prisma:seed": "pnpm -F @grey-flowers/db run prisma:seed",
     "prisma:studio": "pnpm -F @grey-flowers/db run prisma:studio",
+    "spell": "cspell --dot --no-progress .",
     "test": "pnpm -r --workspace-concurrency=1 run test",
     "typecheck": "tsc -p tsconfig.json --noEmit && pnpm -r --workspace-concurrency=1 run typecheck"
   },
   "devDependencies": {
     "@e18e/eslint-plugin": "catalog:",
     "@types/node": "catalog:",
+    "cspell": "catalog:",
     "eslint-plugin-better-tailwindcss": "catalog:",
     "eslint-plugin-regexp": "catalog:",
     "oxfmt": "catalog:",

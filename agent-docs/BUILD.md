@@ -31,6 +31,7 @@ There is no separate `.env` inside the apps; run `pnpm dev:admin` from the repo 
 | Unit tests                         | `pnpm test` (vitest for `apps/api` + `apps/admin`, no DB / no network)                                               |
 | Lint / fix                         | `pnpm lint` / `pnpm lint:fix`                                                                                        |
 | Format / check                     | `pnpm fmt` / `pnpm fmt:check`                                                                                        |
+| Spell check                        | `pnpm spell` (`cspell --dot --no-progress .`, project words in `.cspell/project-words.txt`)                          |
 | Prisma regeneration                | `pnpm prisma:generate`                                                                                               |
 | Local schema sync (no migration)   | `pnpm prisma:push`                                                                                                   |
 | Apply committed migrations         | `pnpm prisma:migrate:deploy`                                                                                         |
