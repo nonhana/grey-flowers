@@ -62,7 +62,9 @@ export function useFocusTrap(
 
     if (isVisible) {
       nextTick(() => {
-        previouslyFocusedElement.value = document.activeElement instanceof HTMLElement ? document.activeElement : null
+        previouslyFocusedElement.value = document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null
         focusInitialElement()
       })
     }

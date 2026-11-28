@@ -1,7 +1,9 @@
 import { commentDeleteResultSchema } from '@grey-flowers/contracts'
 import { z } from 'zod'
 
-const commentDeleteBodySchema = z.object({ commentId: z.coerce.number().int().positive() }).strict()
+const commentDeleteBodySchema = z.object({
+  commentId: z.coerce.number().int().positive(),
+}).strict()
 
 export default formattedEventHandler(async (event) => {
   const { commentId } = await parsePublicBody(commentDeleteBodySchema, event)

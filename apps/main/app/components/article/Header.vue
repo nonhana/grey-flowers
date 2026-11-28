@@ -39,7 +39,9 @@ onUnmounted(() => {
   headObserver?.disconnect()
 })
 
-const imageAlt = computed(() => props.imageSource === 'generated' ? `${props.title} Nuxt OgImage` : props.alt)
+const imageAlt = computed(() => props.imageSource === 'generated'
+  ? `${props.title} Nuxt OgImage`
+  : props.alt)
 </script>
 
 <template>

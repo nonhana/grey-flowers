@@ -6,11 +6,15 @@ const props = defineProps<Pick<HanaImgViewerProps, 'src' | 'alt' | 'previewSrc'>
 const img = useImage()
 
 function withLeadingSlash(path: string): string {
-  return path.charAt(0) === '/' ? path : `/${path}`
+  return path.charAt(0) === '/'
+    ? path
+    : `/${path}`
 }
 
 function withTrailingSlash(path: string): string {
-  return path.charAt(path.length - 1) === '/' ? path : `${path}/`
+  return path.charAt(path.length - 1) === '/'
+    ? path
+    : `${path}/`
 }
 
 function joinURL(base: string, path: string): string {
@@ -63,7 +67,9 @@ const viewerPreviewSrc = computed(() => {
   if (refinedPreviewSrc.value)
     return refinedPreviewSrc.value
 
-  return shouldOptimizeThumbnail(refinedSrc.value) ? refinedSrc.value : undefined
+  return shouldOptimizeThumbnail(refinedSrc.value)
+    ? refinedSrc.value
+    : undefined
 })
 </script>
 

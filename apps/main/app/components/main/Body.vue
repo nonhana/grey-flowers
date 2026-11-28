@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { Newspaper } from '@lucide/vue'
 
-const { data: fetchArticleData } = await useFetch('/api/articles/list', { query: { page: 1, pageSize: 5 } })
-const articleData = computed(() => fetchArticleData.value ? fetchArticleData.value.payload ?? [] : [])
+const { data: fetchArticleData } = await useFetch('/api/articles/list', {
+  query: { page: 1, pageSize: 5 },
+})
+const articleData = computed(() => fetchArticleData.value
+  ? fetchArticleData.value.payload ?? []
+  : [])
 
 const articleCards = computed<ArticleCardProps[]>(() =>
   articleData.value.map((article) => {

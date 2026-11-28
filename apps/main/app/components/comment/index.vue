@@ -19,7 +19,9 @@ const apiClient = useApiClient()
 const route = useRoute()
 const { fullPath, path, hash } = route
 
-const queryPath = computed(() => props.path ? props.path : isRecently.value ? fullPath : path)
+const queryPath = computed(() => props.path
+  ? props.path
+  : isRecently.value ? fullPath : path)
 
 const page = ref(1)
 const pageSize = ref(10)
@@ -87,7 +89,9 @@ watch(submitDialogVisible, (newV) => {
 })
 
 function checkBeforeToggleVisible() {
-  loggedIn.value ? toggleVisible() : userStore.toggleLoginWindow()
+  loggedIn.value
+    ? toggleVisible()
+    : userStore.toggleLoginWindow()
 }
 
 function toggleVisible() {

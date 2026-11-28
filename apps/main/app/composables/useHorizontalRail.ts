@@ -79,7 +79,9 @@ export function useHorizontalRail(options: UseHorizontalRailOptions = {}) {
     if (Number.isFinite(event.timeStamp))
       return event.timeStamp
 
-    return typeof performance !== 'undefined' ? performance.now() : Date.now()
+    return typeof performance !== 'undefined'
+      ? performance.now()
+      : Date.now()
   }
 
   function getMaxScrollLeft(target: HTMLElement) {
@@ -92,7 +94,9 @@ export function useHorizontalRail(options: UseHorizontalRailOptions = {}) {
 
   function resetVelocitySample(target: HTMLElement | null = null, event: PointerEvent | null = null) {
     momentumState.lastSampleX = event?.clientX ?? 0
-    momentumState.lastSampleTs = event ? getPointerTimestamp(event) : 0
+    momentumState.lastSampleTs = event
+      ? getPointerTimestamp(event)
+      : 0
     momentumState.lastSampleScrollLeft = target?.scrollLeft ?? 0
 
     if (!momentumState.isMomentumActive)
@@ -132,7 +136,9 @@ export function useHorizontalRail(options: UseHorizontalRailOptions = {}) {
         return
       }
 
-      const frameDelta = lastFrameTs === null ? inertiaFrameMs : Math.max(frameTs - lastFrameTs, 0)
+      const frameDelta = lastFrameTs === null
+        ? inertiaFrameMs
+        : Math.max(frameTs - lastFrameTs, 0)
       lastFrameTs = frameTs
 
       if (frameDelta <= 0) {

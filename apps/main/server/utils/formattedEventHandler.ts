@@ -41,7 +41,13 @@ export function formattedEventHandler<T>(
 
         if (res === undefined) {
           setResponseStatus(e, 200)
-          return { statusCode: 200, statusMessage: 'OK', success: true, payload: null, error: null }
+          return {
+            statusCode: 200,
+            statusMessage: 'OK',
+            success: true,
+            payload: null,
+            error: null,
+          }
         }
 
         const { statusCode, statusMessage, success, payload, error } = res

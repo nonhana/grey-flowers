@@ -9,14 +9,18 @@ const route = useRoute()
 const router = useRouter()
 
 const { data: fetchedCount } = await useFetch('/api/articles/count')
-const count = computed(() => fetchedCount.value ? fetchedCount.value.payload ?? 0 : 0)
+const count = computed(() => fetchedCount.value
+  ? fetchedCount.value.payload ?? 0
+  : 0)
 
 // 文章日期，key 为年份，value 为该年份下的月份数组
 const { data: fetchedDataMap } = await useFetch('/api/articles/dates')
 const dateMap = computed(() => fetchedDataMap.value ? fetchedDataMap.value.payload : null)
 
 const yearList = computed(() =>
-  dateMap.value ? Object.keys(dateMap.value).sort((a, b) => Number(b) - Number(a)) : [],
+  dateMap.value
+    ? Object.keys(dateMap.value).sort((a, b) => Number(b) - Number(a))
+    : [],
 )
 const curYear = ref<string | null>(null)
 
@@ -44,7 +48,10 @@ function syncQueryToState() {
 }
 
 function updateQuery(params: { year?: string, month?: string }) {
-  const newQuery = { ...route.query, ...params }
+  const newQuery = {
+    ...route.query,
+    ...params,
+  }
   if (JSON.stringify(route.query) !== JSON.stringify(newQuery)) {
     router.replace({ query: newQuery })
   }

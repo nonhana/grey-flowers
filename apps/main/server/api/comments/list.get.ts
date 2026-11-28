@@ -29,5 +29,7 @@ export default formattedEventHandler(async (event) => {
     pageSize: parsed.pageSize,
   }, z.array(commentPublicTreeSchema))
 
-  return { payload: comments.map(localizeTimes) }
+  return {
+    payload: comments.map(localizeTimes),
+  }
 })

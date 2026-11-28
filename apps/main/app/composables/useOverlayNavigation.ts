@@ -17,7 +17,9 @@ export function useOverlayNavigation(options: UseOverlayNavigationOptions) {
 
   const overlayIndex = computed(() => {
     const index = dialogStore.getOverlayIndex(overlayId)
-    return index === -1 ? dialogStore.getDialogCount() : index
+    return index === -1
+      ? dialogStore.getDialogCount()
+      : index
   })
 
   const isTopOverlay = computed(() => dialogStore.isTopOverlay(overlayId))

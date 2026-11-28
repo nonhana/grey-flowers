@@ -57,7 +57,9 @@ function withQuery(path: string, query?: Record<string, string | number | undefi
   }
 
   const qs = search.toString()
-  return qs ? `${path}?${qs}` : path
+  return qs
+    ? `${path}?${qs}`
+    : path
 }
 
 type ResponseParser<T> = (value: unknown) => T
@@ -139,7 +141,9 @@ export function useApiClient() {
       method: options.method ?? 'GET',
       headers,
       credentials: options.credentials ?? 'omit',
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: options.body === undefined
+        ? undefined
+        : JSON.stringify(options.body),
     })
     const payload = await response.json().catch(() => {
       throw new Error('接口没有返回 JSON 响应。')

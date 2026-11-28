@@ -90,7 +90,9 @@ export async function apiMutate<T>(
   const response = await fetch(url, {
     method,
     headers,
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    body: options.body === undefined
+      ? undefined
+      : JSON.stringify(options.body),
   })
 
   return parseApiBody(response, schema)

@@ -17,41 +17,54 @@ interface UserMenuItem {
   icon: LucideIcon
 }
 
-const notLoggedInMap: UserMenuItem[] = [{
-  text: '登录',
-  icon: LogIn,
-}, {
-  text: '注册',
-  icon: UserPlus,
-}]
+const notLoggedInMap: UserMenuItem[] = [
+  {
+    text: '登录',
+    icon: LogIn,
+  },
+  {
+    text: '注册',
+    icon: UserPlus,
+  },
+]
 
-const loggedInMap: UserMenuItem[] = [{
-  text: '个人资料',
-  icon: User,
-}, {
-  text: '消息',
-  icon: Mail,
-}, {
-  text: '评论',
-  icon: MessageSquareMore,
-}, {
-  text: '退出登录',
-  icon: LogOut,
-}]
+const loggedInMap: UserMenuItem[] = [
+  {
+    text: '个人资料',
+    icon: User,
+  },
+  {
+    text: '消息',
+    icon: Mail,
+  },
+  {
+    text: '评论',
+    icon: MessageSquareMore,
+  },
+  {
+    text: '退出登录',
+    icon: LogOut,
+  },
+]
 
-const hanaMap: UserMenuItem[] = [{
-  text: '个人资料',
-  icon: User,
-}, {
-  text: '消息',
-  icon: Mail,
-}, {
-  text: '评论',
-  icon: MessageSquareMore,
-}, {
-  text: '退出登录',
-  icon: LogOut,
-}]
+const hanaMap: UserMenuItem[] = [
+  {
+    text: '个人资料',
+    icon: User,
+  },
+  {
+    text: '消息',
+    icon: Mail,
+  },
+  {
+    text: '评论',
+    icon: MessageSquareMore,
+  },
+  {
+    text: '退出登录',
+    icon: LogOut,
+  },
+]
 
 function toggleLoginRegisterWindow() {
   loginWindowVisible.value = !loginWindowVisible.value
@@ -109,7 +122,9 @@ async function handleRegister(e: Event) {
     username: raw.username,
     email: raw.email,
     password: raw.password,
-    ...(typeof raw.site === 'string' && raw.site ? { site: raw.site } : {}),
+    ...(typeof raw.site === 'string' && raw.site
+      ? { site: raw.site }
+      : {}),
   })
   if (!parsed.success) {
     callHanaMessage({

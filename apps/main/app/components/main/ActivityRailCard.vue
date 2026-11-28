@@ -34,7 +34,9 @@ const typeIcon = computed<LucideIcon>(() => {
 
 const fallbackExcerpt = computed(() => {
   const rawContent = props.item.content?.trim()
-  return rawContent && rawContent.length > 0 ? rawContent : getFallbackContent(props.item)
+  return rawContent && rawContent.length > 0
+    ? rawContent
+    : getFallbackContent(props.item)
 })
 
 const previewRef = useTemplateRef('previewRef')

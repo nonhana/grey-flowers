@@ -16,7 +16,9 @@ const props = withDefaults(defineProps<{
 
 const visible = defineModel<boolean>()
 
-const activityPath = computed(() => props.item ? `/recently?id=${props.item.id}` : '')
+const activityPath = computed(() => props.item
+  ? `/recently?id=${props.item.id}`
+  : '')
 
 const { isContentReady, shouldShowLoading, markMarkdownReady } = useDetailContentReady({
   status: computed(() => props.status),

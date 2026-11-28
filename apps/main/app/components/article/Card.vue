@@ -16,14 +16,18 @@ const top = shallowRef('10px')
 const isFeatured = computed(() => props.variant === 'featured')
 const isCompact = computed(() => props.variant === 'compact')
 
-const maxVisibleTags = computed(() => isFeatured.value ? 3 : isCompact.value ? 3 : 4)
+const maxVisibleTags = computed(() => isFeatured.value
+  ? 3
+  : isCompact.value ? 3 : 4)
 
 const visibleTags = computed(() => props.tags.slice(0, maxVisibleTags.value))
 const hiddenTagCount = computed(() => Math.max(0, props.tags.length - visibleTags.value.length))
 const hiddenTagLabel = computed(() => `+${hiddenTagCount.value}`)
 const normalizedDescription = computed(() => props.description.trim() || '暂无简介')
 const isGeneratedImage = computed(() => props.imageSource === 'generated')
-const imageAlt = computed(() => props.imageSource === 'generated' ? `${props.title} Nuxt OgImage` : `${props.title} Cover`)
+const imageAlt = computed(() => props.imageSource === 'generated'
+  ? `${props.title} Nuxt OgImage`
+  : `${props.title} Cover`)
 const cardImageAttrs = computed<PictureImgAttrs>(() => ({
   class: [
     'block size-full transition-transform duration-700 ease-out object-cover group-hover:scale-105',

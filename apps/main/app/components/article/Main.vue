@@ -14,7 +14,9 @@ const route = useRoute()
 const { query } = toRefs(route)
 
 function remainTwoDigits(num: string) {
-  return num.length === 1 ? `0${num}` : num
+  return num.length === 1
+    ? `0${num}`
+    : num
 }
 
 const whereObj = computed(() => {
@@ -33,7 +35,9 @@ const whereObj = computed(() => {
   return filter
 })
 
-const cardVariant = computed<ArticleCardVariant>(() => props.type === 'archives' ? 'compact' : 'row')
+const cardVariant = computed<ArticleCardVariant>(() => props.type === 'archives'
+  ? 'compact'
+  : 'row')
 const listClass = computed(() =>
   props.type === 'archives'
     ? 'grid grid-cols-1 gap-6 xl:grid-cols-2'
@@ -50,14 +54,20 @@ const { data: fetchedTotal } = await useFetch('/api/articles/count', {
   query: whereObj,
   watch: [whereObj],
 })
-const total = computed(() => fetchedTotal.value ? fetchedTotal.value.payload ?? 0 : 0)
+const total = computed(() => fetchedTotal.value
+  ? fetchedTotal.value.payload ?? 0
+  : 0)
 
 function transformPage(val: string) {
   const page = Number(val)
-  return page >= 1 && page <= total.value ? page : 1
+  return page >= 1 && page <= total.value
+    ? page
+    : 1
 }
 const mode = computed({
-  get: () => useRoute().query.page ? 'replace' : 'push',
+  get: () => useRoute().query.page
+    ? 'replace'
+    : 'push',
   set: () => {},
 })
 const page = useRouteQuery('page', '1', { transform: transformPage, mode })
@@ -80,7 +90,9 @@ const { data: fetchedArticleData } = await useFetch('/api/articles/list', {
   watch: [fetchArticleQuery],
 })
 
-const articleData = computed(() => fetchedArticleData.value ? fetchedArticleData.value.payload ?? [] : [])
+const articleData = computed(() => fetchedArticleData.value
+  ? fetchedArticleData.value.payload ?? []
+  : [])
 
 const articleCards = computed<ArticleCardProps[]>(() =>
   articleData.value.map((article) => {

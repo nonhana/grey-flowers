@@ -233,7 +233,10 @@ export class AudioPlayer {
   }
 
   private updateState(newState: Partial<PlayerState>): void {
-    this.state = { ...this.state, ...newState }
+    this.state = {
+      ...this.state,
+      ...newState,
+    }
     this.notify()
   }
 

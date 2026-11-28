@@ -15,7 +15,9 @@ export function useRoutesArr() {
 
   const transformSpecialRoute = (to: string, query: Record<string, any>) => {
     const special = specialRoutesHandler.find(r => r.route === to)
-    return special ? special.transform({ route: to, ...query }) : null
+    return special
+      ? special.transform({ route: to, ...query })
+      : null
   }
 
   const routeArr = computed(() => {

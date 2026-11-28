@@ -23,7 +23,9 @@ const { userInfo } = toRefs(userStore)
 const visible = defineModel<boolean>()
 
 const { replyTo } = toRefs(props)
-const dialogTitle = computed(() => replyTo.value ? `回复 ${replyTo.value.username} ：` : '评论')
+const dialogTitle = computed(() => replyTo.value
+  ? `回复 ${replyTo.value.username} ：`
+  : '评论')
 const inputPlaceholder = computed(() => replyTo.value ? '想和 ta 讨论什么呢？' : '你有什么想说的呢？')
 
 const content = ref('')

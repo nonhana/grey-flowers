@@ -16,7 +16,9 @@ const requestUrl = useRequestURL()
 const isPreview = Boolean(route.query.preview)
 if (isPreview) {
   useHead({
-    meta: [{ name: 'robots', content: 'noindex, nofollow' }],
+    meta: [
+      { name: 'robots', content: 'noindex, nofollow' },
+    ],
   })
 }
 

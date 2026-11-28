@@ -13,7 +13,9 @@ const { data } = await useFetch('/api/articles/list', {
   query: { category: props.category.name, page: 1, pageSize: 6 },
 })
 
-const articleData = computed(() => data.value ? data.value.payload : [])
+const articleData = computed(() => data.value
+  ? data.value.payload
+  : [])
 
 const isFlipped = ref(false)
 

@@ -11,5 +11,8 @@ export function scrollToElementInWrapper(target: HTMLElement | null, offsetTop =
   const targetRect = target.getBoundingClientRect()
   const top = targetRect.top - wrapperRect.top + wrapper.scrollTop - offsetTop
 
-  wrapper.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+  wrapper.scrollTo({
+    top: Math.max(0, top),
+    behavior: 'smooth',
+  })
 }

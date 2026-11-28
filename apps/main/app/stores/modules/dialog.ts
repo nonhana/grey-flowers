@@ -51,7 +51,9 @@ export const useDialogStore = defineStore('dialog', () => {
       return null
 
     const overlayId = Reflect.get(state, OVERLAY_HISTORY_STATE_KEY)
-    return typeof overlayId === 'string' ? overlayId : null
+    return typeof overlayId === 'string'
+      ? overlayId
+      : null
   }
 
   function pushOverlayHistory(id: string) {

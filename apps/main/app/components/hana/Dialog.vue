@@ -26,7 +26,9 @@ const emits = defineEmits<{
 }>()
 
 const programmaticVisible = ref(false)
-const dialogVisible = computed(() => props.programmatic ? programmaticVisible.value : !!props.modelValue)
+const dialogVisible = computed(() => props.programmatic
+  ? programmaticVisible.value
+  : !!props.modelValue)
 const navigationMode = computed(() => props.navigationMode)
 
 const isClient = ref(false)
@@ -174,7 +176,11 @@ watch(dialogVisible, (isVisible) => {
   }
 }, { immediate: true })
 
-watch([contentHeight, shouldSmoothHeight, () => props.height], () => {
+watch([
+  contentHeight,
+  shouldSmoothHeight,
+  () => props.height,
+], () => {
   syncViewportHeight()
 }, { flush: 'post' })
 

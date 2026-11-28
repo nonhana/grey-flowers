@@ -23,7 +23,9 @@ export function useActivityDetail() {
     item.value = null
 
     try {
-      const data = await apiClient.mainRequest<ActivityPublic>('/api/activity/single', { query: { id } })
+      const data = await apiClient.mainRequest<ActivityPublic>('/api/activity/single', {
+        query: { id },
+      })
 
       if (requestId !== activeRequestId)
         return

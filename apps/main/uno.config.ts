@@ -22,10 +22,15 @@ export default defineConfig({
     presetRemToPx(),
     presetScrollbar(),
   ],
-  transformers: [transformerDirectives(), transformerVariantGroup()],
+  transformers: [
+    transformerDirectives(),
+    transformerVariantGroup(),
+  ],
   rules: [
-    ['background-grid', {
-      'background-image': `linear-gradient(
+    [
+      'background-grid',
+      {
+        'background-image': `linear-gradient(
         0deg,
         transparent 24%,
         var(--background-grid-color) 25%,
@@ -47,18 +52,28 @@ export default defineConfig({
         var(--background-grid-color) 76%,
         transparent 77%
       )`,
-      'background-size': '100px 100px',
-    }],
-    ['transition-bg-size', {
-      'transition-property': 'background-size',
-    }],
-    ['transform-style-3d', {
-      'transform-style': 'preserve-3d',
-    }],
-    [/^perspective-(\d+)$/, ([, d]) => {
-      const value = d || '0'
-      return { perspective: `${Number(value) * 100}px` }
-    }],
+        'background-size': '100px 100px',
+      },
+    ],
+    [
+      'transition-bg-size',
+      {
+        'transition-property': 'background-size',
+      },
+    ],
+    [
+      'transform-style-3d',
+      {
+        'transform-style': 'preserve-3d',
+      },
+    ],
+    [
+      /^perspective-(\d+)$/,
+      ([, d]) => {
+        const value = d || '0'
+        return { perspective: `${Number(value) * 100}px` }
+      },
+    ],
   ],
   shortcuts: {
     'animate-bounce-x': 'animate-[bounce-x_1s_infinite]',

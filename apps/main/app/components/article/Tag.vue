@@ -35,7 +35,9 @@ const chipClass = computed(() => {
 
   return [
     'inline-flex items-center justify-center select-none whitespace-nowrap rounded-md bg-hana-black text-white dark:bg-hana-white-700 dark:text-hana-black',
-    props.size === 'small' ? 'px-2 py-0.5 text-sm' : 'px-4 py-2',
+    props.size === 'small'
+      ? 'px-2 py-0.5 text-sm'
+      : 'px-4 py-2',
     props.to ? 'cursor-pointer transition-opacity hover:opacity-80' : 'cursor-default',
   ]
 })

@@ -32,11 +32,15 @@ const containerStyle = computed(() => ({
 }))
 
 const imageWidth = computed(() =>
-  typeof props.width === 'number' ? props.width : undefined,
+  typeof props.width === 'number'
+    ? props.width
+    : undefined,
 )
 
 const imageHeight = computed(() =>
-  typeof props.height === 'number' ? props.height : undefined,
+  typeof props.height === 'number'
+    ? props.height
+    : undefined,
 )
 
 const imageClasses = computed(() => [
@@ -50,7 +54,9 @@ const resolvedFallbackText = computed(() => {
     return text
 
   const firstChar = props.alt.trim().charAt(0)
-  return firstChar ? firstChar.toUpperCase() : '?'
+  return firstChar
+    ? firstChar.toUpperCase()
+    : '?'
 })
 
 const showImage = computed(() => shouldLoad.value && !hasError.value && !!props.src.trim())
@@ -60,7 +66,9 @@ const showError = computed(() => hasError.value)
 let observer: IntersectionObserver | null = null
 
 function normalizeLength(value: number | string): string {
-  return typeof value === 'number' ? `${value}px` : value
+  return typeof value === 'number'
+    ? `${value}px`
+    : value
 }
 
 function disconnectObserver() {

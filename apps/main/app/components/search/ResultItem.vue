@@ -23,7 +23,10 @@ const highlightTerms = computed(() => {
     return []
   }
 
-  return Array.from(new Set([query, ...query.split(/\s+/)]))
+  return Array.from(new Set([
+    query,
+    ...query.split(/\s+/),
+  ]))
     .map(term => term.trim())
     .filter(Boolean)
     .sort((a, b) => b.length - a.length)
@@ -37,7 +40,9 @@ function escapeRegex(value: string) {
 
 function splitHighlightSegments(value: string): HighlightSegment[] {
   if (!value || highlightTerms.value.length === 0) {
-    return [{ text: value, matched: false }]
+    return [
+      { text: value, matched: false },
+    ]
   }
 
   const pattern = new RegExp(`(${highlightTerms.value.map(escapeRegex).join('|')})`, 'giu')

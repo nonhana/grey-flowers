@@ -22,8 +22,11 @@ function resolveActivityErrorMessage(
   phase: RequestPhase,
   source: ErrorSource,
 ) {
-  if (phase === 'initial')
-    return source === 'exception' ? messages.initialException ?? messages.initialResponse : messages.initialResponse
+  if (phase === 'initial') {
+    return source === 'exception'
+      ? messages.initialException ?? messages.initialResponse
+      : messages.initialResponse
+  }
 
   if (source === 'exception')
     return messages.loadMoreException ?? messages.initialException ?? messages.loadMoreResponse ?? messages.initialResponse
@@ -82,7 +85,9 @@ export function useActivityList(options: UseActivityListOptions) {
     if (!hasMore.value)
       return false
 
-    const phase: RequestPhase = items.value.length === 0 ? 'initial' : 'loadMore'
+    const phase: RequestPhase = items.value.length === 0
+      ? 'initial'
+      : 'loadMore'
 
     if (phase === 'initial')
       loadingInitial.value = true
@@ -106,7 +111,10 @@ export function useActivityList(options: UseActivityListOptions) {
         }
 
         const loadedCount = data.payload?.length ?? 0
-        items.value = [...items.value, ...(data.payload ?? [])]
+        items.value = [
+          ...items.value,
+          ...(data.payload ?? []),
+        ]
 
         if (loadedCount < pageSize)
           hasMore.value = false
@@ -133,8 +141,11 @@ export function useActivityList(options: UseActivityListOptions) {
   }
 
   async function retryInitial() {
-    if (loadingInitial.value || loadingMore.value)
-      return activeRequest ? await activeRequest : false
+    if (loadingInitial.value || loadingMore.value) {
+      return activeRequest
+        ? await activeRequest
+        : false
+    }
 
     reset()
     return await fetchNext()

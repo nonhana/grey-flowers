@@ -45,7 +45,9 @@ const inputtingProgress = ref(0)
 const isSeeking = ref(false)
 
 const currentProgress = computed(() =>
-  isSeeking.value ? inputtingProgress.value : (currentTime.value / curMusic.value.seconds),
+  isSeeking.value
+    ? inputtingProgress.value
+    : (currentTime.value / curMusic.value.seconds),
 )
 const progressPercent = computed(() => Math.round((currentProgress.value || 0) * 100))
 

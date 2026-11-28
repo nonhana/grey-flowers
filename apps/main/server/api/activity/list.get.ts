@@ -21,5 +21,7 @@ export default formattedEventHandler(async (event) => {
     pageSize: parsed.pageSize,
   }, activityPublicListDataSchema)
 
-  return { payload: data.items.map(localizeTimes) }
+  return {
+    payload: data.items.map(localizeTimes),
+  }
 })

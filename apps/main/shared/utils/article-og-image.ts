@@ -25,7 +25,9 @@ export function normalizeArticleText(value: string | null | undefined) {
 
 export function normalizeOptionalArticleText(value: string | null | undefined) {
   const normalized = normalizeArticleText(value)
-  return normalized.length > 0 ? normalized : undefined
+  return normalized.length > 0
+    ? normalized
+    : undefined
 }
 
 export function hasUsableArticleCover(article: Pick<ArticleOgImageInput, 'cover'>): article is { cover: string } {
@@ -38,7 +40,9 @@ export function formatArticleOgPublishedAt(value: ArticleOgImageInput['published
   }
 
   const normalized = normalizeArticleText(value)
-  return normalized ? normalized.slice(0, 10) : ''
+  return normalized
+    ? normalized.slice(0, 10)
+    : ''
 }
 
 export function getArticlePagePath(article: Pick<ArticleOgImageInput, 'to'>) {

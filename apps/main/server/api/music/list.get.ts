@@ -12,7 +12,9 @@ const idsQuerySchema = z.object({
 export default formattedEventHandler(async (event) => {
   const { ids } = parsePublicQuery(idsQuerySchema, getQuery(event))
 
-  const tracks = await Promise.all([...new Set(ids)].map(async (id) => {
+  const tracks = await Promise.all([
+    ...new Set(ids),
+  ].map(async (id) => {
     try {
       return await apiGet(`/public/music/${id}`, undefined, musicTrackSchema)
     }
@@ -23,5 +25,7 @@ export default formattedEventHandler(async (event) => {
     }
   }))
 
-  return { payload: tracks.filter(track => track !== null) }
+  return {
+    payload: tracks.filter(track => track !== null),
+  }
 })

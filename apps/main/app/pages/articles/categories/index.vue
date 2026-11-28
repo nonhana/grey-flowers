@@ -7,7 +7,9 @@ definePageMeta({
 
 const { data: fetchedCategories } = await useFetch('/api/categories/list')
 
-const categories = computed(() => fetchedCategories.value ? fetchedCategories.value.payload ?? [] : [])
+const categories = computed(() => fetchedCategories.value
+  ? fetchedCategories.value.payload ?? []
+  : [])
 
 useHead({
   title: articleCategoriesData.title,

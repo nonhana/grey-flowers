@@ -7,7 +7,9 @@ export default formattedEventHandler(async (event) => {
   const neighbors = await apiGet('/public/articles/neighbors', { path }, neighborsSchema)
 
   const payload: Neighbors = neighbors.map(neighbor =>
-    neighbor ? { title: neighbor.title, path: neighbor.to } : null,
+    neighbor
+      ? { title: neighbor.title, path: neighbor.to }
+      : null,
   ) as Neighbors
 
   return { payload }

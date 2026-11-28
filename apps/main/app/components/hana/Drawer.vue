@@ -46,11 +46,15 @@ function handleClose() {
 
 const transitionClasses = computed<TransitionProps>(() => ({
   enterActiveClass: 'transition-transform duration-300 ease-in-out',
-  enterFromClass: props.direction === 'right' ? 'translate-x-full' : '-translate-x-full',
+  enterFromClass: props.direction === 'right'
+    ? 'translate-x-full'
+    : '-translate-x-full',
   enterToClass: 'translate-x-0',
   leaveActiveClass: 'transition-transform duration-300 ease-in-out',
   leaveFromClass: 'translate-x-0',
-  leaveToClass: props.direction === 'right' ? 'translate-x-full' : '-translate-x-full',
+  leaveToClass: props.direction === 'right'
+    ? 'translate-x-full'
+    : '-translate-x-full',
 }))
 
 function handleKeydown(event: KeyboardEvent) {
