@@ -17,9 +17,6 @@ concurrency:
   group: deploy-main
   cancel-in-progress: true
 
-env:
-  NODE_VERSION: '24.18.0'
-
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -35,7 +32,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.1.0
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: '.node-version'
           cache: 'pnpm'
 
       - name: Install dependencies
