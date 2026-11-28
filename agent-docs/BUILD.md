@@ -57,7 +57,7 @@ All deploys are gated: each of `.github/workflows/deploy-{api,admin,main}.yml` s
 
 - **api** (`deploy-api.yml`): builds `@grey-flowers/api` (topological), then `pnpm deploy` (pnpm 12.2+ natively rewrites workspace symlinks into `file:` entries in the deploy lockfile without `injectWorkspacePackages`) produces a self-contained bundle — `dist/` + production `node_modules/` + `package.json` — which is scp'd to `API_DEPLOY_PATH` on the server and swapped in by the SSH step before `pm2 startOrReload` with a curl health check.
 - **admin** (`deploy-admin.yml`): `vite build` → `rsync --delete` of `apps/admin/dist/` to `ADMIN_DEPLOY_PATH` (static files, served by the VPS web server).
-- **main** (`deploy-main.yml`): Nuxt build → only `apps/main/.output/` is scp'd to `MAIN_DEPLOY_PATH`, then PM2 reloads `grey-flowers`. Runs on `master` pushes touching `apps/main`/`packages/contracts` (or the `article_published` repository dispatch).
+- **main** (`deploy-main.yml`): Nuxt build → only `apps/main/.output/` is scp'd to `MAIN_DEPLOY_PATH`, then PM2 reloads `grey-flowers`. Runs on `main` pushes touching `apps/main`/`packages/contracts` (or the `article_published` repository dispatch).
 
 `ecosystem.config.cjs` and `.env` are **not shipped from the repo and are not in the repository** — they live only on the server, hand-maintained per app directory (the historical in-repo copies are still reachable via `git history` if you need a starting template). The API's server-side config may reference a `wait_ready` mode — `apps/api/src/main.ts` emits the PM2 `ready` signal after listen.
 
