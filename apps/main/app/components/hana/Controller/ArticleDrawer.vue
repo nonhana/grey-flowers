@@ -12,12 +12,12 @@ const toggleDrawer = () => {
 </script>
 
 <template>
-  <div class="relative hana-card">
+  <div class="hana-card relative">
     <HanaTooltip content="打开文章目录" position="left" animation="slide">
       <button
         type="button"
         aria-label="打开文章目录"
-        class="size-10 hana-button items-center justify-center"
+        class="hana-button size-10 items-center justify-center"
         @click="toggleDrawer"
       >
         <Menu class="absolute" :size="20" />

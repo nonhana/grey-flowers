@@ -26,7 +26,7 @@ watch(isDetail, (_, __, onCleanup) => {
       <transition name="title">
         <h1
           v-if="!isDetail"
-          class="m-0 inline-block w-40 shrink-0 text-center text-3xl text-hana-blue font-bold dark:text-hana-blue-200"
+          class="m-0 inline-block w-40 shrink-0 text-center text-3xl font-bold text-hana-blue dark:text-hana-blue-200"
         >
           一些文章
         </h1>

@@ -29,7 +29,7 @@ const categoryPath = computed(() => `/articles/categories/${flatStr(props.catego
 
 <template>
   <article
-    class="relative h-56 perspective-10"
+    class="relative h-56 perspective-[1000px]"
     :style="{ transition: `all 0.2s ${index * 0.1}s`, opacity, transform: `translateY(${top})` }"
   >
     <div
@@ -42,20 +42,20 @@ const categoryPath = computed(() => `/articles/categories/${flatStr(props.catego
       @focusout="isFlipped = false"
     >
       <div
-        class="backface-hidden absolute inset-0 flex items-center justify-center rounded-lg text-xl text-white font-bold"
+        class="absolute inset-0 flex items-center justify-center rounded-lg text-xl font-bold text-white backface-hidden"
       >
         <NuxtImg
           :src="category.cover || ''"
           :alt="category.name"
-          class="absolute size-full rounded-lg object-cover -z-10"
+          class="absolute -z-10 size-full rounded-lg object-cover"
         />
         <span class="relative select-none">{{ category.name }}</span>
       </div>
       <div
-        class="backface-hidden absolute inset-0 rotate-y-180 rounded-lg bg-white p-4 shadow-md dark:bg-hana-black"
+        class="absolute inset-0 rotate-y-180 rounded-lg bg-white p-4 shadow-md backface-hidden dark:bg-hana-black"
       >
         <div class="relative size-full">
-          <header class="w-fit flex items-center gap-1 text-text dark:text-hana-white-700">
+          <header class="flex w-fit items-center gap-1 text-text dark:text-hana-white-700">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
               <path
                 fill="none"
@@ -75,7 +75,7 @@ const categoryPath = computed(() => `/articles/categories/${flatStr(props.catego
               {{ category.name }}
             </NuxtLink>
           </header>
-          <main class="grid grid-cols-2 mt-5">
+          <main class="mt-5 grid grid-cols-2">
             <NuxtLink
               v-for="article in articleData"
               :key="article.id"
@@ -90,7 +90,7 @@ const categoryPath = computed(() => `/articles/categories/${flatStr(props.catego
             </NuxtLink>
           </main>
           <footer
-            class="absolute bottom-0 left-0 w-full flex justify-between text-text dark:text-hana-white-700"
+            class="absolute bottom-0 left-0 flex w-full justify-between text-text dark:text-hana-white-700"
           >
             <div class="flex items-center gap-1">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">

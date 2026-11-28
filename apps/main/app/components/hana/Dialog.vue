@@ -227,7 +227,7 @@ defineExpose({
           :aria-labelledby="title ? dialogTitleId : undefined"
           aria-modal="true"
           tabindex="-1"
-          class="fixed left-1/2 top-1/2 max-w-[90%] rounded-2xl bg-white p-5 shadow -translate-x-1/2 -translate-y-1/2 dark:bg-hana-black"
+          class="fixed top-1/2 left-1/2 max-w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-5 shadow dark:bg-hana-black"
           :style="{ width, zIndex: dialogZIndex }"
         >
           <div class="mb-5">
@@ -243,7 +243,7 @@ defineExpose({
                   v-if="!programmatic"
                   :icon="X"
                   aria-label="关闭对话框"
-                  class="relative ml-auto -right-2 -top-2"
+                  class="relative -top-2 -right-2 ml-auto"
                   icon-button
                   @click="handleClose"
                 />

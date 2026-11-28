@@ -14,7 +14,7 @@ defineSlots<{
 
 <template>
   <div>
-    <div class="mb-6 w-full flex items-center justify-between text-text dark:text-hana-white-700">
+    <div class="mb-6 flex w-full items-center justify-between text-text dark:text-hana-white-700">
       <div class="flex items-center gap-2 text-2xl">
         <component :is="icon" :size="32" />
         <span>

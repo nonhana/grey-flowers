@@ -1,5 +1,7 @@
 import process from 'node:process';
 
+import tailwindcss from '@tailwindcss/vite';
+
 import { seoData } from './shared/data/meta';
 
 const mainPort = Number.parseInt(process.env.MAIN_PORT ?? '2410');
@@ -132,13 +134,14 @@ export default defineNuxtConfig({
   colorMode: {
     classSuffix: '',
   },
-  css: ['@unocss/reset/tailwind.css', 'hana-img-viewer/style.css'],
+  css: ['~/assets/css/main.css', 'hana-img-viewer/style.css'],
   postcss: {
     plugins: {
       cssnano: { plugins: [] }, // 禁用压缩 CSS 插件，避免 build 时无法解析某些 CSS 规则
     },
   },
   vite: {
+    plugins: [tailwindcss()],
     optimizeDeps: {
       include: [
         'hana-img-viewer',
@@ -157,7 +160,6 @@ export default defineNuxtConfig({
     '@vueuse/nuxt',
     '@pinia/nuxt',
     'pinia-plugin-persistedstate/nuxt',
-    '@unocss/nuxt',
     // @vizejs/nuxt 必须放在最后，确保其 components:extend 在 @nuxt/image 等模块替换内置 stub 后注册
     '@vizejs/nuxt',
   ],

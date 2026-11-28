@@ -34,7 +34,7 @@ const scrollToHead = () => {
         alt="evening"
       />
     </transition>
-    <div class="absolute left-0 top-0 grid size-full">
+    <div class="absolute top-0 left-0 grid size-full">
       <div class="flex items-center justify-center">
         <MainBannerLogo />
       </div>
@@ -42,10 +42,10 @@ const scrollToHead = () => {
     <button
       type="button"
       aria-label="向下滚动"
-      class="absolute bottom-0 left-0 h-40 w-full flex cursor-pointer items-center justify-center border-0 opacity-0 duration-300 from-[#00000000] to-[#00000066] bg-gradient-to-b hover:opacity-100 focus-visible:opacity-100"
+      class="absolute bottom-0 left-0 flex h-40 w-full cursor-pointer items-center justify-center border-0 bg-gradient-to-b from-[#00000000] to-[#00000066] opacity-0 duration-300 hover:opacity-100 focus-visible:opacity-100"
       @click="scrollToHead"
     >
-      <ArrowDown class="text-gray-200 animate-bounce" :size="64" />
+      <ArrowDown class="animate-bounce text-gray-200" :size="64" />
     </button>
   </div>
 </template>

@@ -154,12 +154,12 @@ onBeforeUnmount(() => {
         key="loading"
         class="absolute inset-0 flex items-center justify-center bg-hana-blue-50 dark:bg-hana-black-600"
       >
-        <LoaderCircle :size="24" class="block text-text animate-spin dark:text-hana-white-700" />
+        <LoaderCircle :size="24" class="block animate-spin text-text dark:text-hana-white-700" />
       </div>
       <div
         v-else-if="showError"
         key="error"
-        class="absolute inset-0 flex select-none items-center justify-center bg-hana-blue text-xl text-white"
+        class="absolute inset-0 flex items-center justify-center bg-hana-blue text-xl text-white select-none"
       >
         <span>{{ resolvedFallbackText }}</span>
       </div>

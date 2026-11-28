@@ -99,12 +99,12 @@ defineExpose({
         v-if="visible"
         ref="drawerRef"
         tabindex="-1"
-        class="fixed top-0 w-4/5 flex flex-col bg-white px-5 h-dvh dark:bg-hana-black"
+        class="fixed top-0 flex h-dvh w-4/5 flex-col bg-white px-5 dark:bg-hana-black"
         :class="[direction === 'right' ? 'right-0' : 'left-0']"
         :style="{ maxWidth: width, zIndex: panelZIndex }"
       >
         <slot name="header">
-          <div v-if="!hideHeader" class="h-12 flex items-center gap-2">
+          <div v-if="!hideHeader" class="flex h-12 items-center gap-2">
             <component
               :is="icon"
               v-if="icon"

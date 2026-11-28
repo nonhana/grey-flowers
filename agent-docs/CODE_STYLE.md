@@ -22,3 +22,4 @@
 
 - Rely on Nuxt auto-imports for framework values (Vue APIs, composables/utils exports, top-level stores, @vueuse functions) and never write them explicitly; explicit imports are reserved for what auto-imports cannot reach — type imports, non-preset runtime values (`createVNode`/`render`), component references used outside `<template>`, and symbols from unscanned locations (non-utils/types `#shared` files, `stores/modules/*`, `.d.ts` declarations, constants).
 - When using `useTemplateRef`, pass an explicit element/component generic type (e.g. `useTemplateRef<HTMLElement>('...')`) whenever the ref is dereferenced in `<script setup>`, so type-aware lint (`oxlint-tsgolint`) resolves it cleanly alongside TS 7.1.
+- Styles use Tailwind CSS v4 (`apps/main/app/assets/css/main.css` via `@tailwindcss/vite`), and class ordering is owned by `oxfmt` `sortTailwindcss` (enabled only for `apps/main/**` in `oxfmt.config.mts` `overrides`).

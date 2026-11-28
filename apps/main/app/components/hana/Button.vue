@@ -57,7 +57,7 @@ const handleClick = (e: Event) => {
     :type
     :aria-label="ariaLabel || undefined"
     :title="ariaLabel || undefined"
-    class="relative flex shrink-0 select-none items-center justify-center gap-1 line-height-5 transition-all"
+    class="relative flex shrink-0 items-center justify-center gap-1 leading-5 transition-all select-none"
     :class="[
       iconButton ? 'p-2' : 'px-[10px] py-2',
       active

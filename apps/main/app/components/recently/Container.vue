@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { CheckCircle, LoaderCircle, RefreshCw } from '@lucide/vue';
 
-const beforeClasses = `before:hidden before:md:block before:absolute before:inset-y-0 before:-left-8 before:h-full before:w-0.5 before:bg-hana-blue before:content-[''] dark:before:bg-hana-blue-200`;
-const afterClasses = `after:hidden after:md:block after:absolute after:left-[calc(-2rem-5px)] after:top-1/2 after:size-3 after:rounded-full after:bg-hana-blue after:content-[''] dark:after:bg-hana-blue-200`;
+const beforeClasses = `before:hidden md:before:block before:absolute before:inset-y-0 before:-left-8 before:h-full before:w-0.5 before:bg-hana-blue before:content-[''] dark:before:bg-hana-blue-200`;
+const afterClasses = `after:hidden md:after:block after:absolute after:left-[calc(-2rem-5px)] after:top-1/2 after:size-3 after:rounded-full after:bg-hana-blue after:content-[''] dark:after:bg-hana-blue-200`;
 
 const {
   items: activities,
@@ -89,7 +89,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <ul class="relative m-auto max-w-screen-md flex flex-col pl-0 md:pl-8">
+  <ul class="relative m-auto flex max-w-3xl flex-col pl-0 md:pl-8">
     <li
       v-for="(item, index) in activities"
       :key="item.id"
@@ -103,7 +103,7 @@ onBeforeUnmount(() => {
   <LoaderCircle
     v-if="loading"
     :size="32"
-    class="mx-auto mt-2 block text-text animate-spin dark:text-hana-white-700"
+    class="mx-auto mt-2 block animate-spin text-text dark:text-hana-white-700"
   />
   <CheckCircle
     v-else-if="!hasMore && activities.length > 0"
@@ -116,7 +116,7 @@ onBeforeUnmount(() => {
     </p>
     <button
       type="button"
-      class="size-8 inline-flex items-center justify-center rounded-full text-error-3 transition-colors hover:bg-error-0/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error-3/40 dark:hover:bg-hana-black-700"
+      class="inline-flex size-8 items-center justify-center rounded-full text-error-3 transition-colors hover:bg-error-0/70 focus-visible:ring-2 focus-visible:ring-error-3/40 focus-visible:outline-none dark:hover:bg-hana-black-700"
       :aria-label="visibleErrorMessage"
       :title="visibleErrorMessage"
       @click="retryCurrentError"

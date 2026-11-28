@@ -70,7 +70,7 @@ const visibleTagItems = computed(() =>
   <NuxtLink
     :to="item.to"
     data-search-result
-    class="w-full border rounded-2xl px-4 py-3 text-left transition-all"
+    class="w-full rounded-2xl border px-4 py-3 text-left transition-all"
     :class="[
       active
         ? 'border-hana-blue/45 bg-hana-blue-50/70 shadow-sm dark:border-hana-blue-300/45 dark:bg-hana-black-700'
@@ -78,7 +78,7 @@ const visibleTagItems = computed(() =>
     ]"
   >
     <div class="flex items-start justify-between gap-3">
-      <h3 class="text-base font-bold line-clamp-1 dark:text-hana-white">
+      <h3 class="line-clamp-1 text-base font-bold dark:text-hana-white">
         <template v-for="(segment, index) in titleSegments" :key="`${item.to}-title-${index}`">
           <span :class="segment.matched ? highlightClass : undefined">
             {{ segment.text }}
@@ -86,13 +86,13 @@ const visibleTagItems = computed(() =>
         </template>
       </h3>
       <time
-        class="shrink-0 text-[11px] text-text tracking-[0.04em] font-code dark:text-hana-white-700"
+        class="shrink-0 font-code text-[11px] tracking-[0.04em] text-text dark:text-hana-white-700"
       >
         {{ item.publishedAt }}
       </time>
     </div>
 
-    <p class="mt-2 text-sm/6 text-text-3 line-clamp-2 dark:text-hana-white-700">
+    <p class="mt-2 line-clamp-2 text-sm/6 text-text-3 dark:text-hana-white-700">
       <template v-for="(segment, index) in summarySegments" :key="`${item.to}-summary-${index}`">
         <span :class="segment.matched ? highlightClass : undefined">
           {{ segment.text }}
@@ -102,7 +102,7 @@ const visibleTagItems = computed(() =>
 
     <div class="mt-3 flex flex-wrap items-center gap-2">
       <span
-        class="text-[11px] text-text-3 tracking-[0.12em] font-code uppercase dark:text-hana-white-700/85"
+        class="font-code text-[11px] tracking-[0.12em] text-text-3 uppercase dark:text-hana-white-700/85"
       >
         <template
           v-for="(segment, index) in categorySegments"
@@ -116,7 +116,7 @@ const visibleTagItems = computed(() =>
       <span
         v-for="tag in visibleTagItems"
         :key="tag.name"
-        class="inline-flex items-center justify-center whitespace-nowrap border border-primary/55 rounded-full bg-hana-white/80 px-2.5 py-1 text-[11px] text-text leading-none tracking-[0.03em] font-code uppercase dark:border-hana-black-200/80 dark:bg-hana-black-700/72 dark:text-hana-white-700"
+        class="inline-flex items-center justify-center rounded-full border border-primary/55 bg-hana-white/80 px-2.5 py-1 font-code text-[11px] leading-none tracking-[0.03em] whitespace-nowrap text-text uppercase dark:border-hana-black-200/80 dark:bg-hana-black-700/72 dark:text-hana-white-700"
       >
         <template v-for="(segment, index) in tag.segments" :key="`${tag.name}-${index}`">
           <span :class="segment.matched ? highlightClass : undefined">

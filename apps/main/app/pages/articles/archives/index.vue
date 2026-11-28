@@ -101,25 +101,25 @@ useHead({
       <div class="text-xl text-hana-blue dark:text-hana-blue-200">
         <span>目前共计 <span class="font-bold">{{ count }}</span> 篇文章...继续加油</span>
       </div>
-      <div class="flex gap-2 overflow-auto hana-card">
+      <div class="hana-card flex gap-2 overflow-auto">
         <button
           v-for="year in yearList"
           :key="year"
           type="button"
           :class="{ 'hana-button--active': curYear === year }"
-          class="inline-block hana-button"
+          class="hana-button inline-block"
           @click="toggleYear(year)"
         >
           <span>{{ year }}</span>
         </button>
       </div>
-      <div v-if="monthList.length" class="flex gap-2 overflow-auto hana-card">
+      <div v-if="monthList.length" class="hana-card flex gap-2 overflow-auto">
         <button
           v-for="month in monthList"
           :key="month"
           type="button"
           :class="{ 'hana-button--active': curMonth === month }"
-          class="inline-block hana-button"
+          class="hana-button inline-block"
           @click="toggleMonth(month)"
         >
           <span>{{ month }} 月</span>

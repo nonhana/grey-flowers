@@ -8,12 +8,12 @@ const scrollToComments = () => {
 </script>
 
 <template>
-  <div class="relative hana-card">
+  <div class="hana-card relative">
     <HanaTooltip content="滚到评论" position="left" animation="slide">
       <button
         type="button"
         aria-label="滚到评论"
-        class="size-10 hana-button items-center justify-center"
+        class="hana-button size-10 items-center justify-center"
         @click="scrollToComments"
       >
         <svg

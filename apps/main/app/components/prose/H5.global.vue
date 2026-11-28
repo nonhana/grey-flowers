@@ -14,7 +14,7 @@ defineSlots<{
 </script>
 
 <template>
-  <h5 :id class="w-fit with-underline text-lg">
+  <h5 :id class="with-underline w-fit text-lg">
     <NuxtLink :to="`#${id}`" :aria-label="`锚点链接：${id}`" class="hana-article-title">
       <slot />
     </NuxtLink>

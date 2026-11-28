@@ -90,9 +90,9 @@ const blockquoteContent = computed(() =>
 
 <template>
   <div
-    class="relative w-full flex gap-4 border-b border-primary py-4 border-spacing-x-3.5 dark:border-hana-black-200 last:border-none"
+    class="relative flex w-full border-spacing-x-3.5 gap-4 border-b border-primary py-4 last:border-none dark:border-hana-black-200"
   >
-    <div class="shrink-0 hidden md:block">
+    <div class="hidden shrink-0 md:block">
       <HanaAvatar
         :size="10"
         :avatar="comment.author.avatar"
@@ -101,10 +101,10 @@ const blockquoteContent = computed(() =>
       />
     </div>
     <div
-      class="min-w-0 flex flex-1 flex-col gap-4 transition-all"
+      class="flex min-w-0 flex-1 flex-col gap-4 transition-all"
       :class="{ 'bg-hana-blue-150 dark:bg-hana-black-800': isActive }"
     >
-      <div class="h-5 flex items-center gap-2">
+      <div class="flex h-5 items-center gap-2">
         <HanaUsername
           :avatar="comment.author.avatar"
           :site="comment.author.site"
@@ -136,20 +136,20 @@ const blockquoteContent = computed(() =>
       </ProseBlockquote>
       <MarkdownRenderer :value="comment.contentMarkdown" class="custom-markdown">
         <template #empty>
-          <p class="whitespace-pre-wrap break-words">
+          <p class="break-words whitespace-pre-wrap">
             {{ comment.content }}
           </p>
         </template>
       </MarkdownRenderer>
       <div
-        class="h-6 flex items-center gap-2"
-        :class="{ 'overflow-x-auto scrollbar-none': recordMode }"
+        class="flex h-6 items-center gap-2"
+        :class="{ 'scrollbar-none overflow-x-auto': recordMode }"
       >
-        <span class="text-nowrap text-sm dark:text-hana-white">{{ comment.publishedAt }}</span>
+        <span class="text-sm text-nowrap dark:text-hana-white">{{ comment.publishedAt }}</span>
         <NuxtLink
           v-if="recordMode"
           :to="comment.path"
-          class="text-nowrap text-sm text-text font-code transition-colors dark:text-hana-white-700 hover:text-hana-blue dark:hover:text-hana-blue-200"
+          class="font-code text-sm text-nowrap text-text transition-colors hover:text-hana-blue dark:text-hana-white-700 dark:hover:text-hana-blue-200"
         >
           {{ comment.path }}
         </NuxtLink>

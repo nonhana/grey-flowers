@@ -28,7 +28,7 @@ defineEmits<{
         />
       </div>
 
-      <div v-else-if="images.length === 2" class="grid grid-cols-2 aspect-[16/9] gap-1">
+      <div v-else-if="images.length === 2" class="grid aspect-[16/9] grid-cols-2 gap-1">
         <HanaLazyImg
           v-for="image in images"
           :key="image"
@@ -42,7 +42,7 @@ defineEmits<{
         />
       </div>
 
-      <div v-else-if="images.length === 3" class="grid grid-cols-2 aspect-[16/9] gap-1">
+      <div v-else-if="images.length === 3" class="grid aspect-[16/9] grid-cols-2 gap-1">
         <HanaLazyImg
           class="row-span-2"
           :src="images[0]!"
@@ -66,7 +66,7 @@ defineEmits<{
         />
       </div>
 
-      <div v-else-if="images.length === 4" class="grid grid-cols-2 aspect-[16/9] gap-1">
+      <div v-else-if="images.length === 4" class="grid aspect-[16/9] grid-cols-2 gap-1">
         <HanaLazyImg
           v-for="image in images"
           :key="image"

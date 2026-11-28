@@ -53,7 +53,7 @@
   "devDependencies": {
     "@babel/core": "catalog:admin",
     "@rolldown/plugin-babel": "catalog:admin",
-    "@tailwindcss/vite": "catalog:admin",
+    "@tailwindcss/vite": "catalog:",
     "@tanstack/react-query-devtools": "catalog:admin",
     "@tanstack/router-plugin": "catalog:admin",
     "@types/react": "catalog:admin",
@@ -63,7 +63,7 @@
     "babel-plugin-react-compiler": "catalog:admin",
     "sharp": "catalog:admin",
     "sharp-ico": "catalog:admin",
-    "tailwindcss": "catalog:admin",
+    "tailwindcss": "catalog:",
     "vite": "catalog:admin",
     "vite-plugin-pwa": "catalog:admin",
     "vitest": "catalog:admin"

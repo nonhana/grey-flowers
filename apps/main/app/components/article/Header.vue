@@ -41,7 +41,7 @@ const imageAlt = computed(() =>
         :alt="imageAlt"
         loading="eager"
         fetchpriority="high"
-        class="block aspect-[2/1] size-full transition-transform object-cover hover:scale-110"
+        class="block aspect-[2/1] size-full object-cover transition-transform hover:scale-110"
       />
       <NuxtPicture
         v-else

@@ -113,7 +113,7 @@ const handlePublish = async () => {
         :show-info="false"
       />
       <div class="flex flex-col gap-1">
-        <span class="text-black font-bold dark:text-hana-white">{{ userInfo!.username }}</span>
+        <span class="font-bold text-black dark:text-hana-white">{{ userInfo!.username }}</span>
         <span class="text-sm text-text dark:text-hana-white-700">@{{ userInfo!.email }}</span>
       </div>
     </div>

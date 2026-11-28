@@ -52,9 +52,9 @@ onMounted(() => {
       :to
       :aria-label="title"
       :title
-      class="group relative block size-full overflow-hidden rounded-lg bg-white text-left text-hana-black shadow-md transition-transform duration-300 ease-out active:scale-[0.99] dark:bg-hana-black dark:text-hana-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-hana-blue/45 focus-visible:ring-offset-primary-100 hover:-translate-y-0.5 dark:focus-visible:ring-hana-blue-300/45 dark:focus-visible:ring-offset-hana-black-900"
+      class="group relative block size-full overflow-hidden rounded-lg bg-white text-left text-hana-black shadow-md transition-transform duration-300 ease-out hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-hana-blue/45 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-100 focus-visible:outline-none active:scale-[0.99] dark:bg-hana-black dark:text-hana-white dark:focus-visible:ring-hana-blue-300/45 dark:focus-visible:ring-offset-hana-black-900"
     >
-      <div v-if="isFeatured" class="h-full flex flex-col md:min-h-100 md:flex-row">
+      <div v-if="isFeatured" class="flex h-full flex-col md:min-h-100 md:flex-row">
         <div
           class="order-1 h-56 w-full shrink-0 overflow-hidden border-b border-primary/35 md:order-2 md:h-auto md:w-67 md:border-b-0 md:border-l dark:border-hana-black-200/55"
         >
@@ -75,9 +75,9 @@ onMounted(() => {
           />
         </div>
 
-        <div class="order-2 min-w-0 flex flex-1 flex-col gap-4 p-5 md:order-1 md:gap-5 md:p-7">
+        <div class="order-2 flex min-w-0 flex-1 flex-col gap-4 p-5 md:order-1 md:gap-5 md:p-7">
           <div
-            class="min-h-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-3 font-medium tracking-[0.18em] font-code uppercase dark:text-hana-white-700/85"
+            class="flex min-h-4 flex-wrap items-center gap-x-2 gap-y-1 font-code text-xs font-medium tracking-[0.18em] text-text-3 uppercase dark:text-hana-white-700/85"
           >
             <template v-for="(tag, i) in visibleTags" :key="tag">
               <span>{{ tag }}</span>
@@ -86,11 +86,11 @@ onMounted(() => {
             <span v-if="hiddenTagCount">{{ hiddenTagLabel }}</span>
           </div>
 
-          <h2 class="text-2xl font-bold line-clamp-2 md:text-3xl dark:text-hana-white">
+          <h2 class="line-clamp-2 text-2xl font-bold md:text-3xl dark:text-hana-white">
             {{ title }}
           </h2>
 
-          <p class="text-base text-text-3 line-clamp-3 dark:text-hana-white-700">
+          <p class="line-clamp-3 text-base text-text-3 dark:text-hana-white-700">
             {{ normalizedDescription }}
           </p>
 
@@ -98,7 +98,7 @@ onMounted(() => {
             class="mt-auto flex items-end justify-between border-t border-primary/35 pt-4 dark:border-hana-black-200/55"
           >
             <div
-              class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text font-code dark:text-hana-white-700"
+              class="flex flex-wrap items-center gap-x-4 gap-y-1 font-code text-xs text-text dark:text-hana-white-700"
             >
               <span class="inline-flex items-center gap-1.5">
                 <Calendar :size="12" />
@@ -117,7 +117,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <div v-else-if="isCompact" class="h-full flex flex-col">
+      <div v-else-if="isCompact" class="flex h-full flex-col">
         <div
           class="h-60 w-full overflow-hidden border-b border-primary/35 dark:border-hana-black-200/55"
         >
@@ -138,9 +138,9 @@ onMounted(() => {
           />
         </div>
 
-        <div class="min-w-0 flex flex-1 flex-col gap-3.5 p-5">
+        <div class="flex min-w-0 flex-1 flex-col gap-3.5 p-5">
           <div
-            class="min-h-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-3 font-medium tracking-[0.18em] font-code uppercase dark:text-hana-white-700/85"
+            class="flex min-h-4 flex-wrap items-center gap-x-2 gap-y-1 font-code text-xs font-medium tracking-[0.18em] text-text-3 uppercase dark:text-hana-white-700/85"
           >
             <template v-for="(tag, i) in visibleTags" :key="tag">
               <span>{{ tag }}</span>
@@ -149,11 +149,11 @@ onMounted(() => {
             <span v-if="hiddenTagCount">{{ hiddenTagLabel }}</span>
           </div>
 
-          <h2 class="text-xl font-bold line-clamp-2 dark:text-hana-white">
+          <h2 class="line-clamp-2 text-xl font-bold dark:text-hana-white">
             {{ title }}
           </h2>
 
-          <p class="text-sm text-text line-clamp-2 dark:text-hana-white-700">
+          <p class="line-clamp-2 text-sm text-text dark:text-hana-white-700">
             {{ normalizedDescription }}
           </p>
 
@@ -161,7 +161,7 @@ onMounted(() => {
             class="mt-auto flex items-end justify-between border-t border-primary/35 pt-3 dark:border-hana-black-200/55"
           >
             <div
-              class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text font-code dark:text-hana-white-700"
+              class="flex flex-wrap items-center gap-x-3 gap-y-1 font-code text-xs text-text dark:text-hana-white-700"
             >
               <span class="inline-flex items-center gap-1.5">
                 <Calendar :size="12" />
@@ -180,9 +180,9 @@ onMounted(() => {
         </div>
       </div>
 
-      <div v-else class="h-full flex flex-col md:min-h-50 md:flex-row">
+      <div v-else class="flex h-full flex-col md:min-h-50 md:flex-row">
         <div
-          class="order-1 h-48 w-full shrink-0 overflow-hidden border-b border-primary/35 md:order-2 md:h-auto md:max-w-80 md:w-2/5 md:border-b-0 md:border-l dark:border-hana-black-200/55"
+          class="order-1 h-48 w-full shrink-0 overflow-hidden border-b border-primary/35 md:order-2 md:h-auto md:w-2/5 md:max-w-80 md:border-b-0 md:border-l dark:border-hana-black-200/55"
         >
           <img
             v-if="isGeneratedImage"
@@ -201,9 +201,9 @@ onMounted(() => {
           />
         </div>
 
-        <div class="order-2 min-w-0 flex flex-1 flex-col gap-2 p-5 md:order-1 md:p-6">
+        <div class="order-2 flex min-w-0 flex-1 flex-col gap-2 p-5 md:order-1 md:p-6">
           <div
-            class="min-h-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-3 font-medium tracking-[0.18em] font-code uppercase dark:text-hana-white-700/85"
+            class="flex min-h-4 flex-wrap items-center gap-x-2 gap-y-1 font-code text-xs font-medium tracking-[0.18em] text-text-3 uppercase dark:text-hana-white-700/85"
           >
             <template v-for="(tag, i) in visibleTags" :key="tag">
               <span>{{ tag }}</span>
@@ -212,11 +212,11 @@ onMounted(() => {
             <span v-if="hiddenTagCount">{{ hiddenTagLabel }}</span>
           </div>
 
-          <h2 class="text-lg font-bold line-clamp-2 md:text-xl dark:text-hana-white">
+          <h2 class="line-clamp-2 text-lg font-bold md:text-xl dark:text-hana-white">
             {{ title }}
           </h2>
 
-          <p class="text-sm/7 text-text-3 line-clamp-2 dark:text-hana-white-700 md:line-clamp-3">
+          <p class="line-clamp-2 text-sm/7 text-text-3 md:line-clamp-3 dark:text-hana-white-700">
             {{ normalizedDescription }}
           </p>
 
@@ -224,7 +224,7 @@ onMounted(() => {
             class="mt-auto flex items-end justify-between border-t border-primary/35 pt-3 dark:border-hana-black-200/55"
           >
             <div
-              class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-text tracking-[0.03em] font-code dark:text-hana-white-700"
+              class="flex flex-wrap items-center gap-x-4 gap-y-1 font-code text-[11px] tracking-[0.03em] text-text dark:text-hana-white-700"
             >
               <span class="inline-flex items-center gap-1.5">
                 <Calendar :size="12" />

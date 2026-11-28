@@ -66,7 +66,7 @@ const copyCode = () => {
 <template>
   <figure
     ref="figureRef"
-    class="relative text-clip border-2 border-primary-400 rounded-lg bg-primary-100 text-sm dark:border-hana-black-200 dark:bg-hana-black"
+    class="relative rounded-lg border-2 border-primary-400 bg-primary-100 text-sm text-clip dark:border-hana-black-200 dark:bg-hana-black"
   >
     <figcaption
       ref="figcaptionRef"
@@ -78,8 +78,8 @@ const copyCode = () => {
         :class="isStickyActive ? 'bg-hana-blue-150 dark:bg-hana-black-800' : 'bg-transparent'"
       >
         <span v-if="language">{{ language }}</span>
-        <ArrowRight v-if="filename" class="text-text hidden md:block dark:text-hana-white-700" />
-        <span v-if="filename" class="items-center border-2 border-solid px-1 hidden md:flex">
+        <ArrowRight v-if="filename" class="hidden text-text md:block dark:text-hana-white-700" />
+        <span v-if="filename" class="hidden items-center border-2 border-solid px-1 md:flex">
           <FileTerminal class="text-text dark:text-hana-white-700" />
           {{ filename }}
         </span>
@@ -94,14 +94,14 @@ const copyCode = () => {
       </button>
     </figcaption>
     <pre
-      class="overflow-auto px-4 pb-2 font-code scrollbar-none"
+      class="scrollbar-none overflow-auto px-4 pb-2 font-code"
       :class="[props.class, { 'animate-none overflow-hidden': isCollapsed }]"
       :style="{ maxHeight: isCollapsed ? collapsibleHeight : 'none' }"
     ><slot /></pre>
     <button
       v-if="collapsible"
       type="button"
-      class="absolute bottom-0 h-10 w-full flex items-center justify-center rounded-lg text-text/40 transition-colors from-[#ffffff00] to-[#ffffff] bg-gradient-to-b dark:text-hana-white-700/40 hover:text-text dark:from-[#3d3d3d00] dark:to-[#3d3d3d] dark:hover:dark:text-hana-white-700"
+      class="absolute bottom-0 flex h-10 w-full items-center justify-center rounded-lg bg-gradient-to-b from-[#ffffff00] to-[#ffffff] text-text/40 transition-colors hover:text-text dark:from-[#3d3d3d00] dark:to-[#3d3d3d] dark:text-hana-white-700/40 dark:hover:text-hana-white-700"
       :class="{ 'bg-none': !isCollapsed }"
       @click="toggleCollapsed()"
     >

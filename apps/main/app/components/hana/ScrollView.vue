@@ -188,7 +188,7 @@ defineExpose({
     <div
       :id="contentWrapperId"
       ref="contentWrapperRef"
-      class="h-full w-full overflow-auto scrollbar-none"
+      class="scrollbar-none h-full w-full overflow-auto"
       :class="contentWrapperClass"
       @scroll="onScroll"
     >
@@ -203,7 +203,7 @@ defineExpose({
         scrollbarClass,
         isNone ? 'hidden' : 'hidden md:block',
         {
-          'right-0 top-0 w-2 h-full': isRight,
+          'top-0 right-0 h-full w-2': isRight,
           'bottom-0 left-0 h-2 w-full': isBottom,
         },
       ]"

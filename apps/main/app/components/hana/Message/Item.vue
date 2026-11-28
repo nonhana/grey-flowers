@@ -30,7 +30,7 @@ const messageClasses: Record<NonUndefined<MessageOptions['type']>, string> = {
   <div class="contents">
     <div
       v-if="visible"
-      class="m-auto w-fit flex items-center gap-2 rounded-lg p-3 text-nowrap text-sm shadow-lg"
+      class="m-auto flex w-fit items-center gap-2 rounded-lg p-3 text-sm text-nowrap shadow-lg"
       :class="messageClasses[props.type]"
     >
       <HanaMessageIcon :type />

@@ -32,7 +32,7 @@ const secondaryArticleCards = computed(() => articleCards.value.slice(1));
     <MainActivity />
 
     <HanaInfoCard title="最近文章" :icon="Newspaper">
-      <div v-if="featuredArticle" class="grid gap-6 2xl:grid-cols-3 md:grid-cols-2">
+      <div v-if="featuredArticle" class="grid gap-6 md:grid-cols-2 2xl:grid-cols-3">
         <ArticleCard
           :key="`${featuredArticle.title}-featured`"
           v-bind="{ ...featuredArticle, index: 0 }"

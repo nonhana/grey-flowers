@@ -9,12 +9,12 @@ const { prev, next } = toRefs(props);
 </script>
 
 <template>
-  <div class="h-fit w-60 shrink-0 justify-self-end hana-card">
+  <div class="hana-card h-fit w-60 shrink-0 justify-self-end">
     <HanaTooltip v-if="prev" position="left" :content="prev.title" animation="slide">
       <NuxtLink
         :to="prev.path"
         :aria-label="prev.title"
-        class="w-full hana-button justify-center gap-10"
+        class="hana-button w-full justify-center gap-10"
       >
         <span>上一篇</span>
         <ArrowLeft class="animate-bounce-x" />
@@ -24,7 +24,7 @@ const { prev, next } = toRefs(props);
       <NuxtLink
         :to="next.path"
         :aria-label="next.title"
-        class="w-full hana-button justify-center gap-10"
+        class="hana-button w-full justify-center gap-10"
       >
         <span>下一篇</span>
         <ArrowRight class="animate-bounce-x" />

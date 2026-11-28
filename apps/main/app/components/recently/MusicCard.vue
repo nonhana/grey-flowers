@@ -127,7 +127,7 @@ onMounted(() => {
   <div class="contents">
     <div
       v-if="curMusic"
-      class="grid grid-cols-[4rem_minmax(0,1fr)] w-full items-center gap-x-3 gap-y-3 overflow-hidden border border-primary-300 rounded-xl bg-white p-4 sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:grid-rows-[auto_1fr] sm:gap-x-5 sm:gap-y-0 dark:border-hana-black-600 dark:bg-hana-black sm:p-5"
+      class="grid w-full grid-cols-[4rem_minmax(0,1fr)] items-center gap-x-3 gap-y-3 overflow-hidden rounded-xl border border-primary-300 bg-white p-4 sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:grid-rows-[auto_1fr] sm:gap-x-5 sm:gap-y-0 sm:p-5 dark:border-hana-black-600 dark:bg-hana-black"
     >
       <div class="col-start-1 row-start-1 size-16 sm:row-[1/span_2] sm:size-24">
         <HanaLazyImg
@@ -139,16 +139,16 @@ onMounted(() => {
           img-class="block size-full rounded-lg object-cover"
         />
       </div>
-      <div class="col-start-2 row-start-1 min-w-0 flex flex-col gap-1 sm:self-start">
-        <h3 class="truncate text-base font-bold leading-snug sm:text-lg dark:text-hana-white">
+      <div class="col-start-2 row-start-1 flex min-w-0 flex-col gap-1 sm:self-start">
+        <h3 class="truncate text-base leading-snug font-bold sm:text-lg dark:text-hana-white">
           {{ curMusic.title }}
         </h3>
-        <p v-if="meta" class="truncate text-xs text-text font-code dark:text-hana-white-700">
+        <p v-if="meta" class="truncate font-code text-xs text-text dark:text-hana-white-700">
           {{ meta }}
         </p>
       </div>
       <div
-        class="grid col-[1/-1] row-start-3 grid-cols-[1fr_auto_1fr] items-center gap-1 sm:col-start-3 sm:row-start-1 sm:flex sm:self-start sm:gap-2"
+        class="col-[1/-1] row-start-3 grid grid-cols-[1fr_auto_1fr] items-center gap-1 sm:col-start-3 sm:row-start-1 sm:flex sm:gap-2 sm:self-start"
       >
         <Transition
           enter-active-class="transition duration-150 ease-out motion-reduce:transition-none"
@@ -193,12 +193,12 @@ onMounted(() => {
         </div>
       </div>
       <div
-        class="col-[1/-1] row-start-2 flex items-center gap-3 text-xs text-text font-code tabular-nums sm:col-start-2 sm:self-end dark:text-hana-white-700"
+        class="col-[1/-1] row-start-2 flex items-center gap-3 font-code text-xs text-text tabular-nums sm:col-start-2 sm:self-end dark:text-hana-white-700"
         :style="{ '--time-width': timeWidth }"
       >
         <span class="min-w-[var(--time-width)]">{{ formatSeconds(currentTime) }}</span>
         <input
-          class="music-progress [--fill:oklch(0.5_0.1102_250.04)] [--thumb-ring:oklch(0.84_0.0632_214.03)] [--track:oklch(0.93_0.0305_212.05)] min-w-0 flex-1 dark:[--fill:oklch(0.75_0.0883_226.04)] dark:[--thumb-ring:oklch(0.5_0.1102_250.04)] dark:[--track:oklch(0.41_0_0)]"
+          class="music-progress min-w-0 flex-1 [--fill:oklch(0.5_0.1102_250.04)] [--thumb-ring:oklch(0.84_0.0632_214.03)] [--track:oklch(0.93_0.0305_212.05)] dark:[--fill:oklch(0.75_0.0883_226.04)] dark:[--thumb-ring:oklch(0.5_0.1102_250.04)] dark:[--track:oklch(0.41_0_0)]"
           type="range"
           min="0"
           max="1"

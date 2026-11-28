@@ -45,7 +45,7 @@ const { prev, next } = toRefs(props);
   <HanaDrawer ref="drawerRef" v-model="visible" show-info title="文章目录" :icon="TableOfContents">
     <div
       v-if="links.length > 0"
-      class="mx-auto w-4/5 flex flex-col gap-1 overflow-auto text-text dark:text-hana-white-700"
+      class="mx-auto flex w-4/5 flex-col gap-1 overflow-auto text-text dark:text-hana-white-700"
     >
       <ArticleTocItem v-for="link in links" :key="link.id" :link :activated-id />
     </div>
@@ -59,7 +59,7 @@ const { prev, next } = toRefs(props);
         :to="prev.path"
         :aria-label="prev.title"
         :title="prev.title"
-        class="w-full hana-button justify-start gap-5 text-text dark:text-hana-white-700"
+        class="hana-button w-full justify-start gap-5 text-text dark:text-hana-white-700"
       >
         <span class="shrink-0">上一篇</span>
         <ArrowLeft class="shrink-0 animate-bounce-x" />
@@ -68,7 +68,7 @@ const { prev, next } = toRefs(props);
       <NuxtLink
         v-if="next"
         :to="next.path"
-        class="w-full hana-button justify-start gap-5 text-text dark:text-hana-white-700"
+        class="hana-button w-full justify-start gap-5 text-text dark:text-hana-white-700"
       >
         <span class="shrink-0">下一篇</span>
         <ArrowRight class="shrink-0 animate-bounce-x" />

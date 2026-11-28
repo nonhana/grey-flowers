@@ -177,7 +177,7 @@ const positionClass = computed(() => {
         @[hoverTrigger?`mouseleave`:null]="close()"
       >
         <div
-          class="relative max-w-60 min-w-max hana-card text-center"
+          class="hana-card relative max-w-60 min-w-max text-center"
           :class="[content ? 'px-4! py-2!' : 'p-1!']"
         >
           <slot name="content" :close :visible>

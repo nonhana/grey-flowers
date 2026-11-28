@@ -144,7 +144,7 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl w-full min-h-dvh">
+  <div class="mx-auto min-h-dvh w-full max-w-5xl">
     <div class="flex items-start gap-8">
       <div class="w-full xl:min-w-0 xl:flex-1">
         <ArticleHeader v-if="article" v-bind="articleHeader" />

@@ -60,7 +60,7 @@ const detailAriaLabel = computed(
   <div
     role="button"
     tabindex="0"
-    class="group w-[min(82vw,22rem)] shrink-0 cursor-pointer border border-primary/55 rounded-3xl p-5 text-left shadow-sm transition-colors transition-shadow transition-transform duration-300 ease-out from-white via-hana-blue-50/70 to-white bg-gradient-to-b lg:w-88 sm:w-80 xl:w-96 dark:border-hana-black-200/80 hover:border-hana-blue/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-hana-blue/45 focus-visible:ring-offset-white dark:from-hana-black-800 dark:via-hana-black-700 dark:to-hana-black hover:-translate-y-0.5 dark:hover:border-hana-blue-300/40 dark:focus-visible:ring-hana-blue-300/45 dark:focus-visible:ring-offset-hana-black-800"
+    class="group w-[min(82vw,22rem)] shrink-0 cursor-pointer rounded-3xl border border-primary/55 bg-gradient-to-b from-white via-hana-blue-50/70 to-white p-5 text-left shadow-sm transition-colors transition-shadow transition-transform duration-300 ease-out hover:-translate-y-0.5 hover:border-hana-blue/40 hover:shadow-md focus-visible:ring-2 focus-visible:ring-hana-blue/45 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none sm:w-80 lg:w-88 xl:w-96 dark:border-hana-black-200/80 dark:from-hana-black-800 dark:via-hana-black-700 dark:to-hana-black dark:hover:border-hana-blue-300/40 dark:focus-visible:ring-hana-blue-300/45 dark:focus-visible:ring-offset-hana-black-800"
     :aria-label="detailAriaLabel"
     :data-activity-card-id="item.id"
     @click="emit('select', props.item)"
@@ -68,9 +68,9 @@ const detailAriaLabel = computed(
     @keydown.space.prevent="emit('select', props.item)"
   >
     <div class="flex items-start justify-between gap-3">
-      <div class="min-w-0 flex items-center gap-3">
+      <div class="flex min-w-0 items-center gap-3">
         <span
-          class="size-9 flex shrink-0 items-center justify-center rounded-full bg-hana-blue-100/80 text-hana-blue dark:bg-hana-black-600 dark:text-hana-blue-200"
+          class="flex size-9 shrink-0 items-center justify-center rounded-full bg-hana-blue-100/80 text-hana-blue dark:bg-hana-black-600 dark:text-hana-blue-200"
         >
           <component :is="typeIcon" :size="16" />
         </span>
@@ -102,7 +102,7 @@ const detailAriaLabel = computed(
       <div ref="previewContentRef">
         <MarkdownRenderer :value="item.contentMarkdown" class="custom-markdown">
           <template #empty>
-            <p class="whitespace-pre-line break-words">
+            <p class="break-words whitespace-pre-line">
               {{ fallbackExcerpt }}
             </p>
           </template>
@@ -112,17 +112,17 @@ const detailAriaLabel = computed(
 
     <div
       v-if="previewImage"
-      class="relative mt-4 overflow-hidden border border-white/70 rounded-5 bg-white/75 dark:border-hana-black-200/80 dark:bg-hana-black-700/70"
+      class="relative mt-4 overflow-hidden rounded-[1.25rem] border border-white/70 bg-white/75 dark:border-hana-black-200/80 dark:bg-hana-black-700/70"
     >
       <HanaLazyImg
         :src="previewImage"
         alt="最近动态配图预览"
-        img-class="aspect-[5/3] select-none duration-500 ease-out object-cover group-hover:scale-103 object-top"
+        img-class="aspect-[5/3] object-cover object-top duration-500 ease-out select-none group-hover:scale-103"
       />
 
       <span
         v-if="imageCount > 1"
-        class="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-xs text-white"
+        class="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-xs text-white"
       >
         <Images :size="12" />
         {{ imageCount }}
@@ -139,7 +139,7 @@ const detailAriaLabel = computed(
 
     <div
       v-else-if="trackPreview"
-      class="mt-4 flex items-center gap-3 border border-primary/50 rounded-5 bg-white/72 p-3 dark:border-hana-black-200/80 dark:bg-hana-black-700/70"
+      class="mt-4 flex items-center gap-3 rounded-[1.25rem] border border-primary/50 bg-white/72 p-3 dark:border-hana-black-200/80 dark:bg-hana-black-700/70"
     >
       <div v-if="trackPreview.cover" class="size-16 shrink-0 overflow-hidden rounded-2xl">
         <HanaLazyImg
@@ -148,19 +148,19 @@ const detailAriaLabel = computed(
           width="100%"
           height="100%"
           surface-class=""
-          img-class="block size-full select-none rounded-2xl object-cover"
+          img-class="block size-full rounded-2xl object-cover select-none"
         />
       </div>
 
       <div
         v-else
-        class="size-16 flex shrink-0 items-center justify-center rounded-2xl bg-hana-blue-100 text-hana-blue dark:bg-hana-black-600 dark:text-hana-blue-200"
+        class="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-hana-blue-100 text-hana-blue dark:bg-hana-black-600 dark:text-hana-blue-200"
       >
         <Music4 :size="20" />
       </div>
 
       <div class="min-w-0 flex-1">
-        <p class="mt-1 text-sm/6 text-hana-black line-clamp-2 dark:text-hana-white">
+        <p class="mt-1 line-clamp-2 text-sm/6 text-hana-black dark:text-hana-white">
           {{ trackPreview.title }}
         </p>
         <p class="mt-1 truncate text-xs/5 text-text dark:text-hana-white-700">
@@ -178,7 +178,7 @@ const detailAriaLabel = computed(
 
     <div
       v-else
-      class="mt-4 flex items-center gap-2 border border-primary/45 rounded-5 border-dashed bg-white/55 px-3 py-3 text-xs text-text dark:border-hana-black-200/80 dark:bg-hana-black-700/55 dark:text-hana-white-700"
+      class="mt-4 flex items-center gap-2 rounded-[1.25rem] border border-dashed border-primary/45 bg-white/55 px-3 py-3 text-xs text-text dark:border-hana-black-200/80 dark:bg-hana-black-700/55 dark:text-hana-white-700"
     >
       <Feather :size="14" />
       Something to remember

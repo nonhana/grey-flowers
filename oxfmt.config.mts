@@ -39,6 +39,24 @@ export default defineConfig({
   sortPackageJson: {
     sortScripts: true,
   },
+  overrides: [
+    {
+      files: ['apps/main/**'],
+      options: {
+        sortTailwindcss: {
+          stylesheet: './apps/main/app/assets/css/main.css',
+          attributes: [
+            ':class',
+            'img-class',
+            'surface-class',
+            'content-class',
+            'content-wrapper-class',
+            'scrollbar-class',
+          ],
+        },
+      },
+    },
+  ],
   ignorePatterns: [
     '**/.nuxt/**',
     '**/.output/**',

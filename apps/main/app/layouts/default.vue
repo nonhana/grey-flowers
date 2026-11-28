@@ -29,7 +29,7 @@ watchEffect(() => {
       container-id="global-scroll-view"
       content-wrapper-id="global-scroll-view-wrapper"
       class="h-dvh"
-      content-class="min-h-dvh flex flex-col"
+      content-class="flex min-h-dvh flex-col"
       @scroll="uiInfoStore.setScrollTop($event)"
     >
       <transition name="banner">
@@ -43,7 +43,7 @@ watchEffect(() => {
       </header>
       <main class="flex-1">
         <div
-          class="mx-auto flex-1 p-8 2xl:max-w-[60%] lg:max-w-[80%] md:max-w-[90%] xl:max-w-[70%]"
+          class="mx-auto flex-1 p-8 md:max-w-[90%] lg:max-w-[80%] xl:max-w-[70%] 2xl:max-w-[60%]"
         >
           <slot />
         </div>

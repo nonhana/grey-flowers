@@ -25,7 +25,7 @@ onMounted(fetchUserMessages);
       <UserMessageItem v-for="message in messages" :key="message.id" :message />
       <div
         v-if="!fetching && !messages.length"
-        class="w-full flex flex-col items-center justify-center gap-4 text-xl"
+        class="flex w-full flex-col items-center justify-center gap-4 text-xl"
       >
         <NuxtImg src="/images/empty.webp" alt="空空如也" class="size-40 rounded-lg" />
         <span>空空如也...</span>

@@ -22,7 +22,6 @@
     "@lucide/vue": "catalog:main",
     "@nuxt/fonts": "catalog:main",
     "@takumi-rs/core": "catalog:main",
-    "@unocss/reset": "catalog:main",
     "nuxt": "catalog:main",
     "vue": "catalog:main",
     "vue-router": "catalog:main",
@@ -34,9 +33,8 @@
     "@nuxtjs/mdc": "catalog:main",
     "@nuxtjs/seo": "catalog:main",
     "@pinia/nuxt": "catalog:main",
+    "@tailwindcss/vite": "catalog:",
     "@types/vivus": "catalog:main",
-    "@unocss/nuxt": "catalog:main",
-    "@unocss/preset-rem-to-px": "catalog:main",
     "@vizejs/nuxt": "catalog:main",
     "@vueuse/core": "catalog:main",
     "@vueuse/nuxt": "catalog:main",
@@ -47,8 +45,7 @@
     "nuxt-og-image": "catalog:main",
     "pinia": "catalog:main",
     "pinia-plugin-persistedstate": "catalog:main",
-    "unocss": "catalog:main",
-    "unocss-preset-scrollbar": "catalog:main",
+    "tailwindcss": "catalog:",
     "vivus": "catalog:main",
     "vize": "catalog:"
   }

@@ -43,8 +43,8 @@ const gotoDetail = () => {
           :show-info="false"
         />
         <div class="flex flex-col gap-1">
-          <span class="text-black font-bold dark:text-hana-white">{{ hanaInfo.username }}</span>
-          <span class="flex items-center text-sm text-text dark:text-hana-white-700 space-x-1">
+          <span class="font-bold text-black dark:text-hana-white">{{ hanaInfo.username }}</span>
+          <span class="flex items-center space-x-1 text-sm text-text dark:text-hana-white-700">
             <Clock :size="14" />
             <time :datetime="item.publishedAt">{{ item.publishedAt }}</time>
           </span>
@@ -54,7 +54,7 @@ const gotoDetail = () => {
         <HanaButton icon-button :icon="ExternalLink" aria-label="查看原文" @click="gotoDetail" />
       </HanaTooltip>
     </header>
-    <main class="my-5 text-black dark:text-hana-white space-y-5">
+    <main class="my-5 space-y-5 text-black dark:text-hana-white">
       <div
         ref="previewRef"
         class="max-h-36 overflow-hidden"
@@ -63,7 +63,7 @@ const gotoDetail = () => {
         <div ref="previewContentRef">
           <MarkdownRenderer :value="item.contentMarkdown" class="custom-markdown">
             <template #empty>
-              <p class="whitespace-pre-wrap break-words leading-6">
+              <p class="leading-6 break-words whitespace-pre-wrap">
                 {{ item.content }}
               </p>
             </template>

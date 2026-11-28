@@ -186,7 +186,7 @@ onBeforeUnmount(() => {
 
     <div
       v-if="isBootstrapping || loadingInitial"
-      class="m-inline-[calc(50%-50vw)] max-w-[100vw] w-[100vw]"
+      class="mx-[calc(50%-50vw)] w-[100vw] max-w-[100vw]"
     >
       <div class="activity-rail-track pointer-events-none select-none" aria-hidden>
         <MainActivitySkeletonCard v-for="i in skeletonCards" :key="i" />
@@ -195,20 +195,20 @@ onBeforeUnmount(() => {
 
     <div
       v-else-if="initialError && !hasActivities"
-      class="border border-primary/60 rounded-[24px] bg-white/75 p-5 dark:border-hana-black-200/80 dark:bg-hana-black-800/75"
+      class="rounded-[24px] border border-primary/60 bg-white/75 p-5 dark:border-hana-black-200/80 dark:bg-hana-black-800/75"
     >
       <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div class="flex items-start gap-4">
           <div
-            class="mt-1 size-11 flex shrink-0 items-center justify-center rounded-full bg-error-0 text-error-3 dark:bg-hana-black-700"
+            class="mt-1 flex size-11 shrink-0 items-center justify-center rounded-full bg-error-0 text-error-3 dark:bg-hana-black-700"
           >
             <CloudOff :size="18" />
           </div>
           <div class="space-y-1">
-            <p class="text-base text-hana-black leading-7 dark:text-hana-white">
+            <p class="text-base leading-7 text-hana-black dark:text-hana-white">
               {{ initialError }}
             </p>
-            <p class="text-sm text-text leading-6 dark:text-hana-white-700">
+            <p class="text-sm leading-6 text-text dark:text-hana-white-700">
               可以先打开完整动态页，也可以在这里重新获取最近 5 条更新。
             </p>
           </div>
@@ -228,7 +228,7 @@ onBeforeUnmount(() => {
     <div
       v-else-if="hasActivities"
       ref="container"
-      class="[transition:opacity_0.45s_ease,transform_0.45s_ease] m-inline-[calc(50%-50vw)] max-w-[100vw] w-[100vw] motion-reduce:[transition:none] motion-reduce:!transform-none motion-reduce:!opacity-100"
+      class="mx-[calc(50%-50vw)] w-[100vw] max-w-[100vw] [transition:opacity_0.45s_ease,transform_0.45s_ease] motion-reduce:transform-none! motion-reduce:opacity-100! motion-reduce:[transition:none]"
       :class="isVisible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'"
     >
       <div
@@ -252,18 +252,18 @@ onBeforeUnmount(() => {
         />
         <div
           ref="loadMoreTrigger"
-          class="flex flex-[0_0_3rem] items-center self-stretch justify-center"
+          class="flex flex-[0_0_3rem] items-center justify-center self-stretch"
           aria-hidden
         >
           <LoaderCircle
             v-if="loadingMore"
             :size="22"
-            class="text-text animate-spin dark:text-hana-white-700"
+            class="animate-spin text-text dark:text-hana-white-700"
           />
           <button
             v-else-if="loadMoreError && hasActivities"
             type="button"
-            class="size-10 inline-flex items-center justify-center rounded-full bg-error-0/70 text-error-3 transition-colors dark:bg-hana-black-700 hover:bg-error-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error-3/40 dark:hover:bg-hana-black-600"
+            class="inline-flex size-10 items-center justify-center rounded-full bg-error-0/70 text-error-3 transition-colors hover:bg-error-0 focus-visible:ring-2 focus-visible:ring-error-3/40 focus-visible:outline-none dark:bg-hana-black-700 dark:hover:bg-hana-black-600"
             :aria-label="loadMoreError"
             :title="loadMoreError"
             @click="retryHomeLoadMore"
@@ -281,19 +281,19 @@ onBeforeUnmount(() => {
 
     <div
       v-else
-      class="border border-primary/55 rounded-[24px] bg-white/75 p-5 dark:border-hana-black-200/80 dark:bg-hana-black-800/75"
+      class="rounded-[24px] border border-primary/55 bg-white/75 p-5 dark:border-hana-black-200/80 dark:bg-hana-black-800/75"
     >
       <div class="flex items-start gap-4">
         <div
-          class="mt-1 size-11 flex shrink-0 items-center justify-center rounded-full bg-hana-blue-50 text-hana-blue dark:bg-hana-black-700 dark:text-hana-blue-200"
+          class="mt-1 flex size-11 shrink-0 items-center justify-center rounded-full bg-hana-blue-50 text-hana-blue dark:bg-hana-black-700 dark:text-hana-blue-200"
         >
           <Inbox :size="18" />
         </div>
         <div class="space-y-1">
-          <p class="text-base text-hana-black leading-7 dark:text-hana-white">
+          <p class="text-base leading-7 text-hana-black dark:text-hana-white">
             这里暂时还没有新的动态。
           </p>
-          <p class="text-sm text-text leading-6 dark:text-hana-white-700">
+          <p class="text-sm leading-6 text-text dark:text-hana-white-700">
             等下一次随手记录、贴图或分享音乐时，这里会先出现最新的一则。
           </p>
         </div>

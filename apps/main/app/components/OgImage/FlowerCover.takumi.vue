@@ -31,7 +31,7 @@ defineProps<{
       "
     />
 
-    <div class="relative h-full flex flex-col px-[86px] py-[72px]">
+    <div class="relative flex h-full flex-col px-[86px] py-[72px]">
       <div class="flex items-start justify-between gap-8">
         <div class="flex items-center gap-4">
           <span
@@ -60,8 +60,8 @@ defineProps<{
         </span>
       </div>
 
-      <div class="min-h-0 flex flex-1 flex-col justify-center pb-[36px] pt-[40px]">
-        <div class="max-w-[940px] flex flex-col items-start gap-[28px]">
+      <div class="flex min-h-0 flex-1 flex-col justify-center pt-[40px] pb-[36px]">
+        <div class="flex max-w-[940px] flex-col items-start gap-[28px]">
           <h1
             class="m-0 block w-full overflow-hidden text-[86px] leading-[1.06] tracking-[-0.055em]"
             style="font-family: 'Noto Serif SC', serif; max-height: 364px"
@@ -70,7 +70,7 @@ defineProps<{
           </h1>
 
           <p
-            class="m-0 block max-w-[760px] w-full overflow-hidden text-[28px] leading-[1.42]"
+            class="m-0 block w-full max-w-[760px] overflow-hidden text-[28px] leading-[1.42]"
             style="
               font-family: 'Noto Serif SC', serif;
               color: oklch(0.42 0.028 252);

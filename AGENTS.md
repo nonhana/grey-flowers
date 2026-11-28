@@ -11,7 +11,7 @@ Read the matching guide before changing that area:
 - [PACKAGES.md](./agent-docs/PACKAGES.md) — before choosing which package owns a capability, or adding/importing across package boundaries
 - [BUILD.md](./agent-docs/BUILD.md) — before installing, running, building, or preparing an artifact
 - [TESTING.md](./agent-docs/TESTING.md) — before choosing validation or changing tests
-- [CODE_STYLE.md](./agent-docs/CODE_STYLE.md) — before writing Vue, TypeScript, UnoCSS, or React code
+- [CODE_STYLE.md](./agent-docs/CODE_STYLE.md) — before writing Vue, TypeScript, Tailwind CSS, or React code
 - [ARCHITECTURE.md](./agent-docs/ARCHITECTURE.md) — before changing module boundaries, routes, or shared modules
 - [API_CONVENTIONS.md](./agent-docs/API_CONVENTIONS.md) — before adding or changing API endpoints, DTOs, or error handling
 - [CONTENT.md](./agent-docs/CONTENT.md) — before editing MDC pages or article rendering

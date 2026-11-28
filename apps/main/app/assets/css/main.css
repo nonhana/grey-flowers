@@ -1,0 +1,428 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-code: 'JetBrains Mono', monospace;
+  --font-noto: 'Noto Serif', 'Noto Serif SC', 'Noto Serif JP', serif;
+
+  --color-primary: oklch(0.73 0.0336 251.22);
+  --color-primary-100: oklch(0.95 0.0059 239.82);
+  --color-primary-200: oklch(0.91 0.011 234.83);
+  --color-primary-300: oklch(0.86 0.0181 240.03);
+  --color-primary-400: oklch(0.79 0.0259 246.28);
+  --color-primary-500: oklch(0.73 0.0336 251.22);
+  --color-primary-600: oklch(0.66 0.0398 259.78);
+  --color-primary-700: oklch(0.58 0.0386 261.85);
+  --color-primary-800: oklch(0.51 0.0317 260.26);
+  --color-primary-900: oklch(0.45 0.0237 260.13);
+
+  --color-hana-blue: oklch(0.5 0.1102 250.04);
+  --color-hana-blue-50: oklch(0.96 0.02 200.64);
+  --color-hana-blue-100: oklch(0.93 0.0358 205.23);
+  --color-hana-blue-150: oklch(0.93 0.0305 212.05);
+  --color-hana-blue-200: oklch(0.84 0.0632 214.03);
+  --color-hana-blue-300: oklch(0.75 0.0883 226.04);
+  --color-hana-blue-400: oklch(0.64 0.1176 239.66);
+  --color-hana-blue-500: oklch(0.5 0.1102 250.04);
+  --color-hana-blue-600: oklch(0.41 0.1042 257.32);
+  --color-hana-blue-700: oklch(0.33 0.0946 263.24);
+  --color-hana-blue-800: oklch(0.26 0.0796 268.39);
+  --color-hana-blue-900: oklch(0.19 0.0598 273.58);
+
+  --color-error: oklch(0.66 0.217 24.44);
+  --color-error-0: oklch(0.96 0.022 24.44);
+  --color-error-1: oklch(0.82 0.099566 21.7035);
+  --color-error-2: oklch(0.75 0.1536 20.96);
+  --color-error-3: oklch(0.66 0.217 24.44);
+  --color-error-4: oklch(0.55 0.2051 24.53);
+
+  --color-text: oklch(0.16 0.0413 254.41 / 53.33%);
+  --color-text-0: oklch(0.16 0.0413 254.41 / 53.33%);
+  --color-text-1: oklch(0.57 0 0);
+  --color-text-2: oklch(0.51 0 0);
+  --color-text-3: oklch(0.42 0 0);
+  --color-text-4: oklch(0.26 0 0);
+
+  --color-hana-black: oklch(0.36 0 0);
+  --color-hana-black-100: oklch(0.63 0 0);
+  --color-hana-black-200: oklch(0.59 0 0);
+  --color-hana-black-300: oklch(0.55 0 0);
+  --color-hana-black-400: oklch(0.5 0 0);
+  --color-hana-black-500: oklch(0.46 0 0);
+  --color-hana-black-600: oklch(0.41 0 0);
+  --color-hana-black-700: oklch(0.36 0 0);
+  --color-hana-black-800: oklch(0.27 0 0);
+  --color-hana-black-900: oklch(0.17 0 0);
+
+  --color-hana-white: oklch(0.98 0 0);
+  --color-hana-white-100: oklch(1 0 0);
+  --color-hana-white-200: oklch(0.98 0 0);
+  --color-hana-white-300: oklch(0.94 0 0);
+  --color-hana-white-400: oklch(0.9 0 0);
+  --color-hana-white-500: oklch(0.86 0 0);
+  --color-hana-white-600: oklch(0.82 0 0);
+  --color-hana-white-700: oklch(0.78 0 0);
+  --color-hana-white-800: oklch(0.74 0 0);
+  --color-hana-white-900: oklch(0.7 0 0);
+
+  --animate-bounce-x: bounce-x 1s infinite;
+}
+
+@keyframes bounce-x {
+  0%,
+  100% {
+    transform: translateX(-25%);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+  50% {
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+:root {
+  --background-grid-color: oklch(0.91 0.011 234.83 / 0.6);
+  --background-grid-color-dark: oklch(0.27 0 0);
+
+  --selection-color: oklch(0.93 0.0358 205.23);
+  --selection-color-dark: oklch(0.5 0.1102 250.04);
+
+  --indicator-color: oklch(0.5 0.1102 250.04);
+  --indicator-color-dark: oklch(0.84 0.0632 214.03);
+}
+
+.dark {
+  --background-grid-color: var(--background-grid-color-dark);
+  --selection-color: var(--selection-color-dark);
+  --indicator-color: var(--indicator-color-dark);
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-noto);
+    min-width: 320px;
+  }
+
+  code,
+  pre {
+    font-family: var(--font-code);
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background-color: var(--selection-color);
+  }
+
+  .nuxt-loading-indicator {
+    background: var(--indicator-color);
+  }
+}
+
+@utility background-grid {
+  background-image:
+    linear-gradient(
+      0deg,
+      transparent 24%,
+      var(--background-grid-color) 25%,
+      var(--background-grid-color) 26%,
+      transparent 27%,
+      transparent 74%,
+      var(--background-grid-color) 75%,
+      var(--background-grid-color) 76%,
+      transparent 77%
+    ),
+    linear-gradient(
+      90deg,
+      transparent 24%,
+      var(--background-grid-color) 25%,
+      var(--background-grid-color) 26%,
+      transparent 27%,
+      transparent 74%,
+      var(--background-grid-color) 75%,
+      var(--background-grid-color) 76%,
+      transparent 77%
+    );
+  background-size: 100px 100px;
+}
+
+@utility transition-bg-size {
+  transition-property: background-size;
+}
+
+@utility transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer components {
+  .activity-rail-track {
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    padding-top: 0.125rem;
+    padding-bottom: 0.5rem;
+    padding-inline: 2rem;
+    scroll-padding-inline: 2rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    cursor: grab;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    &[data-dragging='true'] {
+      cursor: grabbing;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      scroll-behavior: auto;
+    }
+
+    & :where(img, a) {
+      user-select: none;
+      -webkit-user-drag: none;
+      -webkit-touch-callout: none;
+    }
+
+    @media (width >= 48rem) {
+      padding-inline: calc(5vw + 2rem);
+      scroll-padding-inline: calc(5vw + 2rem);
+    }
+
+    @media (width >= 80rem) {
+      padding-inline: calc(15vw + 2rem);
+      scroll-padding-inline: calc(15vw + 2rem);
+    }
+
+    @media (width >= 96rem) {
+      padding-inline: calc(20vw + 2rem);
+      scroll-padding-inline: calc(20vw + 2rem);
+    }
+  }
+
+  .with-underline {
+    cursor: pointer;
+    background-image: linear-gradient(to right, var(--color-hana-blue), var(--color-hana-blue));
+    background-repeat: no-repeat;
+    background-position: right bottom;
+    background-size: 0% 2px;
+    transition-property: background-size;
+    transition-duration: 500ms;
+
+    &:hover {
+      background-position: left bottom;
+      background-size: 100% 2px;
+    }
+
+    :where(.dark, .dark *) & {
+      background-image: linear-gradient(
+        to right,
+        var(--color-hana-blue-200),
+        var(--color-hana-blue-200)
+      );
+    }
+  }
+
+  .hana-button {
+    display: flex;
+    flex-shrink: 0;
+    cursor: pointer;
+    user-select: none;
+    align-items: center;
+    border-radius: 0.5rem;
+    padding: 0.5rem 10px;
+    transition-property: all;
+    transition-timing-function: var(--default-transition-timing-function);
+    transition-duration: var(--default-transition-duration);
+
+    &:hover {
+      background-color: var(--color-hana-blue-150);
+      color: var(--color-hana-blue);
+    }
+
+    &:active {
+      transform: scale(0.95);
+      background-color: var(--color-hana-blue-200);
+    }
+
+    :where(.dark, .dark *) &:hover {
+      background-color: var(--color-hana-black-800);
+      color: var(--color-hana-blue-200);
+    }
+
+    :where(.dark, .dark *) &:active {
+      background-color: var(--color-hana-black-800);
+    }
+  }
+
+  .hana-button--active {
+    background-color: var(--color-hana-blue-150);
+    color: var(--color-hana-blue);
+
+    :where(.dark, .dark *) & {
+      background-color: var(--color-hana-black-800);
+      color: var(--color-hana-blue-200);
+    }
+  }
+
+  .hana-button--disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .hana-card {
+    border-radius: 0.5rem;
+    background-color: var(--color-white);
+    padding: 0.5rem;
+    color: var(--color-text);
+    box-shadow: var(--shadow-md);
+
+    :where(.dark, .dark *) & {
+      background-color: var(--color-hana-black);
+      color: var(--color-hana-white-700);
+    }
+  }
+
+  .volume-slider-base {
+    appearance: none;
+    border-radius: 9999px;
+    outline: none;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    transition-property: all;
+    transition-duration: 200ms;
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      height: 1.25rem;
+      width: 1.25rem;
+      border-radius: 9999px;
+      border: 0;
+      background-color: var(--color-hana-blue);
+      transition-property: transform;
+      transition-duration: 200ms;
+    }
+
+    &:active::-webkit-slider-thumb {
+      transform: scale(1.06);
+    }
+
+    :where(.dark, .dark *) &::-webkit-slider-thumb {
+      background-color: var(--color-hana-blue-300);
+    }
+  }
+
+  .volume-slider-horizontal {
+    background-image: linear-gradient(
+      to right,
+      oklch(0.5 0.1102 250.04) calc(var(--volume-progress) * 100%),
+      oklch(0.93 0.0358 205.23) calc(var(--volume-progress) * 100%)
+    );
+
+    :where(.dark, .dark *) & {
+      background-image: linear-gradient(
+        to right,
+        oklch(0.75 0.0883 226.04) calc(var(--volume-progress) * 100%),
+        oklch(0.93 0.0358 205.23) calc(var(--volume-progress) * 100%)
+      );
+    }
+  }
+
+  .volume-slider-vertical {
+    writing-mode: vertical-lr;
+    direction: rtl;
+    background-image: linear-gradient(
+      to top,
+      oklch(0.5 0.1102 250.04) calc(var(--volume-progress) * 100%),
+      oklch(0.93 0.0358 205.23) calc(var(--volume-progress) * 100%)
+    );
+
+    :where(.dark, .dark *) & {
+      background-image: linear-gradient(
+        to top,
+        oklch(0.75 0.0883 226.04) calc(var(--volume-progress) * 100%),
+        oklch(0.93 0.0358 205.23) calc(var(--volume-progress) * 100%)
+      );
+    }
+  }
+
+  .hana-article-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+
+    &::before {
+      content: '#';
+      font-weight: 300;
+      color: var(--color-hana-blue-200);
+    }
+
+    &:hover {
+      color: var(--color-hana-blue);
+    }
+
+    :where(.dark, .dark *) &:hover {
+      color: var(--color-hana-blue-200);
+    }
+  }
+
+  .hana-content-fade {
+    -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 3.5rem), transparent);
+    mask-image: linear-gradient(to bottom, black calc(100% - 3.5rem), transparent);
+  }
+
+  .custom-markdown {
+    & p {
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      line-height: 1.6;
+    }
+
+    & p + p {
+      margin-top: 0.75rem;
+    }
+
+    & :where(blockquote, ul, ol, figure) {
+      margin-top: 0.75rem;
+    }
+
+    & blockquote {
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+    }
+
+    & :where(ul, ol) {
+      padding-left: 1.25rem;
+    }
+
+    & li {
+      margin-block: 0.25rem;
+    }
+
+    & figcaption {
+      position: static;
+    }
+
+    & pre {
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
+  }
+}

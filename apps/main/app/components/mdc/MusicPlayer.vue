@@ -19,7 +19,7 @@ const notice = computed(() => {
     <RecentlyMusicCard v-if="tracks?.length" :music="tracks" />
     <p
       v-else-if="notice"
-      class="m-0 w-full border border-primary-300 rounded-xl bg-white p-4 text-sm text-text dark:border-hana-black-600 dark:bg-hana-black dark:text-hana-white-700"
+      class="m-0 w-full rounded-xl border border-primary-300 bg-white p-4 text-sm text-text dark:border-hana-black-600 dark:bg-hana-black dark:text-hana-white-700"
     >
       {{ notice }}
     </p>
@@ -27,7 +27,7 @@ const notice = computed(() => {
     <div
       v-else
       aria-hidden="true"
-      class="h-46.5 w-full border border-primary-300 rounded-xl bg-white animate-pulse sm:h-34.5 dark:border-hana-black-600 dark:bg-hana-black"
+      class="h-46.5 w-full animate-pulse rounded-xl border border-primary-300 bg-white sm:h-34.5 dark:border-hana-black-600 dark:bg-hana-black"
     />
   </div>
 </template>

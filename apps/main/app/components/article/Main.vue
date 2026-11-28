@@ -121,7 +121,7 @@ const articleCards = computed<Array<ArticleCardProps>>(() =>
 </script>
 
 <template>
-  <div class="size-full flex flex-col">
+  <div class="flex size-full flex-col">
     <div class="flex-1">
       <div :class="listClass">
         <ArticleCard

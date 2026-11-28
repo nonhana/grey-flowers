@@ -1,6 +1,6 @@
 <template>
   <div
-    class="w-[min(82vw,22rem)] shrink-0 border border-primary/55 rounded-[24px] p-5 from-white via-hana-blue-50/75 to-white bg-gradient-to-b lg:w-[22rem] sm:w-[20rem] xl:w-[24rem] dark:border-hana-black-200/80 dark:from-hana-black-800 dark:via-hana-black-700 dark:to-hana-black"
+    class="w-[min(82vw,22rem)] shrink-0 rounded-[24px] border border-primary/55 bg-gradient-to-b from-white via-hana-blue-50/75 to-white p-5 sm:w-[20rem] lg:w-[22rem] xl:w-[24rem] dark:border-hana-black-200/80 dark:from-hana-black-800 dark:via-hana-black-700 dark:to-hana-black"
   >
     <div class="mb-5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2">

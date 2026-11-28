@@ -25,7 +25,7 @@ const handleClick = () => {
 <template>
   <button
     type="button"
-    class="cursor-pointer border-0 bg-transparent p-0 text-hana-blue-400 font-bold dark:text-hana-white-700"
+    class="cursor-pointer border-0 bg-transparent p-0 font-bold text-hana-blue-400 dark:text-hana-white-700"
     :class="props.class"
     @click="handleClick"
   >

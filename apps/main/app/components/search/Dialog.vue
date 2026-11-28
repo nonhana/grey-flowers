@@ -131,28 +131,28 @@ const handleInputKeydown = (event: KeyboardEvent) => {
 
       <div
         v-if="!trimmedQuery"
-        class="border border-primary/55 rounded-2xl border-dashed bg-primary/20 px-4 py-6 text-sm/6 text-text dark:border-hana-black-200/70 dark:bg-hana-black-800 dark:text-hana-white-700"
+        class="rounded-2xl border border-dashed border-primary/55 bg-primary/20 px-4 py-6 text-sm/6 text-text dark:border-hana-black-200/70 dark:bg-hana-black-800 dark:text-hana-white-700"
       >
         输入标题、标签、分类或正文里的片段
       </div>
 
       <div
         v-else-if="waitingForSearch || loading"
-        class="border border-primary/45 rounded-2xl bg-primary/20 px-4 py-6 text-sm text-text dark:border-hana-black-200/70 dark:bg-hana-black-800 dark:text-hana-white-700"
+        class="rounded-2xl border border-primary/45 bg-primary/20 px-4 py-6 text-sm text-text dark:border-hana-black-200/70 dark:bg-hana-black-800 dark:text-hana-white-700"
       >
         搜索中...
       </div>
 
       <div
         v-else-if="error"
-        class="border border-error-2/35 rounded-2xl bg-error-2/10 px-4 py-6 text-sm text-error-2 dark:border-error-2/40"
+        class="rounded-2xl border border-error-2/35 bg-error-2/10 px-4 py-6 text-sm text-error-2 dark:border-error-2/40"
       >
         {{ error }}
       </div>
 
       <div
         v-else-if="results.length === 0"
-        class="border border-primary/55 rounded-2xl border-dashed bg-primary/20 px-4 py-6 text-sm/6 text-text dark:border-hana-black-200/70 dark:bg-hana-black-800 dark:text-hana-white-700"
+        class="rounded-2xl border border-dashed border-primary/55 bg-primary/20 px-4 py-6 text-sm/6 text-text dark:border-hana-black-200/70 dark:bg-hana-black-800 dark:text-hana-white-700"
       >
         暂无文章
       </div>

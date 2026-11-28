@@ -63,21 +63,21 @@ const { isContentReady, shouldShowLoading, markMarkdownReady } = useDetailConten
           :show-info="false"
         />
         <div class="flex flex-col gap-1">
-          <span class="text-black font-bold dark:text-hana-white">{{ hanaInfo.username }}</span>
-          <span class="flex items-center text-sm text-text dark:text-hana-white-700 space-x-1">
+          <span class="font-bold text-black dark:text-hana-white">{{ hanaInfo.username }}</span>
+          <span class="flex items-center space-x-1 text-sm text-text dark:text-hana-white-700">
             <Clock :size="14" />
             <time :datetime="item.publishedAt">{{ item.publishedAt }}</time>
           </span>
         </div>
       </header>
-      <main class="my-5 text-black dark:text-hana-white space-y-5">
+      <main class="my-5 space-y-5 text-black dark:text-hana-white">
         <MarkdownRenderer
           :value="item.contentMarkdown"
           class="custom-markdown"
           @ready="markMarkdownReady"
         >
           <template #empty>
-            <p class="whitespace-pre-wrap break-words">
+            <p class="break-words whitespace-pre-wrap">
               {{ item.content }}
             </p>
           </template>
@@ -87,7 +87,7 @@ const { isContentReady, shouldShowLoading, markMarkdownReady } = useDetailConten
             v-for="image in item.images"
             :key="image"
             :src="image"
-            class="mx-auto max-h-[65dvh] max-w-full w-auto rounded-lg"
+            class="mx-auto max-h-[65dvh] w-auto max-w-full rounded-lg"
             style="width: auto"
           />
         </div>

@@ -14,12 +14,12 @@ const togglePlaying = () => {
 </script>
 
 <template>
-  <div class="relative hana-card transition-all duration-300">
+  <div class="hana-card relative transition-all duration-300">
     <HanaTooltip content="正在播放" position="left" animation="slide">
       <button
         type="button"
         aria-label="正在播放"
-        class="size-10 hana-button items-center justify-center"
+        class="hana-button size-10 items-center justify-center"
         @click="togglePlaying"
       >
         <AudioLines class="absolute" :size="20" />

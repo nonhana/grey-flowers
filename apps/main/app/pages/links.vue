@@ -51,7 +51,7 @@ const workCards = computed(() => {
 <template>
   <div class="flex flex-col gap-8">
     <HanaInfoCard title="友情链接" :icon="BookHeart">
-      <div class="grid grid-cols-1 gap-8 lg:grid-cols-3 md:grid-cols-2">
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
         <LinksCard
           v-for="(friend, index) in friendCards"
           :key="friend.id"
@@ -60,7 +60,7 @@ const workCards = computed(() => {
       </div>
     </HanaInfoCard>
     <HanaInfoCard title="自己写的一些作品" :icon="LinkIcon">
-      <div class="grid grid-cols-1 gap-8 lg:grid-cols-3 md:grid-cols-2">
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
         <LinksCard v-for="(work, index) in workCards" :key="work.id" v-bind="{ ...work, index }" />
       </div>
     </HanaInfoCard>
