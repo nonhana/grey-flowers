@@ -2,11 +2,9 @@ packages:
   - apps/*
   - packages/*
 
-injectWorkspacePackages: true
 minimumReleaseAge: 0
 
 allowBuilds:
-  '@grey-flowers/db@file:packages/db': false
   '@parcel/watcher': true
   '@prisma/client': true
   '@prisma/engines': true

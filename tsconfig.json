@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "customConditions": ["@grey-flowers/source"],
     "module": "esnext",
     "moduleResolution": "bundler",
     "skipLibCheck": true,

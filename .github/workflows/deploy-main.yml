@@ -40,8 +40,6 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-        env:
-          HANA_DATABASE_URL: ${{ secrets.HANA_DATABASE_URL }}
 
       - name: Build main
         run: pnpm -F @grey-flowers/main... run build

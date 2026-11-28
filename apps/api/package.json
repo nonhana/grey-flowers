@@ -13,7 +13,7 @@
   },
   "scripts": {
     "build": "tsdown",
-    "dev": "node --env-file-if-exists=../../.env --import tsx --watch src/main.ts",
+    "dev": "node --conditions=@grey-flowers/source --env-file-if-exists=../../.env --import tsx --watch src/main.ts",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "lint": "oxlint",

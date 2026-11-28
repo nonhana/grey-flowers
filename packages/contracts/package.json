@@ -1,18 +1,11 @@
 {
   "name": "@grey-flowers/contracts",
   "private": true,
-  "files": [
-    "dist"
-  ],
   "type": "module",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.mts",
-      "default": "./dist/index.mjs"
-    }
+    ".": "./src/index.ts"
   },
   "scripts": {
-    "build": "tsdown",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "lint": "oxlint",
@@ -21,8 +14,5 @@
   },
   "dependencies": {
     "zod": "catalog:"
-  },
-  "devDependencies": {
-    "tsdown": "catalog:"
   }
 }

@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Node `>=24.18.0 <25.0.0` (root `engines`, also in `.node-version`) and the pinned package manager `pnpm@11.19.0`.
+- Node `>=24.19.0` (root `engines`; `.node-version` pins the local version) and the pinned package manager `pnpm@12.6.0`.
 - Copy `.env.example` to the workspace-root `.env`. Every package loads it via `--env-file-if-exists=../../.env`; the API's `env.ts` exits the process when required values are absent.
 
 Required environment groups (root `.env`):
@@ -23,7 +23,7 @@ There is no separate `.env` inside the apps; run `pnpm dev:admin` from the repo 
 | ---------------------------------- | ---------------------------------------------------------------------- |
 | Install                            | `pnpm install`                                                         |
 | Development (main Nuxt)            | `pnpm dev:main`                                                        |
-| Development (API)                  | `pnpm dev:api` (`tsx --watch src/main.ts`, listens on `API_PORT`)      |
+| Development (API)                  | `pnpm dev:api` (`node --conditions=@grey-flowers/source --import tsx --watch src/main.ts`, listens on `API_PORT`) |
 | Development (admin)                | `pnpm dev:admin` (Vite, listens on `ADMIN_PORT`)                       |
 | Production build (whole workspace) | `pnpm build`                                                           |
 | Serve built main artifact          | `pnpm -F @grey-flowers/main run preview`                               |
@@ -37,15 +37,15 @@ There is no separate `.env` inside the apps; run `pnpm dev:admin` from the repo 
 
 There is no root `pnpm dev` script — use the per-app `dev:main` / `dev:api` / `dev:admin`.
 
-`pnpm install` runs `postinstall` hooks: the main app runs `nuxt prepare`, and `packages/db` runs Prisma `generate`.
+`pnpm install` runs `postinstall` hooks: the main app runs `nuxt prepare`, and `packages/db` runs Prisma `generate` (which does not require `HANA_DATABASE_URL` in `.env`). IDE type resolution, `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm dev:*` all work right after `pnpm install` with no pre-build step.
 
 ## Build order and artifacts
 
-`pnpm build` runs `pnpm -r --workspace-concurrency=1 run build` (topological order: contracts → db → api, with admin and main after their deps):
+`pnpm build` runs `pnpm -r --workspace-concurrency=1 run build` (topological order: db → api, plus admin and main):
 
-- `packages/contracts` → `dist/` via `tsdown` (unbundle ESM, `dist/index.mjs` + `.d.mts`). Zod 保持外部依赖。
-- `packages/db` → `dist/` via `tsdown` (unbundle ESM, `dist/index.mjs` + `.d.mts`) after Prisma `generate` has produced `packages/db/prisma/generated/`; tsdown 将 generated client 编译进 `dist/prisma/generated/`（dist 自包含）。
-- `apps/api` → `dist/` via `tsdown` (`dist/main.mjs`, `dist/app.mjs`, `.d.mts`). Prisma and `@grey-flowers/db` stay external to the bundle.
+- `packages/contracts` — source-only internal TypeScript package (`exports["."] = "./src/index.ts"`, no `tsdown` build or `dist/`). Bundled directly by Vite (`admin`), Nuxt/Nitro (`main`), and `tsdown` (`api`, via `alwaysBundle` while keeping `zod` external).
+- `packages/db` — dev/IDE/`tsc`/`vitest`/`tsx` resolve `./src/index.ts` via the custom export condition `@grey-flowers/source`; production builds `dist/` via `tsdown` (unbundle ESM, `dist/index.mjs` + `.d.mts`) after Prisma `generate` has produced `packages/db/prisma/generated/`, compiling the generated client into `dist/prisma/generated/` (self-contained `dist/`). Production `node dist/main.mjs` omits the custom condition and falls through to `default: "./dist/index.mjs"`.
+- `apps/api` → `dist/` via `tsdown` (`dist/main.mjs`, `dist/app.mjs`; `dts: false` because `exports["."].types` points directly to `./src/app.ts`). `@grey-flowers/contracts` is bundled; Prisma and `@grey-flowers/db` stay external.
 - `apps/main` → `apps/main/.output/` via Nuxt Nitro. No longer depends on `@grey-flowers/db` at runtime.
 - `apps/admin` → `dist/` via Vite; `VITE_API_ORIGIN`/`VITE_MAIN_ORIGIN` are defined by `apps/admin/vite.config.ts` from the root `.env`, not from a separate admin env file.
 
@@ -55,7 +55,7 @@ Server-side deploy logic lives in `scripts/deploy-api.sh` / `scripts/deploy-main
 
 All deploys are gated: each of `.github/workflows/deploy-{api,admin,main}.yml` starts a `gate` job invoking the reusable `.github/workflows/gate.yml` (install → `pnpm fmt:check` → `pnpm lint` → `pnpm typecheck` → `pnpm test`), and only builds when it passes. `.github/workflows/ci.yml` runs the same gate on PRs only.
 
-- **api** (`deploy-api.yml`): builds `@grey-flowers/api` (topological), then `pnpm deploy` (injected workspace deps, no `--legacy`) produces a self-contained bundle — `dist/` + production `node_modules/` + `package.json` — which is scp'd to `API_DEPLOY_PATH` on the server and swapped in by the SSH step before `pm2 startOrReload` with a curl health check.
+- **api** (`deploy-api.yml`): builds `@grey-flowers/api` (topological), then `pnpm deploy` (pnpm 12.2+ natively rewrites workspace symlinks into `file:` entries in the deploy lockfile without `injectWorkspacePackages`) produces a self-contained bundle — `dist/` + production `node_modules/` + `package.json` — which is scp'd to `API_DEPLOY_PATH` on the server and swapped in by the SSH step before `pm2 startOrReload` with a curl health check.
 - **admin** (`deploy-admin.yml`): `vite build` → `rsync --delete` of `apps/admin/dist/` to `ADMIN_DEPLOY_PATH` (static files, served by the VPS web server).
 - **main** (`deploy-main.yml`): Nuxt build → only `apps/main/.output/` is scp'd to `MAIN_DEPLOY_PATH`, then PM2 reloads `grey-flowers`. Runs on `master` pushes touching `apps/main`/`packages/contracts` (or the `article_published` repository dispatch).
 

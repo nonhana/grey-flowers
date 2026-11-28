@@ -32,8 +32,6 @@ jobs:
 
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
-        env:
-          HANA_DATABASE_URL: ${{ secrets.HANA_DATABASE_URL }}
 
       - name: Build workspace (topological)
         run: pnpm build

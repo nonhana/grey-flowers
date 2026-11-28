@@ -44,8 +44,7 @@ Every successful `POST /auth/refresh` rotates the secret; a presented old creden
 
 ## Local synchronization and migrations
 
-- `pnpm prisma:generate` — regenerates the checked-in client after a schema change (also runs on `pnpm install`).
-- After a schema change, run `pnpm install --force` once (not plain `pnpm install`): `pnpm-workspace.yaml` sets `injectWorkspacePackages: true`, so `@grey-flowers/db` is *copied* into `node_modules/.pnpm/...@file+packages+db...` instead of symlinked. Plain `pnpm install` says "Already up to date" and keeps the stale `dist/` snapshot, so `apps/api` runs against a client without the new models (`prisma.x` is undefined at runtime). Rebuild `packages/db/dist` first, then force the reinstall.
+- `pnpm prisma:generate` — regenerates `packages/db/prisma/generated/` after a schema change (also runs on `pnpm install`). Because `@grey-flowers/db` is symlinked and dev/typecheck/test resolve `./src/index.ts` via the `@grey-flowers/source` export condition, schema changes take effect immediately in IDE, `pnpm typecheck`, `pnpm test`, and `pnpm dev:api` without rebuilding `dist/` or running `pnpm install --force`. Production builds compile `packages/db/dist/` topologically via `pnpm -F @grey-flowers/api... run build` (or `pnpm build`).
 - `pnpm prisma:migrate:dev` — create/apply a migration locally against a disposable database (inspected before running).
 - `pnpm prisma:push` — local schema-sync shortcut; does **not** create a migration and is not the shipping path.
 - `pnpm prisma:migrate:deploy` — applies the committed SQL under `packages/db/prisma/migrations/` to the configured db. Production schema work needs an intentional, committed migration with reviewed SQL.
@@ -54,6 +53,6 @@ The article-search migration creates the `pg_trgm` extension plus partial GIN in
 
 ## Environment and safety
 
-Prisma configuration reads `HANA_DATABASE_URL` from the environment (`prisma.config.ts`, always available because every package loads the root `.env`). Use a disposable local database for schema experiments and inspect the target before any schema-mutating command.
+Prisma configuration reads `process.env.HANA_DATABASE_URL ?? ''` (`prisma.config.ts`, loaded from the root `.env` when present). That allows `prisma generate` (and `pnpm install`) to succeed before `.env` is configured, while DB-touching commands (`migrate`, `push`, `seed`) still require a valid `HANA_DATABASE_URL`. Use a disposable local database for schema experiments and inspect the target before any schema-mutating command.
 
 `packages/db` contains no application environment validation, request handling, authorization, query policy, or business mutation logic. Business rules, transactions, and projection-to-DTO maps live in `apps/api` modules. The seed script (`scripts/seed.mts`) is destructive (`deleteMany` then re-seed), covers the 14 seeded models, and exits early unless the target is a local/development database. Friend links and works are not seeded — their rows ship with the `friend_and_work` migration.

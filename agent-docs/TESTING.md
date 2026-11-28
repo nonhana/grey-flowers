@@ -49,7 +49,7 @@ pnpm test && pnpm typecheck && pnpm lint && pnpm build
 - **Admin UI change** — run `pnpm dev:admin`, exercise the flow at desktop and narrow viewport widths, and in both App color modes. The admin is a React 19 + TanStack Router SPA; check the failure and empty states, not just the happy path.
 - **Main UI change** — the site is SSR-rendered; verify both color modes and a narrow viewport, and that unpublished articles stay hidden from public routes except the token-gated preview.
 - **Prisma change** — run `pnpm prisma:generate` before type checking. Do not run `pnpm prisma:push` or `pnpm prisma:migrate:deploy` as a validation shortcut.
-- **Cross-workspace / contract change** — change `packages/contracts`, then `pnpm build` and check that consumers in `apps/api`, `apps/admin`, and `apps/main` all compile against the new DTOs.
+- **Cross-workspace / contract change** — `packages/contracts` exports TypeScript source directly (`./src/index.ts`), so changes are immediately picked up by `apps/api`, `apps/admin`, and `apps/main` without rebuilding `contracts`; run `pnpm typecheck && pnpm test` (and `pnpm build` when verifying production bundles).
 
 ## Runtime regression check for database-backed routes
 

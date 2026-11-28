@@ -2,15 +2,15 @@
 
 ## Workspace shape
 
-Grey Flowers is a pnpm monorepo (`pnpm@11.19.0`, `pnpm-workspace.yaml`, `catalogMode: prefer`). There are five workspace packages + the root operator shell:
+Grey Flowers is a pnpm monorepo (`pnpm@12.6.0`, `pnpm-workspace.yaml`, `catalogMode: prefer`). There are five workspace packages + the root operator shell:
 
-| Package                                          | Identity                                    | Exclusive ownership                                                                     | Build                              |
-| ------------------------------------------------ | ------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------- |
-| `apps/main` (`@grey-flowers/main`)               | Public Nuxt 4 SSR rendering layer           | Pages, layouts, MDC rendering, SEO, static markdown pages                               | Nitro → `apps/main/.output/`       |
-| `apps/api` (`@grey-flowers/api`)                 | Sole business data access & operation entry | Hono routes, auth/authorization, Zod validation, error mapping, use cases, transactions | `tsdown` → `dist/`                 |
-| `apps/admin` (`@grey-flowers/admin`)             | Sole blog operations console                | React UI, article editor, asset/media management                                        | `vite build` → `dist/`             |
-| `packages/contracts` (`@grey-flowers/contracts`) | Cross-process transport contract            | Zod DTOs, error codes, envelope types                                                   | `tsdown` → `dist/`                  |
-| `packages/db` (`@grey-flowers/db`)               | Prisma persistence infrastructure           | Schema, migrations, generated client, `createPrismaClient`                              | `tsdown` → `dist/`（自包含 generated client） |
+| Package                                          | Identity                                    | Exclusive ownership                                                                     | Build                                                             |
+| ------------------------------------------------ | ------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `apps/main` (`@grey-flowers/main`)               | Public Nuxt 4 SSR rendering layer           | Pages, layouts, MDC rendering, SEO, static markdown pages                               | Nitro → `apps/main/.output/`                                      |
+| `apps/api` (`@grey-flowers/api`)                 | Sole business data access & operation entry | Hono routes, auth/authorization, Zod validation, error mapping, use cases, transactions | `tsdown` → `dist/`                                                |
+| `apps/admin` (`@grey-flowers/admin`)             | Sole blog operations console                | React UI, article editor, asset/media management                                        | `vite build` → `dist/`                                            |
+| `packages/contracts` (`@grey-flowers/contracts`) | Cross-process transport contract            | Zod DTOs, error codes, envelope types                                                   | 无独立构建（源码直出 `./src/index.ts`，由各 app 打包）              |
+| `packages/db` (`@grey-flowers/db`)               | Prisma persistence infrastructure           | Schema, migrations, generated client, `createPrismaClient`                              | 开发态条件导出源码；生产 `tsdown` → `dist/`（自包含 generated client） |
 
 The root `package.json` owns orchestration (`pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm fmt`, `pnpm prisma:*`) and deployment workflow config. It has no application runtime dependencies.
 
@@ -44,5 +44,5 @@ Prohibited:
 ## Version and dependency management
 
 - Add shared versions to the root `catalog:` block; per-app catalogs exist for `admin`, `api`, `main`, `db`. Use `catalog:name` in package manifests, never a bare version.
-- Node is pinned to `>=24.18.0 <25.0.0` (root `engines`) and `.node-version`. Pure ESM everywhere (`"type": "module"`).
+- Node is required at `>=24.19.0` (root `engines`; `.node-version` pins the local version). Pure ESM everywhere (`"type": "module"`).
 - `apps/main` is the only package using ESLint (Antfu `@antfu/eslint-config`) and is excluded from `oxfmt` (`.oxfmtrc.json` `ignorePatterns: apps/main/**`). `apps/api`, `apps/admin`, `packages/contracts`, and `packages/db` use `oxlint` + `oxfmt` with the root config.

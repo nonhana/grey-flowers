@@ -9,6 +9,7 @@
     "scripts/**/*.ts",
     "scripts/**/*.mts",
     "prisma/**/*.ts",
-    "prisma/**/*.mts"
+    "prisma/**/*.mts",
+    "prisma.config.ts"
   ]
 }

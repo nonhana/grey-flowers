@@ -2,12 +2,12 @@ import { defineConfig } from 'tsdown';
 
 export default defineConfig({
   clean: true,
-  dts: true,
+  dts: false,
   entry: ['src/app.ts', 'src/main.ts'],
   deps: {
+    alwaysBundle: ['@grey-flowers/contracts'],
     neverBundle: [
       '@aws-sdk/client-s3',
-      '@grey-flowers/contracts',
       '@grey-flowers/db',
       '@prisma/adapter-pg',
       '@prisma/client',
