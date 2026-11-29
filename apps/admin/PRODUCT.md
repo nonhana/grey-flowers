@@ -4,107 +4,40 @@
 
 product
 
-Grey Flowers Admin is the Operate half of the Grey Flowers world. The public
-site (`apps/main`) is a brand surface people come to read; this is the workshop
-behind it, and it is judged by how little it gets in the way.
+Grey Flowers Admin is the personal writing desk and garden studio behind `apps/main`. The public site is a quiet garden people come to read; this is the morning-light desk behind it, judged by how little friction stands between a thought and a published piece.
 
 ## Users
 
-One person: the site owner, acting as sole operator. There is no team, no role
-matrix, no onboarding funnel, no seat to sell. Every screen may assume the
-operator already knows what the site is and what the words mean.
+One person: the site owner, acting as sole author and operator. There is no team, no multi-tenant role matrix, no onboarding funnel, and no vanity dashboard.
 
-She is a developer. She reads Markdown as fluently as prose, expects keyboard
-affordances to exist, and notices when a control lies about its state. She does
-not need to be taught the domain; she needs the domain to stay out of her way.
+She is a developer and writer. She reads Markdown and MDC fluently, expects keyboard shortcuts (`⌘K`, `⌘S`, `⌘+Enter`, `/`) to work cleanly, and trusts the UI only when every state badge tells the exact truth.
 
-She works from whatever device is in reach. At the desk she writes long-form
-with two hands and a wide viewport. On a phone, on a train, between other
-things, she still writes long-form — and also uploads a screenshot, fixes a
-typo, retitles a draft, publishes something that was waiting. Mobile is not a
-degraded view of this product. It is the same product held differently.
+She writes from whatever device is in reach — at a desktop with two hands, or on a phone in transit to capture a quick note, upload a photo, tweak a draft, or publish a finished post. Mobile is a first-class writing surface with thumb-friendly controls, bottom drawers, and a soft-keyboard formatting bar.
 
 ## Product Purpose
 
-Move writing and media from "in my head" to "on the site" with as little
-friction as the medium allows.
+Move writing, fleeting notes, and media from thought to the garden with near-zero friction:
 
-Concretely: draft, edit, and publish articles; keep categories and tags tidy;
-upload and reuse images and audio; recover from the ordinary accidents of
-writing — a lost connection, a second open tab, a version you wish you had
-back.
-
-Success is that the operator stops noticing the tool. She should be able to
-open it cold, do the one thing she came to do, and close it, without reading a
-label twice or hunting for where an action moved to. A session that ends with
-the writing further along than it started is the only metric.
-
-Failure is any moment where she has to think about the software instead of the
-work: a control whose state she cannot read at a glance, a save she cannot
-trust, a layout that breaks when the keyboard opens, an action she has to
-scroll to find.
+- **Personal Desk (`/`)**: open cold and immediately capture a quick activity note (auto-saved locally in IndexedDB, expandable attachments on demand, one-click promote to an article draft), jump straight back into recent drafts, or glance at lightweight pending care pills.
+- **Zero-friction Article Workbench (`/articles/new`, `/articles/$articleId`)**: clicking「写文章」lands straight on a clean sheet of paper with lazy draft creation (leaving untouched creates zero empty drafts). Inline title and description stay cleanly separated from raw Markdown/MDC `Article.content`, with Tiptap v3 WYSIWYG editing, lossless `remark-mdc` round-tripping, live TOC, reading-appearance controls, a collapsible attributes drawer, and an instant source-mode safety net.
+- **Uninterrupted Companion Player**: playing music from the library, an activity, or an embedded article card stays alive across every route, collapsing into a quiet floating pill inside full-bleed writing pages.
+- **Calm Library & Garden Care**: manage music, zero-ref-guarded assets, comments, categories, tags, friends, works, and users in one consistent morning-light material system.
 
 ## Brand Personality
 
-The same person as the public site — reflective, disciplined, gentle — but at
-work rather than in conversation.
+Reflective, calm, luminous, and trustworthy — Campanula「清晨的创作书桌」:
 
-The register shifts from authored to instrumental. Where the public site can
-take its time, the workshop is precise, quiet, and quick. It keeps the garden's
-manners: nothing shouts, nothing hurries her, nothing performs. But it does not
-decorate. A workshop earns its warmth from being well-made and well-kept, not
-from ornament laid on top.
-
-The emotional goal is confidence. She should trust that what it says about
-state is true.
+- **Light-only clarity**: morning-mint ground (`#F5FCF9`) paired with floating paper-white surfaces (`#FFFFFF`) and dark forest/slate inks.
+- **One color, one meaning**: mint for primary actions and published state, peach for local drafts and items awaiting care, amber for conflicts and warnings, red for irreversible deletion.
+- **Concise zh-Hans copy**: direct labels without lecturing, monospace `tabular-nums` for metadata, and busy buttons that preserve width and label.
 
 ## Anti-references
 
-Inherits the public site's four, and adds two of its own:
-
-- Generic AI SaaS landing-page cliches.
-- Neon cyberpunk dev-blog dark mode.
-- Glassmorphism-heavy personal portfolio.
-- Hard-edged enterprise dashboard chrome.
-- **The homogeneous card mush.** Every region wrapped in the same rounded,
-  bordered, softly-shadowed box until nothing has rank and nothing has a
-  material identity.
-- **The dashboard nobody asked for.** Metric tiles, activity charts, and
-  overview cards for a corpus one person can hold in their head.
-
-## Design Principles
-
-- **The task is the content.** Chrome exists to reach the task and report its
-  state. Anything that is neither is cut.
-- **Two materials, never blended.** Console surfaces (navigation, lists,
-  controls, metadata, state) are gridded and precise. Writing and reading
-  surfaces are paper: sans, generous, unruled. Every new component belongs to
-  exactly one of them, and knowing which answers most of its design.
-- **State must be legible without being loud.** Saved, saving, offline,
-  conflicted, unsaved, published, draft — each has one unambiguous reading, in
-  one place, and never depends on color alone.
-- **Mobile is a writing device.** Thumb reach, keyboard-aware layout, safe
-  areas, and full-height writing are requirements, not adaptations.
-- **Familiarity over invention for standard affordances.** Buttons, fields,
-  sheets, and menus behave the way the operator already expects. Character is
-  spent on material and precision, not on reinventing a select.
-- **Destructive actions are reversible or confirmed, never both silent.**
-  Publish, unpublish, delete, restore, and overwrite each state their
-  consequence in the operator's own language before they run.
+- Enterprise dashboards filled with charts and vanity counters for a one-person garden.
+- Pre-creation modal walls or mandatory metadata forms before writing the first sentence.
+- Heavy dark-mode neon themes or glassmorphic clutter.
+- Lossy rich-text editors that rewrite or strip MDC directives.
 
 ## Accessibility & Inclusion
 
-WCAG AA contrast and full keyboard operability across light and dark themes,
-including every dialog, sheet, menu, and the editor's toolbar. Focus is always
-visible and never trapped without an escape.
-
-Touch targets are at least 44px in the primary flows. The interface is usable
-one-handed on a phone, with the keyboard open, at the bottom of the screen.
-
-Motion is functional only — state change, reveal, feedback — bounded to
-150–250ms, and fully answerable to `prefers-reduced-motion`. Content is never
-gated behind an animation.
-
-Copy is zh-Hans. Latin metadata (identifiers, revisions, timestamps, file
-sizes) stays in the monospaced layer so it never competes with the reading
-voice.
+WCAG AA contrast across the pure light palette, full keyboard navigation powered by `@base-ui/react`, visible focus rings on every interactive target, 40–44px primary touch targets, and centralized `prefers-reduced-motion` handling in `src/styles/primitives.css`.

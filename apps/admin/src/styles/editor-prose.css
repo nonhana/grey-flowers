@@ -1,0 +1,275 @@
+/* Tier 3 — 写作台与随手记纸面排版作用域样式（后代规则置于 @layer components，确保 NodeView 内 Tailwind 工具类永远胜出） */
+@utility gf-prose {
+  max-width: var(--paper-width, 760px);
+  font-size: var(--paper-font-size, 16px);
+  line-height: var(--paper-line-height, 1.85);
+  color: var(--color-ink);
+}
+
+@utility gf-prose-compact {
+  max-width: none;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--color-ink);
+}
+
+@layer components {
+  :where(.gf-prose) .tiptap {
+    min-height: 24rem;
+    outline: none;
+  }
+
+  :where(.gf-prose-compact) .tiptap {
+    min-height: 3.5rem;
+    outline: none;
+  }
+
+  :where(.gf-prose, .gf-prose-compact) .tiptap > :first-child {
+    margin-top: 0;
+  }
+
+  :where(.gf-prose, .gf-prose-compact) .tiptap p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--color-ink-subtle);
+    pointer-events: none;
+  }
+
+  :where(.gf-prose) :where(h1):not([data-node-view-wrapper] *) {
+    margin-top: 2.25rem;
+    margin-bottom: 0.9rem;
+    font-size: var(--text-headline);
+    line-height: var(--text-headline--line-height);
+    letter-spacing: var(--text-headline--letter-spacing);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  :where(.gf-prose) :where(h2):not([data-node-view-wrapper] *) {
+    margin-top: 2.1rem;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--color-line);
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  :where(.gf-prose) :where(h3):not([data-node-view-wrapper] *) {
+    margin-top: 1.65rem;
+    margin-bottom: 0.6rem;
+    font-size: var(--text-title-sm);
+    line-height: var(--text-title-sm--line-height);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  :where(.gf-prose) :where(h4, h5, h6):not([data-node-view-wrapper] *) {
+    margin-top: 1.35rem;
+    margin-bottom: 0.5rem;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  :where(.gf-prose, .gf-prose-compact) :where(p):not([data-node-view-wrapper] *) {
+    margin-top: 0;
+    margin-bottom: 1em;
+  }
+
+  :where(.gf-prose-compact) :where(p:last-child):not([data-node-view-wrapper] *) {
+    margin-bottom: 0;
+  }
+
+  :where(.gf-prose, .gf-prose-compact) :where(strong):not([data-node-view-wrapper] *) {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  :where(.gf-prose, .gf-prose-compact) :where(ul, ol):not([data-node-view-wrapper] *) {
+    margin-top: 0;
+    margin-bottom: 1.1em;
+    padding-left: 1.45rem;
+  }
+
+  :where(.gf-prose, .gf-prose-compact) :where(ul):not([data-node-view-wrapper] *) {
+    list-style-type: disc;
+  }
+
+  :where(.gf-prose, .gf-prose-compact) :where(ol):not([data-node-view-wrapper] *) {
+    list-style-type: decimal;
+  }
+
+  :where(.gf-prose, .gf-prose-compact) :where(li):not([data-node-view-wrapper] *) {
+    margin-bottom: 0.35em;
+  }
+
+  :where(.gf-prose, .gf-prose-compact) :where(li > p):not([data-node-view-wrapper] *) {
+    margin-bottom: 0.25em;
+  }
+
+  :where(.gf-prose, .gf-prose-compact) :where(li):not([data-node-view-wrapper] *)::marker {
+    color: var(--color-accent-text);
+  }
+
+  :where(.gf-prose, .gf-prose-compact) :where(a):not([data-node-view-wrapper] *) {
+    color: var(--color-accent-text);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent-line);
+    text-underline-offset: 4px;
+    transition:
+      color var(--cp-dur-feedback) var(--cp-ease-out-soft),
+      text-decoration-color var(--cp-dur-feedback) var(--cp-ease-out-soft);
+  }
+
+  :where(.gf-prose, .gf-prose-compact) :where(a):not([data-node-view-wrapper] *):hover {
+    color: var(--color-accent-solid-hover);
+    text-decoration-color: var(--color-accent-text);
+  }
+
+  :where(.gf-prose, .gf-prose-compact) :where(:not(pre) > code):not([data-node-view-wrapper] *) {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    font-weight: 500;
+    background-color: var(--color-accent-wash);
+    color: var(--color-accent-solid-hover);
+    padding: 0.12rem 0.4rem;
+    border-radius: var(--radius-badge);
+    overflow-wrap: anywhere;
+  }
+
+  :where(.gf-prose, .gf-prose-compact) :where(blockquote):not([data-node-view-wrapper] *) {
+    margin: 1.25rem 0;
+    padding: 0.75rem 1.1rem;
+    border-left: 3px solid var(--color-accent-focus);
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    background-color: var(--color-ground);
+    color: var(--color-ink-secondary);
+  }
+
+  :where(.gf-prose, .gf-prose-compact)
+    :where(blockquote p:last-child):not([data-node-view-wrapper] *) {
+    margin-bottom: 0;
+  }
+
+  :where(.gf-prose) :where(hr):not([data-node-view-wrapper] *) {
+    margin: 2rem 0;
+    border: 0;
+    border-top: 1px solid var(--color-line);
+  }
+
+  :where(.gf-prose, .gf-prose-compact) :where(pre):not([data-node-view-wrapper] *) {
+    margin: 1.25rem 0;
+    padding: 0.95rem 1.15rem;
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    background-color: var(--color-surface-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    line-height: 1.7;
+    color: var(--color-ink);
+  }
+
+  :where(.gf-prose, .gf-prose-compact) :where(pre code):not([data-node-view-wrapper] *) {
+    font-family: inherit;
+    font-size: inherit;
+    background: transparent;
+    padding: 0;
+    color: inherit;
+  }
+
+  /* Campanula 浅色语法高亮（仅使用语义 Token，不硬编码色值） */
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-comment,
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-quote {
+    color: var(--color-ink-subtle);
+    font-style: italic;
+  }
+
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-keyword,
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-selector-tag,
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-subst {
+    color: var(--color-accent-solid);
+    font-weight: 500;
+  }
+
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-string,
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-doctag,
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-regexp {
+    color: var(--color-accent-text);
+  }
+
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-number,
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-literal,
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-variable,
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-template-variable {
+    color: var(--color-local-ink);
+  }
+
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-title,
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-section,
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-selector-id,
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-type,
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-built_in {
+    color: var(--color-warn-ink);
+  }
+
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-deletion {
+    color: var(--color-danger-ink);
+    background-color: var(--color-danger-wash);
+  }
+
+  :where(.gf-prose, .gf-prose-compact) pre .hljs-addition {
+    color: var(--color-accent-solid);
+    background-color: var(--color-accent-wash);
+  }
+
+  :where(.gf-prose) :where(table):not([data-node-view-wrapper] *) {
+    width: 100%;
+    margin: 1.25rem 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    overflow: hidden;
+    background-color: var(--color-surface);
+    font-size: var(--text-label);
+    line-height: 1.6;
+  }
+
+  :where(.gf-prose) :where(th, td):not([data-node-view-wrapper] *) {
+    padding: 0.65rem 0.9rem;
+    text-align: left;
+    vertical-align: top;
+    border-right: 1px solid var(--color-line-subtle);
+  }
+
+  :where(.gf-prose) :where(th:last-child, td:last-child):not([data-node-view-wrapper] *) {
+    border-right: 0;
+  }
+
+  :where(.gf-prose) :where(th):not([data-node-view-wrapper] *) {
+    background-color: var(--color-surface-subtle);
+    font-weight: 600;
+    font-size: var(--text-caption);
+    color: var(--color-ink-secondary);
+  }
+
+  :where(.gf-prose) :where(tbody tr td, tr + tr td, tr + tr th):not([data-node-view-wrapper] *) {
+    border-top: 1px solid var(--color-line);
+  }
+
+  :where(.gf-prose) :where(td > p, th > p):not([data-node-view-wrapper] *) {
+    margin-bottom: 0;
+  }
+
+  :where(.gf-prose, .gf-prose-compact) .ProseMirror-selectednode {
+    outline: 2px solid var(--color-accent-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-control);
+  }
+}

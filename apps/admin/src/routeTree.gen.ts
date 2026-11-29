@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ArticlesRouteImport } from './routes/articles'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as CommentsRouteImport } from './routes/comments'
 import { Route as TagsRouteImport } from './routes/tags'
@@ -31,6 +32,11 @@ import { Route as ActivitiesActivityIdEditRouteImport } from './routes/activitie
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArticlesRoute = ArticlesRouteImport.update({
+  id: '/articles',
+  path: '/articles',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriesRoute = CategoriesRouteImport.update({
@@ -64,19 +70,19 @@ const ActivitiesNewRoute = ActivitiesNewRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const ArticlesIndexRoute = ArticlesIndexRouteImport.update({
-  id: '/articles/',
-  path: '/articles/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => ArticlesRoute,
 } as any)
 const ArticlesArticleIdRoute = ArticlesArticleIdRouteImport.update({
-  id: '/articles/$articleId',
-  path: '/articles/$articleId',
-  getParentRoute: () => rootRouteImport,
+  id: '/$articleId',
+  path: '/$articleId',
+  getParentRoute: () => ArticlesRoute,
 } as any)
 const ArticlesNewRoute = ArticlesNewRouteImport.update({
-  id: '/articles/new',
-  path: '/articles/new',
-  getParentRoute: () => rootRouteImport,
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => ArticlesRoute,
 } as any)
 const AssetsIndexRoute = AssetsIndexRouteImport.update({
   id: '/assets/',
@@ -122,6 +128,7 @@ const ActivitiesActivityIdEditRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/articles': typeof ArticlesRouteWithChildren
   '/categories': typeof CategoriesRoute
   '/comments': typeof CommentsRoute
   '/tags': typeof TagsRoute
@@ -163,6 +170,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/articles': typeof ArticlesRouteWithChildren
   '/categories': typeof CategoriesRoute
   '/comments': typeof CommentsRoute
   '/tags': typeof TagsRoute
@@ -185,6 +193,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/articles'
     | '/categories'
     | '/comments'
     | '/tags'
@@ -225,6 +234,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/articles'
     | '/categories'
     | '/comments'
     | '/tags'
@@ -246,18 +256,16 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ArticlesRoute: typeof ArticlesRouteWithChildren
   CategoriesRoute: typeof CategoriesRoute
   CommentsRoute: typeof CommentsRoute
   TagsRoute: typeof TagsRoute
   UsersRoute: typeof UsersRoute
   ActivitiesNewRoute: typeof ActivitiesNewRoute
-  ArticlesArticleIdRoute: typeof ArticlesArticleIdRoute
-  ArticlesNewRoute: typeof ArticlesNewRoute
   AssetsAssetIdRoute: typeof AssetsAssetIdRoute
   MusicMusicIdRoute: typeof MusicMusicIdRoute
   MusicUploadRoute: typeof MusicUploadRoute
   ActivitiesIndexRoute: typeof ActivitiesIndexRoute
-  ArticlesIndexRoute: typeof ArticlesIndexRoute
   AssetsIndexRoute: typeof AssetsIndexRoute
   FriendsIndexRoute: typeof FriendsIndexRoute
   MusicIndexRoute: typeof MusicIndexRoute
@@ -272,6 +280,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/articles': {
+      id: '/articles'
+      path: '/articles'
+      fullPath: '/articles'
+      preLoaderRoute: typeof ArticlesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categories': {
@@ -318,24 +333,24 @@ declare module '@tanstack/react-router' {
     }
     '/articles/': {
       id: '/articles/'
-      path: '/articles'
+      path: '/'
       fullPath: '/articles/'
       preLoaderRoute: typeof ArticlesIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ArticlesRoute
     }
     '/articles/$articleId': {
       id: '/articles/$articleId'
-      path: '/articles/$articleId'
+      path: '/$articleId'
       fullPath: '/articles/$articleId'
       preLoaderRoute: typeof ArticlesArticleIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ArticlesRoute
     }
     '/articles/new': {
       id: '/articles/new'
-      path: '/articles/new'
+      path: '/new'
       fullPath: '/articles/new'
       preLoaderRoute: typeof ArticlesNewRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ArticlesRoute
     }
     '/assets/': {
       id: '/assets/'
@@ -396,20 +411,34 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ArticlesRouteChildren {
+  ArticlesArticleIdRoute: typeof ArticlesArticleIdRoute
+  ArticlesNewRoute: typeof ArticlesNewRoute
+  ArticlesIndexRoute: typeof ArticlesIndexRoute
+}
+
+const ArticlesRouteChildren: ArticlesRouteChildren = {
+  ArticlesArticleIdRoute: ArticlesArticleIdRoute,
+  ArticlesNewRoute: ArticlesNewRoute,
+  ArticlesIndexRoute: ArticlesIndexRoute,
+}
+
+const ArticlesRouteWithChildren = ArticlesRoute._addFileChildren(
+  ArticlesRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ArticlesRoute: ArticlesRouteWithChildren,
   CategoriesRoute: CategoriesRoute,
   CommentsRoute: CommentsRoute,
   TagsRoute: TagsRoute,
   UsersRoute: UsersRoute,
   ActivitiesNewRoute: ActivitiesNewRoute,
-  ArticlesArticleIdRoute: ArticlesArticleIdRoute,
-  ArticlesNewRoute: ArticlesNewRoute,
   AssetsAssetIdRoute: AssetsAssetIdRoute,
   MusicMusicIdRoute: MusicMusicIdRoute,
   MusicUploadRoute: MusicUploadRoute,
   ActivitiesIndexRoute: ActivitiesIndexRoute,
-  ArticlesIndexRoute: ArticlesIndexRoute,
   AssetsIndexRoute: AssetsIndexRoute,
   FriendsIndexRoute: FriendsIndexRoute,
   MusicIndexRoute: MusicIndexRoute,

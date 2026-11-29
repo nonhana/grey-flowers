@@ -9,10 +9,11 @@ import { defineConfig, loadEnv } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 import { flattenJsxAttrWhitespace } from './vite/flatten-jsx-attr-whitespace.ts';
-import { themeInitScript } from './vite/theme-script-plugin.ts';
 
 const JSX_FILE_RE = /\.[jt]sx$/;
 const LEADING_SLASH_RE = /^\//;
+// 仅预缓存拉丁与等宽核心字体；noto-sans-sc 约 100+ unicode-range 分片走运行时 CacheFirst
+const CORE_FONT_RE = /^assets\/(?:noto-sans-latin|jetbrains-mono-latin)-.+\.woff2$/;
 
 const PWA_ICONS = new Set([
   'favicon.ico',
@@ -53,7 +54,6 @@ export default defineConfig(({ mode }) => {
         routeFileIgnorePattern: 'router\\.ts$',
       }),
       react(),
-      themeInitScript(),
       tailwindcss(),
       babel({
         include: JSX_FILE_RE,
@@ -73,13 +73,13 @@ export default defineConfig(({ mode }) => {
         manifest: {
           name: 'Grey Flowers Admin',
           short_name: 'Grey Admin',
-          description: 'Grey Flowers 运营工作台',
+          description: 'Grey Flowers 个人创作书桌与内容工作台',
           lang: 'zh-CN',
           display: 'standalone',
           start_url: '/',
           scope: '/',
-          theme_color: '#175A96',
-          background_color: '#EDF1F4',
+          theme_color: '#F5FCF9',
+          background_color: '#F5FCF9',
         },
         workbox: {
           navigateFallback: '/index.html',
@@ -101,7 +101,7 @@ export default defineConfig(({ mode }) => {
                 if (keep.has(entry.url) || PWA_ICONS.has(entry.url)) return true;
                 if (entry.url.startsWith('assets/workbox-window.') && entry.url.endsWith('.js'))
                   return true;
-                return entry.url.endsWith('.woff2');
+                return CORE_FONT_RE.test(entry.url);
               });
               return { manifest };
             },
@@ -118,6 +118,21 @@ export default defineConfig(({ mode }) => {
                 expiration: {
                   maxEntries: 80,
                   maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              urlPattern: ({ url, request }) =>
+                url.origin === self.location.origin &&
+                (request.destination === 'font' || url.pathname.endsWith('.woff2')) &&
+                url.pathname.startsWith('/assets/'),
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'grey-flowers-fonts',
+                expiration: {
+                  maxEntries: 160,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
                 },
                 cacheableResponse: { statuses: [0, 200] },
               },

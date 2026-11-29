@@ -10,7 +10,7 @@ const pwa = vi.hoisted(() => ({
   updateServiceWorker: vi.fn<(reloadPage?: boolean) => Promise<void>>(),
 }));
 
-const sonner = vi.hoisted(() => {
+const toastModule = vi.hoisted(() => {
   const toast = Object.assign(vi.fn<(...args: Array<unknown>) => void>(), {
     success: vi.fn<(...args: Array<unknown>) => void>(),
   });
@@ -21,7 +21,7 @@ vi.mock('react', () => ({
   useEffect: (effect: () => void) => effect(),
 }));
 
-vi.mock('sonner', () => sonner);
+vi.mock('@/lib/toast', () => toastModule);
 
 vi.mock('virtual:pwa-register/react', () => ({
   useRegisterSW: () => ({
@@ -41,8 +41,8 @@ describe('PwaBridge', () => {
   it('只有 Hook 报告等待中的新版本时才显示刷新提示', () => {
     PwaBridge();
 
-    expect(sonner.toast).not.toHaveBeenCalled();
-    expect(sonner.toast.success).not.toHaveBeenCalled();
+    expect(toastModule.toast).not.toHaveBeenCalled();
+    expect(toastModule.toast.success).not.toHaveBeenCalled();
   });
 
   it('Hook 报告离线就绪时显示离线提示', () => {
@@ -50,7 +50,7 @@ describe('PwaBridge', () => {
 
     PwaBridge();
 
-    expect(sonner.toast.success).toHaveBeenCalledWith('已可离线使用');
+    expect(toastModule.toast.success).toHaveBeenCalledWith('已可离线使用');
   });
 
   it('Hook 报告等待中的新版本时显示刷新提示', () => {
@@ -58,7 +58,7 @@ describe('PwaBridge', () => {
 
     PwaBridge();
 
-    expect(sonner.toast).toHaveBeenCalledOnce();
-    expect(sonner.toast).toHaveBeenCalledWith('新版本可用', expect.anything());
+    expect(toastModule.toast).toHaveBeenCalledOnce();
+    expect(toastModule.toast).toHaveBeenCalledWith('新版本可用', expect.anything());
   });
 });

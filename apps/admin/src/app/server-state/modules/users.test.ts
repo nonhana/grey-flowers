@@ -26,7 +26,7 @@ describe('invalidateUsersAfterMutation', () => {
     queryClient.clear();
   });
 
-  it('命中 users、comments 与 overview counts/trends', async () => {
+  it('命中 users、comments 与 overview 计数', async () => {
     const listQuery = { page: 1, pageSize: 20 };
     queryClient.setQueryData(usersKeys.list(listQuery), []);
     queryClient.setQueryData(usersKeys.detail(3, 1, 10), {});

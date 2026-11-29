@@ -1,70 +1,29 @@
-import { cn } from 'cn';
-import type { LucideIcon } from 'lucide-react';
-import {
-  Disc3,
-  Loader2,
-  Pause,
-  Play,
-  Repeat,
-  Repeat1,
-  Shuffle,
-  SkipBack,
-  SkipForward,
-  Volume1,
-  Volume2,
-  VolumeX,
-  X,
-} from 'lucide-react';
+import { Disc3, Loader2, Pause, Play, SkipBack, SkipForward, X } from 'lucide-react';
 
-import type { LoopMode } from '@/store/player';
+import { cn } from '@/lib/tv';
 import { usePlayerStore } from '@/store/player';
-import { Button, IconButton } from '@/ui/button';
 import { AssetImage } from '@/ui/image';
-import { BottomSheet } from '@/ui/overlay';
+import { Button, IconButton } from '@/ui/primitives/button';
+import { AppDialog } from '@/ui/primitives/dialog';
 
 import { SeekRow } from './seek-row';
+import { LOOP_ICON, LOOP_LABEL, selectHasNext, selectHasPrev, VolumeIcon } from './shared';
 import { TrackSlider } from './track-slider';
 
-const LOOP_LABEL: Record<LoopMode, string> = {
-  off: '顺序播放',
-  all: '列表循环',
-  one: '单曲循环',
-  shuffle: '随机播放',
-};
-
-const LOOP_ICON: Record<LoopMode, LucideIcon> = {
-  off: Repeat,
-  all: Repeat,
-  one: Repeat1,
-  shuffle: Shuffle,
-};
-
-const VolumeIcon = ({ muted, volume }: { muted: boolean; volume: number }) => {
-  if (muted || volume === 0) return <VolumeX aria-hidden />;
-  return volume < 0.7 ? <Volume1 aria-hidden /> : <Volume2 aria-hidden />;
-};
-
 export const NowPlayingSheet = ({
-  isOpen,
   onOpenChange,
+  open,
 }: {
-  isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  open: boolean;
 }) => {
   const track = usePlayerStore((s) => s.currentTrack);
   const status = usePlayerStore((s) => s.status);
   const loopMode = usePlayerStore((s) => s.loopMode);
   const muted = usePlayerStore((s) => s.muted);
   const volume = usePlayerStore((s) => s.volume);
-  const hasPrev = usePlayerStore(
-    (s) =>
-      s.playlist.length > 0 &&
-      (s.loopMode !== 'shuffle' || s.shuffleHistory.length > 0 || s.currentTime > 3),
-  );
-  const hasNext = usePlayerStore(
-    (s) =>
-      s.playlist.length > 0 && (s.loopMode !== 'off' || s.currentIndex < s.playlist.length - 1),
-  );
+  const hasPrev = usePlayerStore(selectHasPrev);
+  const hasNext = usePlayerStore(selectHasNext);
   const prev = usePlayerStore((s) => s.prev);
   const toggle = usePlayerStore((s) => s.toggle);
   const next = usePlayerStore((s) => s.next);
@@ -78,69 +37,82 @@ export const NowPlayingSheet = ({
   const isLoading = status === 'loading';
 
   return (
-    <BottomSheet isOpen={isOpen} onOpenChange={onOpenChange} title="正在播放">
+    <AppDialog onOpenChange={onOpenChange} open={open} size="form" title="正在播放">
       {track ? (
-        <div className="grid gap-6 px-5 pt-2 pb-6">
+        <div className="mx-auto grid max-w-96 gap-6 py-2">
           <div
             className="
-              mx-auto grid aspect-square w-full max-w-80 place-items-center overflow-hidden
-              rounded-panel bg-well
+              mx-auto grid aspect-square w-full max-w-72 place-items-center overflow-hidden
+              rounded-panel bg-surface-muted shadow-ambient
             "
           >
             {track.cover ? (
               <AssetImage alt="" className="size-full object-cover" src={track.cover} />
             ) : (
-              <Disc3 aria-hidden className="size-12 text-ink-dim" />
+              <Disc3 aria-hidden className="size-12 text-ink-subtle" />
             )}
           </div>
 
           <div className="grid gap-1 text-center">
-            <p className="truncate text-lg font-bold text-ink-strong">{track.title}</p>
-            <p className="truncate text-base text-ink-dim">
+            <p className="truncate text-title font-semibold text-ink">{track.title}</p>
+            <p className="truncate text-body text-ink-muted">
               {[track.artist, track.album].filter(Boolean).join(' · ') || '未知艺术家'}
             </p>
           </div>
 
           <SeekRow layout="stack" />
 
-          <div className="flex items-center justify-center gap-3">
-            <IconButton label="上一首" isDisabled={!hasPrev} onPress={prev}>
+          <div className="flex items-center justify-center gap-4">
+            <IconButton disabled={!hasPrev} label="上一首" onClick={prev} size="md" tone="ghost">
               <SkipBack aria-hidden />
             </IconButton>
-            <IconButton label={isPlaying ? '暂停' : '播放'} onPress={toggle} tone="solid">
+            <IconButton
+              label={isPlaying ? '暂停' : '播放'}
+              onClick={toggle}
+              size="lg"
+              tone="primary"
+            >
               {isLoading ? (
-                <Loader2 aria-hidden className="animate-spin" />
+                <Loader2 aria-hidden className="spin-loop" />
               ) : isPlaying ? (
                 <Pause aria-hidden />
               ) : (
                 <Play aria-hidden />
               )}
             </IconButton>
-            <IconButton label="下一首" isDisabled={!hasNext} onPress={next}>
+            <IconButton disabled={!hasNext} label="下一首" onClick={next} size="md" tone="ghost">
               <SkipForward aria-hidden />
             </IconButton>
           </div>
 
           <div
             className="
-              flex items-center justify-center gap-3 rounded-control border border-rule p-2
+              flex items-center justify-center gap-3 rounded-panel border border-line-subtle
+              bg-surface-subtle px-3 py-2
             "
           >
-            <IconButton label={muted ? '取消静音' : '静音'} onPress={toggleMute} size="sm">
+            <IconButton
+              label={muted ? '取消静音' : '静音'}
+              onClick={toggleMute}
+              size="sm"
+              tone="ghost"
+            >
               <VolumeIcon muted={muted} volume={volume} />
             </IconButton>
             <TrackSlider
-              className="max-w-40 flex-1"
+              className="max-w-44 flex-1"
               label="音量"
               maxValue={1}
               onChange={setVolume}
+              step={0.02}
               value={muted ? 0 : volume}
             />
             <IconButton
-              className={cn(loopMode !== 'off' && 'text-accent-text')}
+              className={cn(loopMode !== 'off' && 'bg-accent-wash text-accent-solid')}
               label={LOOP_LABEL[loopMode]}
-              onPress={cycleLoopMode}
+              onClick={cycleLoopMode}
               size="sm"
+              tone="ghost"
             >
               <LoopIcon aria-hidden />
             </IconButton>
@@ -149,16 +121,16 @@ export const NowPlayingSheet = ({
           <Button
             className="w-full"
             icon={<X aria-hidden />}
-            onPress={() => {
+            onClick={() => {
               onOpenChange(false);
               stop();
             }}
-            tone="quiet"
+            tone="outline"
           >
             停止播放
           </Button>
         </div>
       ) : null}
-    </BottomSheet>
+    </AppDialog>
   );
 };

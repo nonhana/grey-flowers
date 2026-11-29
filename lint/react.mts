@@ -25,25 +25,40 @@ const BETTER_TAILWIND_RULES: DummyRuleMap = {
   'better-tailwindcss/no-conflicting-classes': 'error',
   'better-tailwindcss/no-deprecated-classes': 'warn',
   'better-tailwindcss/no-duplicate-classes': 'warn',
+  'better-tailwindcss/no-restricted-classes': [
+    'error',
+    {
+      restrict: [
+        {
+          message:
+            '禁止 arbitrary 色值，请使用 Campanula 语义色 Token（bg-ground / bg-surface / text-ink / bg-accent-wash 等）',
+          pattern:
+            '^(?:.*:)?(?:bg|text|border|ring|outline|fill|stroke|accent|caret|decoration|divide|from|via|to)-\\[(?:#|rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|color\\()',
+        },
+        {
+          message: '禁止 arbitrary 字号/圆角/阴影/动效值，请使用 Campanula 语义 Token',
+          pattern: '^(?:.*:)?(?:text|rounded|shadow|duration|delay|ease)-\\[',
+        },
+        {
+          message:
+            '禁止数字 duration-/delay-，请使用语义动效时长类（duration-feedback / duration-state / duration-panel / duration-move-* 等）',
+          pattern: '^(?:.*:)?(?:duration|delay)-\\d+$',
+        },
+        {
+          message:
+            '禁止在组件内写 motion-reduce:/motion-safe:，降级统一由 src/styles/primitives.css 接管',
+          pattern: '(?:^|:)motion-(?:reduce|safe):',
+        },
+      ],
+    },
+  ],
   'better-tailwindcss/no-unknown-classes': 'error',
   'better-tailwindcss/no-unnecessary-whitespace': 'warn',
 };
 
-const REACT_RULES: DummyRuleMap = {
-  // React 19 使用 automatic react-jsx 运行时，无需手动引入 React
-  'react/react-in-jsx-scope': 'off',
+const REACT_HOOK_AND_COMPILER_RULES: DummyRuleMap = {
   'react/exhaustive-deps': 'warn',
-  'react/iframe-missing-sandbox': 'error',
-  'react/jsx-key': 'error',
-  'react/jsx-no-target-blank': 'error',
-  'react/jsx-no-useless-fragment': ['error', { allowExpressions: true }],
-  'react/no-array-index-key': 'warn',
-  'react/no-danger-with-children': 'error',
-  'react/no-direct-mutation-state': 'error',
-  'react/no-find-dom-node': 'error',
-  'react/no-render-return-value': 'error',
-  'react/no-unsafe': 'warn',
-  'react/no-unstable-nested-components': 'error',
+  'react/rules-of-hooks': 'error',
   // ---------- React Compiler ---------- //
   'react/capitalized-calls': 'warn',
   'react/error-boundaries': 'warn',
@@ -67,7 +82,22 @@ const REACT_RULES: DummyRuleMap = {
   'react/unsupported-syntax': 'warn',
   'react/use-memo': 'warn',
   'react/void-use-memo': 'warn',
-  'react/rules-of-hooks': 'error',
+};
+
+const REACT_JSX_RULES: DummyRuleMap = {
+  // React 19 使用 automatic react-jsx 运行时，无需手动引入 React
+  'react/react-in-jsx-scope': 'off',
+  'react/iframe-missing-sandbox': 'error',
+  'react/jsx-key': 'error',
+  'react/jsx-no-target-blank': 'error',
+  'react/jsx-no-useless-fragment': ['error', { allowExpressions: true }],
+  'react/no-array-index-key': 'warn',
+  'react/no-danger-with-children': 'error',
+  'react/no-direct-mutation-state': 'error',
+  'react/no-find-dom-node': 'error',
+  'react/no-render-return-value': 'error',
+  'react/no-unsafe': 'warn',
+  'react/no-unstable-nested-components': 'error',
   'react/self-closing-comp': ['error', { component: true, html: true }],
 };
 
@@ -95,6 +125,10 @@ export const REACT_OVERRIDES: Array<OxlintOverride> = [
   {
     files: ['apps/admin/src/**/*.{ts,tsx}'],
     env: { browser: true },
+    plugins: ['react'],
+    rules: {
+      ...REACT_HOOK_AND_COMPILER_RULES,
+    },
   },
   {
     files: ['apps/admin/**/*.tsx'],
@@ -102,7 +136,7 @@ export const REACT_OVERRIDES: Array<OxlintOverride> = [
     plugins: ['react', 'jsx-a11y'],
     rules: {
       ...BETTER_TAILWIND_RULES,
-      ...REACT_RULES,
+      ...REACT_JSX_RULES,
       ...JSX_A11Y_RULES,
     },
   },

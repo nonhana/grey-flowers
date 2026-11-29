@@ -1,46 +1,63 @@
 import { Link } from '@tanstack/react-router';
-import { FolderTree, Images, MessagesSquare, Music2, Tags, Users } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 
-import { BottomSheet } from '@/ui/overlay';
+import { useAuth } from '@/store/auth';
+import { Button } from '@/ui/primitives/button';
+import { AppDrawer } from '@/ui/primitives/drawer';
 
-import { AccountBlock, navRowClass } from './console-rail';
+import { ApiDelayControl } from './api-delay-control';
+import { NAV_SECTIONS, navRowClass } from './console-rail';
 
 export interface MoreSheetProps {
-  isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  open: boolean;
 }
 
-/** 移动端「更多」侧拉面板：BottomSheet 链路由 ConsoleShell 首次打开时懒加载 */
-export const MoreSheet = ({ isOpen, onOpenChange }: MoreSheetProps) => (
-  <BottomSheet isOpen={isOpen} onOpenChange={onOpenChange} title="更多">
-    <div className="grid gap-1 px-4 pt-1 pb-4">
-      <Link className={navRowClass} onClick={() => onOpenChange(false)} to="/assets">
-        <Images aria-hidden />
-        资产
-      </Link>
-      <Link className={navRowClass} onClick={() => onOpenChange(false)} to="/music">
-        <Music2 aria-hidden />
-        音乐库
-      </Link>
-      <Link className={navRowClass} onClick={() => onOpenChange(false)} to="/categories">
-        <FolderTree aria-hidden />
-        分类
-      </Link>
-      <Link className={navRowClass} onClick={() => onOpenChange(false)} to="/comments">
-        <MessagesSquare aria-hidden />
-        评论
-      </Link>
-      <Link className={navRowClass} onClick={() => onOpenChange(false)} to="/users">
-        <Users aria-hidden />
-        用户
-      </Link>
-      <Link className={navRowClass} onClick={() => onOpenChange(false)} to="/tags">
-        <Tags aria-hidden />
-        标签
-      </Link>
-      <div className="mt-3 border-t border-rule pt-3">
-        <AccountBlock layout="sheet" />
+const SECONDARY_SECTIONS = NAV_SECTIONS.slice(1);
+
+/** 移动端「更多」抽屉：补齐素材与互动、花园整理全部 8 个次级页面及账号退出 */
+export const MoreSheet = ({ onOpenChange, open }: MoreSheetProps) => {
+  const { isSigningOut, signOut, state } = useAuth();
+  const username = state.status === 'authenticated' ? state.principal.username : '';
+
+  return (
+    <AppDrawer onOpenChange={onOpenChange} open={open} side="bottom" title="更多页面">
+      <div className="grid gap-5">
+        {SECONDARY_SECTIONS.map((section) => (
+          <div className="grid gap-1" key={section.title}>
+            <p className="px-3 text-micro font-medium text-ink-subtle">{section.title}</p>
+            <div className="grid grid-cols-2 gap-1">
+              {section.items.map((item) => (
+                <Link
+                  className={navRowClass}
+                  key={item.path}
+                  onClick={() => onOpenChange(false)}
+                  to={item.path}
+                >
+                  <item.icon aria-hidden />
+                  <span className="truncate">{item.label}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        <div className="flex items-center justify-between gap-3 border-t border-line-subtle pt-4">
+          <span className="min-w-0 truncate font-mono text-caption text-ink-muted">{username}</span>
+          <div className="flex shrink-0 items-center gap-2">
+            {import.meta.env.DEV ? <ApiDelayControl /> : null}
+            <Button
+              busy={isSigningOut}
+              icon={<LogOut aria-hidden />}
+              onClick={() => void signOut()}
+              size="sm"
+              tone="outline"
+            >
+              退出登录
+            </Button>
+          </div>
+        </div>
       </div>
-    </div>
-  </BottomSheet>
-);
+    </AppDrawer>
+  );
+};

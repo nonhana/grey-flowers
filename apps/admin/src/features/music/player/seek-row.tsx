@@ -1,49 +1,74 @@
-import { cn } from 'cn';
 import { useShallow } from 'zustand/react/shallow';
 
 import { formatDuration } from '@/lib/format';
+import { cn } from '@/lib/tv';
 import { usePlayerStore } from '@/store/player';
 
 import { TrackSlider } from './track-slider';
 
-/** 播放进度区独占 currentTime/duration 订阅，把 timeupdate 每秒 4~10 次的高频重渲染隔离在自身，桌面播放条与移动端「正在播放」面板不再随之重渲染 */
+/** 高频 timeupdate 订阅隔离在进度子组件内，避免整条播放器随之重渲染 */
+export const TimeReadout = ({ className }: { className?: string }) => {
+  const { currentTime, duration } = usePlayerStore(
+    useShallow((s) => ({ currentTime: s.currentTime, duration: s.duration })),
+  );
+  const value = Math.min(currentTime, duration);
+
+  return (
+    <span className={cn('font-mono text-caption text-ink-subtle tabular-nums', className)}>
+      {formatDuration(value)} / {formatDuration(duration)}
+    </span>
+  );
+};
+
+export const MiniProgressLine = () => {
+  const { currentTime, duration } = usePlayerStore(
+    useShallow((s) => ({ currentTime: s.currentTime, duration: s.duration })),
+  );
+  const ratio = duration > 0 ? Math.min(1, Math.max(0, currentTime / duration)) : 0;
+
+  return (
+    <div aria-hidden className="h-0.5 w-full overflow-hidden bg-line-subtle">
+      <div
+        className="h-full bg-accent-focus transition-[width] duration-move-feedback ease-out-soft"
+        style={{ width: `${ratio * 100}%` }}
+      />
+    </div>
+  );
+};
+
 export const SeekRow = ({
   className,
-  layout = 'row',
+  layout = 'stack',
 }: {
   className?: string;
-  layout?: 'row' | 'stack';
+  layout?: 'edge' | 'stack';
 }) => {
-  const { t, d } = usePlayerStore(useShallow((s) => ({ t: s.currentTime, d: s.duration })));
+  const { currentTime, duration } = usePlayerStore(
+    useShallow((s) => ({ currentTime: s.currentTime, duration: s.duration })),
+  );
   const seek = usePlayerStore((s) => s.seek);
-  const value = Math.min(t, d);
-  const current = formatDuration(value);
-  const total = formatDuration(d);
+  const value = Math.min(currentTime, duration);
 
-  if (layout === 'row') {
+  if (layout === 'edge') {
     return (
-      <span className={cn('min-w-0 flex-1 items-center gap-2', className)}>
-        <span className="w-10 shrink-0 text-right font-mono text-2xs text-ink-dim tabular-nums">
-          {current}
-        </span>
+      <div className={cn('absolute inset-x-0 -top-2 z-10', className)}>
         <TrackSlider
-          className="flex-1"
           label="播放进度"
-          maxValue={d}
+          maxValue={duration}
           onChange={seek}
           value={value}
+          variant="progress"
         />
-        <span className="w-10 shrink-0 font-mono text-2xs text-ink-dim tabular-nums">{total}</span>
-      </span>
+      </div>
     );
   }
 
   return (
-    <div className={cn('grid gap-2', className)}>
-      <TrackSlider label="播放进度" maxValue={d} onChange={seek} value={value} />
-      <div className="flex justify-between font-mono text-2xs text-ink-dim tabular-nums">
-        <span>{current}</span>
-        <span>{total}</span>
+    <div className={cn('grid gap-1', className)}>
+      <TrackSlider label="播放进度" maxValue={duration} onChange={seek} value={value} />
+      <div className="flex justify-between font-mono text-caption text-ink-subtle tabular-nums">
+        <span>{formatDuration(value)}</span>
+        <span>{formatDuration(duration)}</span>
       </div>
     </div>
   );

@@ -2,10 +2,9 @@ import type { UserAdminSummary } from '@grey-flowers/contracts';
 import { ExternalLink, Pencil, Trash2, UserRound } from 'lucide-react';
 
 import { formatDateTime } from '@/lib/format';
-import { IconButton } from '@/ui/button';
-import { Skeleton } from '@/ui/feedback';
 import { AssetImage } from '@/ui/image';
-import { MetaLine } from '@/ui/surface';
+import { IconButton } from '@/ui/primitives/button';
+import { Badge, Bone, MetaLine } from '@/ui/primitives/surface';
 
 export const UserCard = ({
   actions,
@@ -18,43 +17,46 @@ export const UserCard = ({
   };
   user: UserAdminSummary;
 }) => (
-  <article className="grid gap-3 rounded-panel border border-rule bg-case-raised p-4">
-    <div className="flex min-w-0 items-center gap-3">
-      <span className="grid size-10 shrink-0 overflow-hidden rounded-full bg-well">
+  <article
+    className="
+      rounded-panel bg-surface p-4 shadow-ambient transition-shadow duration-feedback ease-out-soft
+      mouse:hover:shadow-float
+    "
+  >
+    <div className="flex min-w-0 items-center gap-3.5">
+      <span className="grid size-10 shrink-0 overflow-hidden rounded-pill bg-surface-subtle">
         <AssetImage alt="" className="size-full object-cover" src={user.avatar} />
       </span>
 
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-base text-ink-strong">{user.username}</span>
+          <span className="truncate text-body font-semibold text-ink">{user.username}</span>
           {user.role === 'ADMIN' ? (
-            <span
-              className="
-                shrink-0 rounded-sm border border-accent-rule px-1 font-mono text-2xs
-                text-accent-text
-              "
-            >
+            <Badge pill tone="accent">
               ADMIN
-            </span>
+            </Badge>
           ) : null}
-          <span className="min-w-0 truncate font-mono text-2xs text-ink-dim" title={user.email}>
+          <span
+            className="
+              hidden min-w-0 truncate font-mono text-caption text-ink-subtle
+              sm:inline
+            "
+            title={user.email}
+          >
             {user.email}
           </span>
         </div>
 
         <MetaLine className="mt-1">
-          <span className="shrink-0 font-mono text-2xs text-ink-dim">
-            {formatDateTime(user.createdAt)}
-          </span>
-          <span className="shrink-0 rounded-sm bg-well px-1.5 py-0.5 font-mono text-2xs text-ink-dim">
-            {user.commentCount} 条评论
-          </span>
+          <span>{formatDateTime(user.createdAt)}</span>
+          <span>{user.commentCount} 条评论</span>
           {user.site ? (
             <a
               aria-label="访问用户主页"
               className="
-                inline-flex items-center gap-0.5 font-mono text-2xs text-ink-dim transition-colors
-                hover:text-accent-text
+                inline-flex items-center gap-0.5 text-ink-subtle transition-colors duration-feedback
+                ease-out-soft
+                mouse:hover:text-accent-solid
               "
               href={user.site}
               rel="noreferrer noopener"
@@ -67,14 +69,23 @@ export const UserCard = ({
         </MetaLine>
       </div>
 
-      <span className="flex shrink-0 gap-1">
-        <IconButton label="查看详情" onPress={actions.onDetail} size="sm" tone="quiet">
+      <span className="flex shrink-0 items-center gap-0.5">
+        <IconButton label="查看详情" onClick={actions.onDetail} size="sm" tone="ghost">
           <UserRound aria-hidden />
         </IconButton>
-        <IconButton label="编辑用户" onPress={actions.onEdit} size="sm" tone="quiet">
+        <IconButton label="编辑用户" onClick={actions.onEdit} size="sm" tone="ghost">
           <Pencil aria-hidden />
         </IconButton>
-        <IconButton label="删除用户" onPress={actions.onDelete} size="sm" tone="warnish">
+        <IconButton
+          className="
+            text-ink-subtle
+            mouse:hover:bg-danger-wash mouse:hover:text-danger-ink
+          "
+          label="删除用户"
+          onClick={actions.onDelete}
+          size="sm"
+          tone="ghost"
+        >
           <Trash2 aria-hidden />
         </IconButton>
       </span>
@@ -83,21 +94,20 @@ export const UserCard = ({
 );
 
 export const UserCardSkeleton = () => (
-  <article aria-hidden className="grid gap-3 rounded-panel border border-rule bg-case-raised p-4">
-    <div className="flex min-w-0 items-center gap-3">
-      <Skeleton className="size-10 shrink-0 rounded-full" />
-      <div className="min-w-0 flex-1">
-        <Skeleton className="h-[1.6em] w-36 text-md" />
-        <MetaLine className="mt-1">
-          <Skeleton className="h-[1.45em] w-32 text-2xs" />
-          <Skeleton className="h-[1.45em] w-16 text-2xs" />
-          <Skeleton className="h-[1.45em] w-8 text-2xs" />
-        </MetaLine>
+  <article aria-hidden className="rounded-panel bg-surface p-4 shadow-ambient">
+    <div className="flex min-w-0 items-center gap-3.5">
+      <Bone className="size-10 shrink-0 rounded-pill" />
+      <div className="grid min-w-0 flex-1 gap-1.5">
+        <Bone className="h-4.5 w-36" />
+        <div className="flex gap-3">
+          <Bone className="h-3.5 w-28" />
+          <Bone className="h-3.5 w-16" />
+        </div>
       </div>
       <span className="flex shrink-0 gap-1">
-        <Skeleton className="size-8 rounded-control" />
-        <Skeleton className="size-8 rounded-control" />
-        <Skeleton className="size-8 rounded-control" />
+        <Bone className="size-8 rounded-pill" />
+        <Bone className="size-8 rounded-pill" />
+        <Bone className="size-8 rounded-pill" />
       </span>
     </div>
   </article>

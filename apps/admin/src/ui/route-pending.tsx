@@ -1,28 +1,21 @@
-import { Skeleton } from '@/ui/feedback';
-import { PageBody } from '@/ui/surface';
+import { Bone, PageShell, RowStack } from '@/ui/primitives/surface';
 
 export const RoutePending = () => (
-  <PageBody>
-    <div className="grid animate-content-in gap-4">
-      <div className="grid gap-1">
-        <Skeleton className="h-7 w-40" />
-        <Skeleton className="h-4 w-64" />
+  <PageShell>
+    <div className="grid gap-6">
+      <div className="grid gap-2">
+        <Bone className="h-8 w-40" />
+        <Bone className="h-4 w-64" />
       </div>
-      <div
-        aria-hidden
-        className="
-          overflow-hidden rounded-panel border border-rule bg-case-raised
-          [&>*+*]:border-t [&>*+*]:border-rule
-        "
-      >
+      <RowStack>
         {Array.from({ length: 5 }, (_, index) => (
-          <div className="grid gap-2 px-4 py-3.5" key={index}>
-            <Skeleton className="h-[1.6em] w-1/3 text-md" />
-            <Skeleton className="h-[1.55em] w-2/3 text-base" />
-            <Skeleton className="h-[1.45em] w-1/4 text-2xs" />
+          <div className="grid gap-2 px-5 py-4" key={index}>
+            <Bone className="h-5 w-1/3" />
+            <Bone className="h-4 w-2/3" />
+            <Bone className="h-3.5 w-1/4" />
           </div>
         ))}
-      </div>
+      </RowStack>
     </div>
-  </PageBody>
+  </PageShell>
 );

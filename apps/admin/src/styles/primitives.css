@@ -1,0 +1,164 @@
+/* Tier 1 — Campanula「清晨的风铃草」私有原语（仅作内部变量源，不进 @theme） */
+:root {
+  --cp-white: #ffffff;
+
+  /* Mint (Primary) */
+  --cp-mint-50: #f5fcf9;
+  --cp-mint-100: #e8f8f1;
+  --cp-mint-200: #d1f1e3;
+  --cp-mint-300: #b9ead5;
+  --cp-mint-400: #a8e6cf;
+  --cp-mint-500: #80dbb9;
+  --cp-mint-600: #59cfa3;
+  --cp-mint-700: #37be8c;
+  --cp-mint-800: #2b976f;
+  --cp-mint-900: #206f52;
+  --cp-mint-950: #1a5b43;
+
+  /* Peach (Local / Device) */
+  --cp-peach-50: #fff8f2;
+  --cp-peach-100: #ffeee2;
+  --cp-peach-200: #ffe1cc;
+  --cp-peach-300: #ffd3b6;
+  --cp-peach-400: #ffbf99;
+  --cp-peach-500: #ffa877;
+  --cp-peach-600: #ff8f55;
+  --cp-peach-700: #ff7733;
+  --cp-peach-800: #e6601f;
+  --cp-peach-900: #b34719;
+  --cp-peach-950: #8c3914;
+
+  /* Coral (Heart) */
+  --cp-coral-600: #ff3040;
+
+  /* Neutral (Cool Ink & Hairlines) */
+  --cp-neutral-50: #f9fafb;
+  --cp-neutral-100: #f3f4f6;
+  --cp-neutral-200: #e5e7eb;
+  --cp-neutral-300: #d1d5db;
+  --cp-neutral-400: #9ca3af;
+  --cp-neutral-500: #6b7280;
+  --cp-neutral-600: #4b5563;
+  --cp-neutral-700: #374151;
+  --cp-neutral-800: #1f2937;
+  --cp-neutral-900: #111827;
+  --cp-neutral-950: #0a0f1a;
+
+  /* Warning (Amber) */
+  --cp-warning-50: #fff8e1;
+  --cp-warning-100: #ffecb3;
+  --cp-warning-200: #ffe082;
+  --cp-warning-300: #ffd54f;
+  --cp-warning-400: #ffc107;
+  --cp-warning-500: #ffa000;
+  --cp-warning-600: #ff8f00;
+  --cp-warning-700: #ff6f00;
+  --cp-warning-800: #e65100;
+  --cp-warning-900: #bf360c;
+
+  /* Error (Danger) */
+  --cp-error-50: #fbe9e7;
+  --cp-error-100: #ffccbc;
+  --cp-error-200: #ffab91;
+  --cp-error-300: #ff8a65;
+  --cp-error-400: #e57373;
+  --cp-error-500: #ef5350;
+  --cp-error-600: #e53935;
+  --cp-error-700: #d32f2f;
+  --cp-error-800: #c62828;
+
+  /* Skeleton sweep & elevation */
+  --cp-bone-from: #e3eae6;
+  --cp-bone-to: #f0f5f2;
+  --cp-scrim: rgb(17 24 39 / 0.35);
+  --cp-shadow-ambient: 0 1px 2px rgb(17 24 39 / 0.04), 0 4px 16px -4px rgb(17 24 39 / 0.07);
+  --cp-shadow-float: 0 2px 8px rgb(17 24 39 / 0.06), 0 16px 40px -12px rgb(17 24 39 / 0.18);
+  --cp-shadow-chip: 0 1px 3px rgb(17 24 39 / 0.18);
+  --cp-shadow-field-focus: inset 0 0 0 1px var(--cp-mint-700), 0 0 0 3px var(--cp-mint-100);
+  --cp-shadow-field-error: inset 0 0 0 1px var(--cp-error-700), 0 0 0 3px var(--cp-error-50);
+  --cp-shadow-near: rgb(17 24 39 / 0.05);
+  --cp-shadow-far: rgb(17 24 39 / 0.12);
+  --cp-grid-line: rgb(55 190 140 / 0.12);
+
+  /* Motion easings (no bounce) */
+  --cp-ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --cp-ease-in-soft: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Color / opacity durations */
+  --cp-dur-feedback: 120ms;
+  --cp-dur-state: 200ms;
+  --cp-dur-state-out: 120ms;
+  --cp-dur-panel: 360ms;
+  --cp-dur-panel-out: 200ms;
+  --cp-dur-reveal: 240ms;
+  --cp-dur-drawer: 380ms;
+  --cp-dur-rail-label: 160ms;
+
+  /* Transform / move durations (0ms under reduced motion) */
+  --cp-move-feedback: 120ms;
+  --cp-move-state: 200ms;
+  --cp-move-state-out: 120ms;
+  --cp-move-panel: 360ms;
+  --cp-move-panel-out: 200ms;
+  --cp-move-reveal: 240ms;
+  --cp-move-drawer: 380ms;
+
+  /* Delays & stagger */
+  --cp-delay-float-in: 60ms;
+  --cp-delay-rail-label: 60ms;
+  --cp-delay-spinner: 300ms;
+  --cp-delay-reveal-2: 30ms;
+  --cp-delay-reveal-3: 60ms;
+  --cp-delay-reveal-4: 90ms;
+  --cp-delay-reveal-5: 120ms;
+  --cp-delay-reveal-6: 150ms;
+
+  /* Loops, distances & press scale */
+  --cp-loop-spin: 1000ms;
+  --cp-loop-bone: 1600ms;
+  --cp-loop-now-bars: 1100ms;
+  --cp-loop-state: running;
+  --cp-press-scale: 0.98;
+  --cp-float-in: 12px;
+  --cp-page-in: 16px;
+  --cp-page-out: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --cp-dur-feedback: 120ms;
+    --cp-dur-state: 150ms;
+    --cp-dur-state-out: 120ms;
+    --cp-dur-panel: 150ms;
+    --cp-dur-panel-out: 150ms;
+    --cp-dur-reveal: 150ms;
+    --cp-dur-drawer: 150ms;
+    --cp-dur-rail-label: 150ms;
+
+    --cp-move-feedback: 0ms;
+    --cp-move-state: 0ms;
+    --cp-move-state-out: 0ms;
+    --cp-move-panel: 0ms;
+    --cp-move-panel-out: 0ms;
+    --cp-move-reveal: 0ms;
+    --cp-move-drawer: 0ms;
+
+    --cp-delay-float-in: 0ms;
+    --cp-delay-rail-label: 0ms;
+    --cp-delay-reveal-2: 0ms;
+    --cp-delay-reveal-3: 0ms;
+    --cp-delay-reveal-4: 0ms;
+    --cp-delay-reveal-5: 0ms;
+    --cp-delay-reveal-6: 0ms;
+
+    --cp-loop-state: paused;
+    --cp-press-scale: 1;
+    --cp-float-in: 0px;
+    --cp-page-in: 0px;
+    --cp-page-out: 0px;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}

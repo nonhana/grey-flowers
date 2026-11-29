@@ -1,0 +1,428 @@
+/* Tier 2 — 公开语义化 Token（已清空 Tailwind 默认色板/字号/圆角/阴影/动效命名空间，仅放行 Campanula 语义类） */
+@custom-variant mouse (@media (hover: hover) and (pointer: fine));
+
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --ease-*: initial;
+  --animate-*: initial;
+  --font-*: initial;
+
+  /* Fonts */
+  --font-sans:
+    'Noto Sans Variable', 'Noto Sans SC Variable', -apple-system, 'PingFang SC', system-ui,
+    sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Canvas & Paper */
+  --color-ground: var(--cp-mint-50);
+  --color-surface: var(--cp-white);
+  --color-surface-subtle: var(--cp-neutral-50);
+  --color-surface-muted: var(--cp-neutral-100);
+  --color-scrim: var(--cp-scrim);
+
+  /* Ink Hierarchy */
+  --color-ink: var(--cp-neutral-900);
+  --color-ink-secondary: var(--cp-neutral-700);
+  --color-ink-muted: var(--cp-neutral-600);
+  --color-ink-subtle: var(--cp-neutral-500);
+  --color-ink-on-solid: var(--cp-white);
+
+  /* Lines & Borders */
+  --color-line: var(--cp-neutral-200);
+  --color-line-subtle: var(--cp-neutral-100);
+  --color-line-strong: var(--cp-neutral-300);
+
+  /* Accent (Mint) */
+  --color-accent-wash: var(--cp-mint-100);
+  --color-accent-selected: var(--cp-mint-200);
+  --color-accent-line: var(--cp-mint-300);
+  --color-accent-dot: var(--cp-mint-500);
+  --color-accent-brand: var(--cp-mint-600);
+  --color-accent-focus: var(--cp-mint-700);
+  --color-accent-text: var(--cp-mint-900);
+  --color-accent-solid: var(--cp-mint-900);
+  --color-accent-solid-hover: var(--cp-mint-950);
+
+  /* Local (Peach — 本机草稿 / 离线 / 上传中 / 待清理) */
+  --color-local-surface: var(--cp-peach-50);
+  --color-local-wash: var(--cp-peach-100);
+  --color-local-wash-hover: var(--cp-peach-200);
+  --color-local-line: var(--cp-peach-300);
+  --color-local-icon: var(--cp-peach-800);
+  --color-local-ink: var(--cp-peach-900);
+
+  /* Heart & Status */
+  --color-heart: var(--cp-coral-600);
+  --color-warn-wash: var(--cp-warning-50);
+  --color-warn-line: var(--cp-warning-300);
+  --color-warn-ink: var(--cp-warning-900);
+  --color-danger-wash: var(--cp-error-50);
+  --color-danger-line: var(--cp-error-200);
+  --color-danger-ink: var(--cp-error-800);
+  --color-danger-solid: var(--cp-error-700);
+  --color-danger-solid-hover: var(--cp-error-800);
+
+  /* Typography Scale (8 tiers) */
+  --text-headline: 1.75rem;
+  --text-headline--line-height: 2.5rem;
+  --text-headline--letter-spacing: -0.01em;
+
+  --text-headline-sm: 1.5rem;
+  --text-headline-sm--line-height: 2.125rem;
+  --text-headline-sm--letter-spacing: -0.01em;
+
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.75rem;
+
+  --text-title-sm: 1.0625rem;
+  --text-title-sm--line-height: 1.5rem;
+
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.375rem;
+
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.25rem;
+
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.25rem;
+
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1.125rem;
+
+  /* Radii (6 tiers) */
+  --radius-badge: 6px;
+  --radius-thumb: 8px;
+  --radius-control: 12px;
+  --radius-panel: 16px;
+  --radius-sheet: 24px;
+  --radius-pill: 9999px;
+
+  /* Shadows (5 tiers) */
+  --shadow-ambient: var(--cp-shadow-ambient);
+  --shadow-float: var(--cp-shadow-float);
+  --shadow-chip: var(--cp-shadow-chip);
+  --shadow-field-focus: var(--cp-shadow-field-focus);
+  --shadow-field-error: var(--cp-shadow-field-error);
+
+  /* Motion */
+  --ease-out-soft: var(--cp-ease-out-soft);
+  --ease-in-soft: var(--cp-ease-in-soft);
+  --default-transition-duration: var(--cp-dur-feedback);
+  --default-transition-timing-function: var(--cp-ease-out-soft);
+  --animate-spin: cp-spin var(--cp-loop-spin) linear infinite;
+}
+
+@keyframes cp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bone-sweep {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -140% 0;
+  }
+}
+
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes reveal-drift {
+  from {
+    translate: 0 var(--cp-float-in);
+  }
+}
+
+@keyframes now-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes page-drift-out {
+  to {
+    translate: 0 calc(-1 * var(--cp-page-out));
+  }
+}
+
+@keyframes page-drift-in {
+  from {
+    translate: 0 var(--cp-page-in);
+  }
+}
+
+/* Semantic motion duration utilities */
+@utility duration-feedback {
+  transition-duration: var(--cp-dur-feedback);
+}
+
+@utility duration-state {
+  transition-duration: var(--cp-dur-state);
+}
+
+@utility duration-state-out {
+  transition-duration: var(--cp-dur-state-out);
+}
+
+@utility duration-panel {
+  transition-duration: var(--cp-dur-panel);
+}
+
+@utility duration-panel-out {
+  transition-duration: var(--cp-dur-panel-out);
+}
+
+@utility duration-reveal {
+  transition-duration: var(--cp-dur-reveal);
+}
+
+@utility duration-drawer {
+  transition-duration: var(--cp-dur-drawer);
+}
+
+@utility duration-rail-label {
+  transition-duration: var(--cp-dur-rail-label);
+}
+
+@utility duration-move-feedback {
+  transition-duration: var(--cp-move-feedback);
+}
+
+@utility duration-move-state {
+  transition-duration: var(--cp-move-state);
+}
+
+@utility duration-move-state-out {
+  transition-duration: var(--cp-move-state-out);
+}
+
+@utility duration-move-panel {
+  transition-duration: var(--cp-move-panel);
+}
+
+@utility duration-move-panel-out {
+  transition-duration: var(--cp-move-panel-out);
+}
+
+@utility duration-move-reveal {
+  transition-duration: var(--cp-move-reveal);
+}
+
+@utility duration-move-drawer {
+  transition-duration: var(--cp-move-drawer);
+}
+
+@utility delay-float-in {
+  transition-delay: var(--cp-delay-float-in);
+}
+
+@utility delay-rail-label {
+  transition-delay: var(--cp-delay-rail-label);
+}
+
+/* Campanula tactile & layout utilities */
+@utility press {
+  &:active {
+    scale: var(--cp-press-scale);
+  }
+}
+
+@utility pill-hit {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block: -2px;
+  }
+}
+
+@utility field-auto {
+  display: block;
+  field-sizing: content;
+}
+
+/* 支持 field-sizing: content 时禁用 textarea 默认滚动容器（置于 @layer base，确保显式 overflow-y-auto 等工具类仍可覆盖；不支持的浏览器保持原生可滚动） */
+@layer base {
+  @supports (field-sizing: content) {
+    textarea.field-auto {
+      overflow: clip;
+    }
+  }
+}
+
+@utility input-text {
+  font-size: 1rem;
+  line-height: 1.5rem;
+
+  @media (min-width: 768px) {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+}
+
+@utility scroll-x-hidden {
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility gutter-both {
+  scrollbar-gutter: stable both-edges;
+}
+
+@utility mask-fade-y {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    var(--color-ink) 12px,
+    var(--color-ink) calc(100% - 12px),
+    transparent 100%
+  );
+
+  @media (forced-colors: active) {
+    mask-image: none;
+  }
+}
+
+@utility vt-topbar {
+  view-transition-name: vt-topbar;
+  view-transition-class: still;
+}
+
+@utility vt-mobile-topbar {
+  view-transition-name: vt-mobile-topbar;
+  view-transition-class: still;
+}
+
+@utility vt-rail {
+  view-transition-name: vt-rail;
+  view-transition-class: still;
+}
+
+@utility vt-bottom-bar {
+  view-transition-name: vt-bottom-bar;
+  view-transition-class: still;
+}
+
+@utility vt-player {
+  view-transition-name: vt-player;
+  view-transition-class: still;
+}
+
+@utility vt-workspace-bar {
+  view-transition-name: vt-workspace-bar;
+  view-transition-class: still;
+}
+
+@utility bone {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    var(--cp-bone-from) 0%,
+    var(--cp-bone-to) 40%,
+    var(--cp-bone-from) 80%
+  );
+  background-size: 240% 100%;
+  animation: bone-sweep var(--cp-loop-bone) ease-in-out infinite;
+  animation-play-state: var(--cp-loop-state);
+}
+
+@utility revealing {
+  & > * {
+    animation:
+      reveal-fade var(--cp-dur-reveal) var(--cp-ease-out-soft) backwards,
+      reveal-drift var(--cp-move-reveal) var(--cp-ease-out-soft) backwards;
+  }
+
+  & > :nth-child(2) {
+    animation-delay: var(--cp-delay-reveal-2);
+  }
+
+  & > :nth-child(3) {
+    animation-delay: var(--cp-delay-reveal-3);
+  }
+
+  & > :nth-child(4) {
+    animation-delay: var(--cp-delay-reveal-4);
+  }
+
+  & > :nth-child(5) {
+    animation-delay: var(--cp-delay-reveal-5);
+  }
+
+  & > :nth-child(n + 6) {
+    animation-delay: var(--cp-delay-reveal-6);
+  }
+}
+
+@utility now-bar {
+  transform-origin: bottom;
+  animation: now-bar var(--cp-loop-now-bars) ease-in-out infinite;
+  animation-play-state: var(--cp-loop-state);
+}
+
+@utility spin-loop {
+  animation: cp-spin var(--cp-loop-spin) linear infinite;
+  animation-play-state: var(--cp-loop-state);
+}
+
+/* Native View Transitions API */
+::view-transition {
+  background: var(--cp-mint-50);
+}
+
+::view-transition-group(*.still) {
+  animation: none;
+}
+
+::view-transition-old(*.still) {
+  display: none;
+}
+
+::view-transition-new(*.still) {
+  animation: none;
+}
+
+::view-transition-old(root) {
+  animation:
+    page-fade-out var(--cp-dur-panel-out) var(--cp-ease-in-soft) both,
+    page-drift-out var(--cp-move-panel-out) var(--cp-ease-in-soft);
+}
+
+::view-transition-new(root) {
+  animation:
+    page-fade-in var(--cp-dur-panel) var(--cp-ease-out-soft) var(--cp-delay-float-in) both,
+    page-drift-in var(--cp-move-panel) var(--cp-ease-out-soft) var(--cp-delay-float-in) backwards;
+}

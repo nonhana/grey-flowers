@@ -1,10 +1,8 @@
 import type { UserAdminSummary, UserListQuery, UserRole } from '@grey-flowers/contracts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useSearch } from '@tanstack/react-router';
-import { cn } from 'cn';
 import { CloudOff, RotateCcw, Users } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { toast } from 'sonner';
 
 import { apiClient } from '@/app/api/index';
 import { invalidateUsersAfterMutation, usersListOptions } from '@/app/server-state/modules/users';
@@ -13,25 +11,20 @@ import { useDialog } from '@/hooks/use-dialog';
 import { usePageClamp } from '@/hooks/use-page-clamp';
 import { useScrollReset } from '@/hooks/use-scroll-reset';
 import { useSearchNavigation } from '@/hooks/use-search-navigation';
-import { toastError } from '@/lib/toast';
-import { Button } from '@/ui/button';
-import { EmptyState } from '@/ui/feedback';
-import { SearchInput, SelectField } from '@/ui/form';
-import { Paginator } from '@/ui/paginator';
-import { MetaLine, PageBody, PageHeader } from '@/ui/surface';
+import { toast, toastError } from '@/lib/toast';
+import { cn } from '@/lib/tv';
+import { Button } from '@/ui/primitives/button';
+import { SearchField } from '@/ui/primitives/field';
+import { SelectField } from '@/ui/primitives/select';
+import { PageHeader, PageShell, Paginator, StateBlock } from '@/ui/primitives/surface';
 
 import { UserDeleteConfirm } from './delete-confirm';
 import { UserDetailDialog } from './detail-dialog';
+import { ROLE_LABELS, ROLE_OPTIONS } from './display';
 import { EditUserDialog } from './edit-dialog';
 import { UserCard, UserCardSkeleton } from './user-card';
 
 const PAGE_SIZE = 20;
-
-const ROLE_OPTIONS = ['USER', 'ADMIN'] as const;
-const ROLE_LABELS: Record<UserRole, string> = {
-  ADMIN: '管理员',
-  USER: '用户',
-};
 
 interface UserFilterDraft {
   role: UserRole | '';
@@ -81,7 +74,7 @@ export const UsersPage = () => {
   const loading = usersQuery.isPending;
   const busy = usersQuery.isFetching;
   const placeholder = usersQuery.isPlaceholderData;
-  const error = usersQuery.error ? '无法加载用户，请稍后重试。' : '';
+  const error = usersQuery.error ? '无法加载用户，请稍后再试' : '';
 
   const { clamping, totalPages } = usePageClamp({
     emptyPage: data?.items.length === 0,
@@ -94,14 +87,13 @@ export const UsersPage = () => {
 
   const removeMutation = useMutation({
     mutationFn: (target: UserAdminSummary) => apiClient.users.remove(target.id),
+    onError: (cause) => {
+      toastError(cause);
+    },
     onSuccess: async (result, target) => {
       const cascadeNote = result.cascade > 0 ? `（含 ${result.cascade} 条其他用户的回复）` : '';
-      toast.success(`已删除用户「${target.username}」及 ${result.deleted} 条评论${cascadeNote}。`);
+      toast.success(`已删除用户「${target.username}」及 ${result.deleted} 条评论${cascadeNote}`);
       await invalidateUsersAfterMutation();
-    },
-    onError: (cause) => {
-      // CONFLICT（删管理员 / 有资产快照）的消息由服务端中文 message 透出
-      toastError(cause);
     },
   });
 
@@ -115,35 +107,31 @@ export const UsersPage = () => {
   };
 
   return (
-    <PageBody scroll="child" width="wide">
+    <PageShell scroll="child" width="default">
       <PageHeader
-        actions={<MetaLine>{data ? <span>共 {data.total} 位用户</span> : null}</MetaLine>}
-        description="检索与维护注册用户；编辑或删除前请确认角色与会话影响。"
+        count={data ? data.total : undefined}
+        description="检索与维护注册用户，编辑或删除前请确认角色与会话影响"
         title="用户"
       />
 
-      <section
-        aria-label="筛选用户"
-        className="
-          grid grid-cols-1 gap-3
-          md:grid-cols-[minmax(14rem,1fr)_10rem_auto]
-        "
-      >
-        <div className="grid min-w-0 gap-1.5">
-          <span className="font-mono text-xs text-ink-dim">用户名 / 邮箱</span>
-          <SearchInput
-            className="min-w-0"
-            label="搜索用户名或邮箱"
-            onChange={(value) => {
-              const next = { ...draft, search: value };
-              setDraft(next);
-              commitFilters(next);
-            }}
-            placeholder="搜索用户名或邮箱…"
-            value={draft.search}
-          />
-        </div>
+      <section aria-label="筛选用户" className="mt-5 flex flex-wrap items-center gap-2.5">
+        <SearchField
+          className="
+            min-w-0 flex-1
+            sm:max-w-sm
+          "
+          label="搜索用户名或邮箱"
+          onChange={(value) => {
+            const next = { ...draft, search: value };
+            setDraft(next);
+            commitFilters(next);
+          }}
+          placeholder="搜索用户名或邮箱…"
+          value={draft.search}
+        />
         <SelectField
+          className="w-36"
+          hideLabel
           label="角色"
           onChange={(value) => {
             const next: UserFilterDraft = { ...draft, role: value ?? '' };
@@ -152,13 +140,13 @@ export const UsersPage = () => {
           }}
           optionLabels={ROLE_LABELS}
           options={ROLE_OPTIONS}
+          placeholderLabel="全部角色"
           value={draft.role === '' ? undefined : draft.role}
         />
         {hasFilter ? (
           <Button
-            className="self-end justify-self-start"
             icon={<RotateCcw aria-hidden />}
-            onPress={() => {
+            onClick={() => {
               setDraft(EMPTY_FILTER);
               commitFilters.cancel();
               navigateSearch({ page: undefined, role: undefined, search: undefined }, true);
@@ -173,49 +161,53 @@ export const UsersPage = () => {
 
       <section
         aria-busy={busy}
-        inert={placeholder}
-        ref={listRef}
         className={cn(
-          `mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain transition-opacity`,
+          'mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain transition-opacity duration-state',
           placeholder && 'opacity-60',
         )}
+        inert={placeholder}
+        ref={listRef}
       >
         {loading || clamping ? (
-          <div className="grid animate-content-in gap-3" key="skeleton">
-            {Array.from({ length: PAGE_SIZE }, (_, index) => (
+          <div className="grid revealing gap-3" key="skeleton">
+            {Array.from({ length: 8 }, (_, index) => (
               <UserCardSkeleton key={index} />
             ))}
           </div>
         ) : error ? (
-          <EmptyState
-            action={<Button onPress={() => void usersQuery.refetch()}>重试</Button>}
+          <StateBlock
+            action={
+              <Button onClick={() => void usersQuery.refetch()} tone="outline">
+                重试
+              </Button>
+            }
+            description={error}
             icon={<CloudOff aria-hidden />}
             title="没能连上用户"
-          >
-            {error}
-          </EmptyState>
+            tone="error"
+          />
         ) : data && data.items.length === 0 ? (
-          <EmptyState
+          <StateBlock
             action={
               hasFilter ? (
                 <Button
-                  onPress={() => {
+                  onClick={() => {
                     setDraft(EMPTY_FILTER);
                     commitFilters.cancel();
                     navigateSearch({ page: undefined, role: undefined, search: undefined }, true);
                   }}
+                  tone="outline"
                 >
                   清除筛选
                 </Button>
               ) : undefined
             }
+            description={hasFilter ? '换一组条件，或者清除筛选查看全部' : '注册用户会在这里显示'}
             icon={<Users aria-hidden />}
-            title={hasFilter ? '没有符合这组筛选的用户' : '还没有注册用户'}
-          >
-            {hasFilter ? '换一组条件，或者清除筛选看看全部。' : '注册用户会在这里显示。'}
-          </EmptyState>
+            title={hasFilter ? '没有符合筛选条件的用户' : '还没有注册用户'}
+          />
         ) : (
-          <div className="grid animate-content-in gap-3" key="content">
+          <div className="grid revealing gap-3" key="content">
             {data?.items.map((user) => (
               <UserCard
                 actions={{
@@ -258,13 +250,15 @@ export const UsersPage = () => {
         session={editDialog.session}
         user={editDialog.data}
       />
+
       <UserDeleteConfirm
+        busy={removeMutation.isPending}
         isOpen={deleteDialog.isOpen}
         onCancel={deleteDialog.dismiss}
-        onConfirm={() => removeUser()}
+        onConfirm={removeUser}
         onExited={deleteDialog.clear}
         user={deleteDialog.data}
       />
-    </PageBody>
+    </PageShell>
   );
 };

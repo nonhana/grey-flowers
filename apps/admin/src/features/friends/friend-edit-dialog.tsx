@@ -3,23 +3,24 @@ import { friendCreateInputSchema } from '@grey-flowers/contracts';
 import { useMutation } from '@tanstack/react-query';
 import { ClipboardPaste, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { apiClient, isApiRequestError } from '@/app/api/index';
 import { invalidateFriendsAfterMutation } from '@/app/server-state/modules/friends';
+import { useOpenSession } from '@/hooks/use-open-session';
 import { parseLinkJson } from '@/lib/link-json';
-import { Button } from '@/ui/button';
-import { Alert } from '@/ui/feedback';
-import { TextAreaField, TextField } from '@/ui/form';
-import { AppDialog } from '@/ui/overlay';
+import { toast } from '@/lib/toast';
+import { Button } from '@/ui/primitives/button';
+import { AppDialog } from '@/ui/primitives/dialog';
+import { TextAreaField, TextField } from '@/ui/primitives/field';
+import { AlertBanner } from '@/ui/primitives/surface';
 
 interface FriendForm {
-  site: string;
-  owner: string;
-  url: string;
-  image: string;
-  description: string;
   color: string;
+  description: string;
+  image: string;
+  owner: string;
+  site: string;
+  url: string;
 }
 
 const EMPTY_FORM: FriendForm = {
@@ -36,12 +37,10 @@ const JSON_PLACEHOLDER = `{
   "owner": "non_hana",
   "url": "https://caelum.moe",
   "description": "…",
-  "image": "https://…",
-  "color": "#858585"
+  "image": "https://…"
 }
 `;
 
-/** 单次打开会话内的表单：挂载时以当前 friend 初始化（null 即新建），重开由 session key 重建 */
 const FriendFormBody = ({
   friend,
   onClose,
@@ -69,23 +68,22 @@ const FriendFormBody = ({
   const saveMutation = useMutation({
     mutationFn: (input: FriendCreateInput) =>
       friend ? apiClient.friends.update(friend.id, input) : apiClient.friends.create(input),
-    onSuccess: async () => {
-      onClose();
-      await invalidateFriendsAfterMutation();
-      toast.success(friend ? '已保存修改。' : '友链已创建。');
-    },
     onError: (saveError, input) => {
       setError(
         isApiRequestError(saveError, 'CONFLICT')
-          ? `URL「${input.url}」已被其他友链使用。`
+          ? `URL「${input.url}」已被其他友链使用`
           : isApiRequestError(saveError)
             ? saveError.message
-            : '保存失败，请重试。',
+            : '保存失败，请重试',
       );
+    },
+    onSuccess: async () => {
+      onClose();
+      await invalidateFriendsAfterMutation();
+      toast.success(friend ? '已保存修改' : '友链已创建');
     },
   });
 
-  /** 粘贴 JSON → 解析回填表单；用户确认前仍可修改任意字段。 */
   const applyPaste = () => {
     const result = parseLinkJson(pasteText, friendCreateInputSchema);
     if (!result.ok) {
@@ -97,7 +95,7 @@ const FriendFormBody = ({
     setPasteError(null);
     setPasteText('');
     setPasteOpen(false);
-    toast.success('已解析并填充，检查无误后保存。');
+    toast.success('已解析并填充，检查无误后保存');
   };
 
   const save = () => {
@@ -110,7 +108,7 @@ const FriendFormBody = ({
       url: form.url,
     });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? '保存失败。');
+      setError(parsed.error.issues[0]?.message ?? '保存失败');
       return;
     }
     setError(null);
@@ -118,33 +116,37 @@ const FriendFormBody = ({
   };
 
   return (
-    <div className="grid gap-5">
-      <Button
-        icon={<ClipboardPaste aria-hidden />}
-        onPress={() => setPasteOpen((open) => !open)}
-        size="sm"
-      >
-        {pasteOpen ? '收起 JSON 粘贴' : '粘贴 JSON 快速填充'}
-      </Button>
+    <div className="grid gap-4">
+      <div>
+        <Button
+          icon={<ClipboardPaste aria-hidden />}
+          onClick={() => setPasteOpen((open) => !open)}
+          size="sm"
+          tone="outline"
+        >
+          {pasteOpen ? '收起 JSON 粘贴' : '粘贴 JSON 快速填充'}
+        </Button>
+      </div>
 
       {pasteOpen ? (
-        <div className="grid gap-2">
+        <div className="grid gap-2.5 rounded-control bg-surface-subtle p-3.5">
           <TextAreaField
-            description="粘贴后自动填入下方表单，确认前仍可修改；兼容旧模板的 desc 字段。"
+            description="粘贴后自动填入下方表单，兼容旧模板的 desc 字段"
+            inputClassName="font-mono text-caption"
             label="站点信息 JSON"
             onChange={setPasteText}
             placeholder={JSON_PLACEHOLDER}
-            rows={7}
+            rows={6}
             value={pasteText}
           />
           {pasteError ? (
-            <p className="flex items-start gap-1.5 text-xs/relaxed text-danger-text">
+            <p className="flex items-start gap-1.5 text-caption text-danger-ink">
               <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
               {pasteError}
             </p>
           ) : null}
           <div className="flex justify-end">
-            <Button onPress={applyPaste} size="sm" tone="solid">
+            <Button onClick={applyPaste} size="sm" tone="primary">
               解析并填充
             </Button>
           </div>
@@ -152,57 +154,59 @@ const FriendFormBody = ({
       ) : null}
 
       <TextField
-        isRequired
         label="站点名"
         onChange={(value) => setForm((current) => ({ ...current, site: value }))}
+        required
         value={form.site}
       />
 
       <TextField
-        isRequired
         label="站长"
         onChange={(value) => setForm((current) => ({ ...current, owner: value }))}
+        required
         value={form.owner}
       />
 
       <TextField
-        className="font-mono"
-        isRequired
+        inputClassName="font-mono text-caption"
         label="链接 URL"
         onChange={(value) => setForm((current) => ({ ...current, url: value }))}
         placeholder="https://"
+        required
         value={form.url}
       />
 
       <TextField
-        className="font-mono"
-        isRequired
+        inputClassName="font-mono text-caption"
         label="头像 URL"
         onChange={(value) => setForm((current) => ({ ...current, image: value }))}
         placeholder="https://"
+        required
         value={form.image}
       />
 
       <TextAreaField
-        isRequired
         label="描述"
         onChange={(value) => setForm((current) => ({ ...current, description: value }))}
+        required
         value={form.description}
       />
 
       <TextField
-        className="font-mono"
-        label="主题色"
+        inputClassName="font-mono text-caption"
+        label="主题色（可选）"
         onChange={(value) => setForm((current) => ({ ...current, color: value }))}
-        placeholder="#00BFFF"
+        placeholder="如十六进制色值，留空使用默认色"
         value={form.color}
       />
 
-      {error ? <Alert>{error}</Alert> : null}
+      {error ? <AlertBanner tone="danger">{error}</AlertBanner> : null}
 
-      <div className="flex justify-end gap-2">
-        <Button onPress={onClose}>取消</Button>
-        <Button isLoading={saveMutation.isPending} onPress={() => save()} tone="solid">
+      <div className="flex justify-end gap-2 pt-1">
+        <Button onClick={onClose} tone="outline">
+          取消
+        </Button>
+        <Button busy={saveMutation.isPending} onClick={save} tone="primary">
           {friend ? '保存修改' : '创建'}
         </Button>
       </div>
@@ -210,7 +214,6 @@ const FriendFormBody = ({
   );
 };
 
-/** 新建与编辑共用一个会话：friend 为 null 即新建，body 按 session 重建 */
 export const FriendEditDialog = ({
   friend,
   onClose,
@@ -222,24 +225,16 @@ export const FriendEditDialog = ({
   onExited?: () => void;
   open: boolean;
 }) => {
-  // 每次 open 产生新的 session identity：keyed inner form 据此重建，快速重开也拿到全新表单
-  const [session, setSession] = useState(0);
-  const [wasOpen, setWasOpen] = useState(open);
-  if (open && !wasOpen) {
-    setWasOpen(true);
-    setSession((current) => current + 1);
-  } else if (!open && wasOpen) {
-    setWasOpen(false);
-  }
+  const session = useOpenSession(open);
 
   return (
     <AppDialog
-      isOpen={open}
       onExited={onExited}
       onOpenChange={(isOpen) => {
         if (!isOpen) onClose();
       }}
-      size="md"
+      open={open}
+      size="form"
       title={friend ? `编辑「${friend.site}」` : '新建友链'}
     >
       <FriendFormBody friend={friend} key={session} onClose={onClose} />

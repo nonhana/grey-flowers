@@ -1,337 +1,179 @@
 import { Link } from '@tanstack/react-router';
-import { cn } from 'cn';
 import type { LucideIcon } from 'lucide-react';
 import {
+  ChevronDown,
   FileText,
-  Flower2,
   FolderTree,
   Images,
-  LayoutDashboard,
   Link2,
-  LogOut,
   MessagesSquare,
   Music2,
   Package,
-  PanelLeftClose,
-  PanelLeftOpen,
   Send,
-  SquarePen,
+  Sparkles,
   Tags,
   Users,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
-import { ThemeToggle } from '@/app/theme/theme-toggle';
-import type { ResizeSource } from '@/hooks/use-resizable-edge';
-import { useResizableEdge } from '@/hooks/use-resizable-edge';
-import type { RailSize } from '@/lib/rail-size';
-import { RAIL_SIZE, resolveRailSize } from '@/lib/rail-size';
+import { cn, tv } from '@/lib/tv';
 import type { FileRouteTypes } from '@/routeTree.gen';
-import { useAuth } from '@/store/auth';
-import { buttonClass, IconButton } from '@/ui/button';
-import { Hint } from '@/ui/hint';
+import { Hint } from '@/ui/primitives/tooltip';
 
-import { ApiDelayControl } from './api-delay-control';
-
-interface NavItem {
+export interface NavItem {
+  exact?: boolean;
   icon: LucideIcon;
+  keywords: string;
   label: string;
   path: FileRouteTypes['to'];
 }
 
-interface NavSection {
-  items: Array<NavItem>;
+export interface NavSection {
+  collapsible?: boolean;
+  items: ReadonlyArray<NavItem>;
   title: string;
 }
 
-const ARTICLE_FILTERS = [
-  { label: '全部', status: undefined },
-  { label: '草稿', status: 'draft' },
-  { label: '已发布', status: 'published' },
-] as const;
-
-const SECTIONS: Array<NavSection> = [
+export const NAV_SECTIONS: ReadonlyArray<NavSection> = [
   {
-    title: '概览',
-    items: [{ icon: LayoutDashboard, label: '总览', path: '/' }],
-  },
-  {
-    title: '内容',
+    title: '创作',
     items: [
-      { icon: FileText, label: '文章', path: '/articles' },
-      { icon: Send, label: '动态', path: '/activities' },
+      {
+        exact: true,
+        icon: Sparkles,
+        keywords: '书桌 首页 desk home overview',
+        label: '书桌',
+        path: '/',
+      },
+      { icon: FileText, keywords: '文章 列表 草稿 articles', label: '文章', path: '/articles' },
+      { icon: Send, keywords: '动态 随手记 activities', label: '动态', path: '/activities' },
     ],
   },
   {
-    title: '组织',
+    title: '素材与互动',
     items: [
-      { icon: FolderTree, label: '分类', path: '/categories' },
-      { icon: Tags, label: '标签', path: '/tags' },
+      { icon: Music2, keywords: '音乐库 歌曲 音频 music', label: '音乐库', path: '/music' },
+      { icon: Images, keywords: '资产库 图片 文件 assets', label: '资产库', path: '/assets' },
+      { icon: MessagesSquare, keywords: '评论 留言 comments', label: '评论', path: '/comments' },
     ],
   },
   {
-    title: '素材',
+    collapsible: true,
+    title: '花园整理',
     items: [
-      { icon: Images, label: '资产库', path: '/assets' },
-      { icon: Music2, label: '音乐库', path: '/music' },
-    ],
-  },
-  {
-    title: '互动',
-    items: [
-      { icon: MessagesSquare, label: '评论', path: '/comments' },
-      { icon: Users, label: '用户', path: '/users' },
-    ],
-  },
-  {
-    title: '站点',
-    items: [
-      { icon: Link2, label: '友链', path: '/friends' },
-      { icon: Package, label: '作品', path: '/works' },
+      {
+        icon: FolderTree,
+        keywords: '分类 categories taxonomy',
+        label: '分类',
+        path: '/categories',
+      },
+      { icon: Tags, keywords: '标签 tags taxonomy', label: '标签', path: '/tags' },
+      { icon: Link2, keywords: '友链 朋友 friends', label: '友链', path: '/friends' },
+      { icon: Package, keywords: '作品 项目 works', label: '作品', path: '/works' },
+      { icon: Users, keywords: '用户 账号 users', label: '用户', path: '/users' },
     ],
   },
 ];
 
-export const navRowClass =
-  'relative flex min-h-10 items-center gap-2.5 rounded-control px-2.5 text-base text-ink-dim transition-colors duration-150 hover:bg-accent-wash hover:text-accent-text [&_svg]:size-4 [&_svg]:shrink-0 data-[status=active]:bg-accent-wash data-[status=active]:font-bold data-[status=active]:text-accent-text';
-
-const subRowClass =
-  'flex min-h-8 items-center rounded-control py-1 pr-2.5 pl-9 font-mono text-base text-ink-dim transition-colors duration-150 hover:text-accent-text data-[status=active]:font-medium data-[status=active]:text-accent-text';
-
-const STORAGE_KEY = 'gf.admin.rail';
-
-const loadRailSize = (): RailSize => {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (!stored) return { collapsed: false, width: RAIL_SIZE.default };
-    const parsed = JSON.parse(stored) as Partial<RailSize>;
-    const width =
-      typeof parsed.width === 'number'
-        ? Math.min(Math.max(parsed.width, RAIL_SIZE.min), RAIL_SIZE.max)
-        : RAIL_SIZE.default;
-    return { collapsed: parsed.collapsed === true, width };
-  } catch {
-    return { collapsed: false, width: RAIL_SIZE.default };
-  }
-};
-
-const saveRailSize = (size: RailSize) => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(size));
-  } catch {
-    // 隐私模式等场景写失败不阻塞交互
-  }
-};
-
-const BrandMark = () => (
-  <span className="flex items-center gap-2 font-mono text-base text-accent-text">
-    <Flower2 aria-hidden className="size-5 shrink-0" />
-    <span className="truncate">Admin</span>
-  </span>
-);
-
-const ArticleFilterLinks = () => (
-  <div className="grid">
-    {ARTICLE_FILTERS.map((filter) => (
-      <Link
-        activeOptions={{ exact: true, includeSearch: true }}
-        className={subRowClass}
-        key={filter.label}
-        search={(prev) => ({ ...prev, status: filter.status, page: undefined })}
-        to="/articles"
-      >
-        {filter.label}
-      </Link>
-    ))}
-  </div>
-);
+export const navRowClass = `
+  press relative flex h-11 items-center gap-3 rounded-control px-3 text-label font-medium
+  text-ink-muted transition-colors duration-feedback ease-out-soft select-none
+  mouse:hover:bg-accent-wash mouse:hover:text-accent-solid
+  data-[status=active]:bg-accent-selected data-[status=active]:font-semibold
+  data-[status=active]:text-accent-solid-hover
+  [&_svg]:size-5 [&_svg]:shrink-0
+`;
 
 const NavRow = ({ collapsed, item }: { collapsed: boolean; item: NavItem }) => (
-  <Link
-    activeOptions={{ exact: false, includeSearch: false }}
-    aria-label={collapsed ? item.label : undefined}
-    className={cn(navRowClass, collapsed && 'justify-center')}
-    title={collapsed ? item.label : undefined}
-    to={item.path}
-  >
-    <item.icon aria-hidden className="shrink-0" />
-    {/* 折叠态提示用 title（React Aria 的 TooltipTrigger 只向 RAC 组件注入事件，TanStack Link 收不到），配合 aria-label 覆盖 a11y */}
-    <span
-      className={cn(
-        `
-          absolute inset-y-0 right-0 left-9 flex min-w-0 items-center transition-opacity
-          duration-150
-        `,
-        collapsed ? 'opacity-0' : 'opacity-100 delay-150',
-      )}
+  <Hint disabled={!collapsed} label={item.label} side="right">
+    <Link
+      activeOptions={{ exact: item.exact === true, includeSearch: false }}
+      aria-label={collapsed ? item.label : undefined}
+      className={cn(navRowClass, collapsed && 'justify-center px-0')}
+      to={item.path}
     >
-      <span className="truncate">{item.label}</span>
-    </span>
-  </Link>
-);
-
-const NavSections = ({ collapsed }: { collapsed: boolean }) => (
-  <>
-    {SECTIONS.map((section) => (
-      <div className="grid gap-0.5" key={section.title}>
-        {collapsed ? null : (
-          <p className="px-2.5 pt-3 pb-1 font-mono text-2xs text-ink-dim">{section.title}</p>
-        )}
-        {section.items.map((item) => (
-          <div className="grid" key={item.path}>
-            <NavRow collapsed={collapsed} item={item} />
-            {item.path === '/articles' && !collapsed ? <ArticleFilterLinks /> : null}
-          </div>
-        ))}
-      </div>
-    ))}
-  </>
-);
-
-export const AccountBlock = ({
-  collapsed = false,
-  layout,
-}: {
-  collapsed?: boolean;
-  layout: 'rail' | 'sheet';
-}) => {
-  const { isSigningOut, signOut, state } = useAuth();
-  const username = state.status === 'authenticated' ? state.principal.username : '';
-
-  return (
-    <div
-      className={cn(
-        'flex items-center gap-2',
-        layout === 'sheet' && 'justify-between',
-        collapsed && 'flex-col',
-      )}
-    >
+      <item.icon aria-hidden />
       {collapsed ? null : (
-        <span className="min-w-0 flex-1 truncate font-mono text-xs text-ink-dim">{username}</span>
+        <span className="truncate transition-opacity delay-rail-label duration-rail-label ease-out-soft">
+          {item.label}
+        </span>
       )}
-      {/* DEV 守卫放在挂载点：生产不执行组件内 hooks，构建可 tree-shake */}
-      {layout === 'rail' && !collapsed && import.meta.env.DEV ? <ApiDelayControl /> : null}
-      {collapsed ? null : <ThemeToggle />}
-      <Hint label="退出登录" placement="top">
-        <IconButton
-          isDisabled={isSigningOut}
-          label={isSigningOut ? '正在退出登录' : '退出登录'}
-          onPress={() => void signOut()}
-          size="sm"
-        >
-          <LogOut aria-hidden />
-        </IconButton>
-      </Hint>
-    </div>
-  );
-};
+    </Link>
+  </Hint>
+);
 
-export const ConsoleRail = () => {
-  const [size, setSize] = useState<RailSize>(loadRailSize);
-  const railRef = useRef<HTMLElement>(null);
-  // 事件路径镜像：拖拽回调闭包来自拖拽开始的那次渲染，镜像让 resolve 恒基于最新尺寸
-  const sizeRef = useRef(size);
-
-  const applyResize = (raw: number, source: ResizeSource) => {
-    const next = resolveRailSize(sizeRef.current, raw, source);
-    sizeRef.current = next;
-    setSize(next);
-    // 键盘是离散操作，每次都落盘；拖拽只在 onResizeEnd 落盘
-    if (source === 'keyboard') saveRailSize(next);
-  };
-
-  const { handleProps, isResizing } = useResizableEdge({
-    ref: railRef,
-    edge: 'right',
-    // 钳制范围跟随形态：折叠态允许 [X, MAX] 拖到 Y 展开；展开态钳 [Y, MAX] 拖到 X 才折叠
-    min: size.collapsed ? RAIL_SIZE.collapsed : RAIL_SIZE.min,
-    max: RAIL_SIZE.max,
-    keyboardStep: 16,
-    onResize: (_size, change) => applyResize(change.raw, change.source),
-    onResizeEnd: (final) => {
-      applyResize(final, 'pointer');
-      saveRailSize(sizeRef.current);
+const rail = tv({
+  base: `
+    hidden flex-col bg-ground p-3 transition-[width,box-shadow,border-color] duration-move-state
+    ease-out-soft vt-rail
+    md:absolute md:inset-y-0 md:left-0 md:z-30 md:flex
+  `,
+  variants: {
+    collapsed: {
+      true: 'w-18',
+      false: `
+        w-55
+        max-xl:border-r max-xl:border-line-subtle max-xl:shadow-float
+      `,
     },
-  });
+  },
+});
 
-  const toggle = () => {
-    const next: RailSize = { ...size, collapsed: !size.collapsed };
-    sizeRef.current = next;
-    saveRailSize(next);
-    setSize(next);
-  };
-
-  const collapsed = size.collapsed;
-  const width = collapsed ? RAIL_SIZE.collapsed : size.width;
+export const ConsoleRail = ({ collapsed }: { collapsed: boolean }) => {
+  const [gardenExpanded, setGardenExpanded] = useState(true);
 
   return (
-    <aside
-      aria-label="主导航"
-      className={cn(
-        `
-          relative hidden shrink-0 flex-col border-r border-rule bg-case
-          md:flex
-        `,
-        isResizing ? 'transition-none' : 'transition-[width] duration-200 ease-out',
-      )}
-      ref={railRef}
-      style={{ width }}
-    >
-      <div
-        className={cn(
-          'flex items-center',
-          collapsed ? 'justify-center p-2' : 'justify-between px-4 pt-5 pb-4',
-        )}
-      >
-        {collapsed ? null : <BrandMark />}
-        <Hint
-          label={collapsed ? '展开侧栏' : '折叠侧栏'}
-          placement={collapsed ? 'right' : 'bottom'}
-        >
-          <IconButton label={collapsed ? '展开侧栏' : '折叠侧栏'} onPress={toggle} size="sm">
-            {collapsed ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}
-          </IconButton>
-        </Hint>
-      </div>
-      <div className={cn(collapsed ? 'px-2' : 'px-3')}>
-        <Link
-          aria-label={collapsed ? '新建文章' : undefined}
-          className={cn(buttonClass({ className: 'w-full', tone: 'solid' }))}
-          title={collapsed ? '新建文章' : undefined}
-          to="/articles/new"
-        >
-          <SquarePen aria-hidden className="size-4 shrink-0" />
-          {collapsed ? null : '新建文章'}
-        </Link>
-      </div>
-      <nav className={cn('min-h-0 flex-1 overflow-y-auto pb-4', collapsed ? 'px-2' : 'px-3')}>
-        <NavSections collapsed={collapsed} />
+    <aside aria-label="主导航" className={rail({ collapsed })}>
+      <nav className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto mask-fade-y pb-6">
+        {NAV_SECTIONS.map((section, sectionIndex) => {
+          const isOpen = collapsed || !section.collapsible || gardenExpanded;
+
+          return (
+            <div className="grid gap-1" key={section.title}>
+              {collapsed ? (
+                sectionIndex > 0 ? (
+                  <span aria-hidden className="mx-auto my-0.5 h-px w-6 bg-line" />
+                ) : null
+              ) : section.collapsible ? (
+                <button
+                  aria-expanded={gardenExpanded}
+                  className="
+                    flex items-center justify-between rounded-control px-3 py-1 text-micro
+                    font-medium text-ink-subtle transition-colors duration-feedback
+                    mouse:hover:text-ink-muted
+                  "
+                  onClick={() => setGardenExpanded((open) => !open)}
+                  type="button"
+                >
+                  <span>{section.title}</span>
+                  <ChevronDown
+                    aria-hidden
+                    className={cn(
+                      'size-3.5 transition-transform duration-move-state ease-out-soft',
+                      !gardenExpanded && '-rotate-90',
+                    )}
+                  />
+                </button>
+              ) : (
+                <p className="px-3 py-1 text-micro font-medium text-ink-subtle">{section.title}</p>
+              )}
+
+              <div
+                className={cn(
+                  'grid transition-[grid-template-rows,opacity] duration-move-state ease-out-soft',
+                  isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+                )}
+              >
+                <div className="grid gap-0.5 overflow-hidden">
+                  {section.items.map((item) => (
+                    <NavRow collapsed={collapsed} item={item} key={item.path} />
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </nav>
-      <div className="border-t border-rule p-3">
-        <AccountBlock collapsed={collapsed} layout="rail" />
-      </div>
-      {/* 把手即 rail 右边本身：命中区中心对准边线，hover/拖拽时向两侧变粗 */}
-      <div
-        {...handleProps}
-        aria-label="调整侧栏宽度"
-        aria-valuenow={width}
-        className="group absolute inset-y-0 -right-1 z-10 w-2 cursor-col-resize"
-      >
-        <span
-          className={cn(
-            `
-              absolute inset-y-0 left-1/2 w-px -translate-x-1/2 rounded-full transition-all
-              duration-150
-            `,
-            isResizing
-              ? 'w-1.5 bg-accent-rule'
-              : `
-                bg-transparent
-                group-hover:w-1.5 group-hover:bg-accent-rule
-              `,
-          )}
-        />
-      </div>
     </aside>
   );
 };

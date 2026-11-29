@@ -1,9 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { NewArticlePage } from '@/features/articles/new-article-page';
 import { RoutePending } from '@/ui/route-pending';
 
+const EmptyRouteOutlet = () => null;
+
 export const Route = createFileRoute('/articles/new')({
-  component: NewArticlePage,
+  staticData: { fullBleed: true },
+  component: EmptyRouteOutlet,
   pendingComponent: RoutePending,
 });

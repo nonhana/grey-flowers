@@ -6,30 +6,33 @@ import { useState } from 'react';
 import { usersDetailOptions } from '@/app/server-state/modules/users';
 import { formatDateTime } from '@/lib/format';
 import { pageUrl } from '@/lib/page-url';
-import { Button } from '@/ui/button';
-import { EmptyState, Skeleton } from '@/ui/feedback';
 import { AssetImage } from '@/ui/image';
-import { AppDialog } from '@/ui/overlay';
-import { Paginator } from '@/ui/paginator';
-import { MetaLine } from '@/ui/surface';
+import { Button } from '@/ui/primitives/button';
+import { AppDialog } from '@/ui/primitives/dialog';
+import {
+  Badge,
+  Bone,
+  MetaLine,
+  Paginator,
+  SectionHeader,
+  StateBlock,
+} from '@/ui/primitives/surface';
 
 const COMMENT_PAGE_SIZE = 10;
 
 const CommentRow = ({ comment }: { comment: CommentAdmin }) => (
-  <article className="grid gap-1.5">
+  <article className="grid gap-1.5 rounded-control bg-surface-subtle p-3.5">
     <MetaLine>
-      <span className="max-w-64 truncate font-mono text-2xs text-ink-dim" title={comment.path}>
+      <span className="max-w-64 truncate" title={comment.path}>
         {comment.path}
       </span>
-      <span className="shrink-0 font-mono text-2xs text-ink-dim">
-        {formatDateTime(comment.publishedAt)}
-      </span>
+      <span>{formatDateTime(comment.publishedAt)}</span>
       <a
         aria-label="在访客页打开"
         className="
-          inline-flex shrink-0 items-center gap-0.5 font-mono text-2xs text-ink-dim
-          transition-colors
-          hover:text-accent-text
+          inline-flex shrink-0 items-center gap-0.5 text-ink-subtle transition-colors
+          duration-feedback ease-out-soft
+          mouse:hover:text-accent-solid
         "
         href={pageUrl(comment.path)}
         rel="noreferrer noopener"
@@ -40,28 +43,24 @@ const CommentRow = ({ comment }: { comment: CommentAdmin }) => (
     </MetaLine>
 
     {comment.replyToUser ? (
-      <p className="truncate font-mono text-2xs text-ink-dim">
-        回复了
-        <span className="text-accent-text">@{comment.replyToUser.username}</span>
+      <p className="truncate font-mono text-caption text-ink-subtle">
+        回复了 <span className="text-accent-text">@{comment.replyToUser.username}</span>
         {comment.replyToComment ? `：${comment.replyToComment.content}` : ''}
       </p>
     ) : null}
 
-    <p className="line-clamp-3 text-base/relaxed whitespace-pre-line text-ink">{comment.content}</p>
+    <p className="line-clamp-3 text-label whitespace-pre-line text-ink">{comment.content}</p>
   </article>
 );
 
 const CommentRowSkeleton = () => (
-  <article aria-hidden className="grid gap-1.5">
-    <Skeleton className="h-[1.45em] w-2/3 text-2xs" />
-    <Skeleton className="h-[1.45em] w-10 text-2xs" />
-    <Skeleton className="h-[1.45em] w-full text-base" />
-    <Skeleton className="h-[1.45em] w-full text-base" />
-    <Skeleton className="h-[1.45em] w-3/4 text-base" />
+  <article aria-hidden className="grid gap-2 rounded-control bg-surface-subtle p-3.5">
+    <Bone className="h-3.5 w-2/3" />
+    <Bone className="h-4 w-full" />
+    <Bone className="h-4 w-3/4" />
   </article>
 );
 
-/** 单次打开会话内的详情体：评论页码构成 query key，翻页/重试都由 Query 驱动 */
 const DetailBody = ({ user }: { user: UserAdminSummary }) => {
   const [commentPage, setCommentPage] = useState(1);
 
@@ -74,61 +73,60 @@ const DetailBody = ({ user }: { user: UserAdminSummary }) => {
   const data: UserAdminDetailData | undefined = detailQuery.data;
   const loading = detailQuery.isPending;
   const busy = detailQuery.isFetching;
-  const error = detailQuery.error ? '无法加载用户详情，请稍后重试。' : '';
+  const error = detailQuery.error ? '无法加载用户详情，请稍后再试' : '';
 
   const totalComments = data?.comments.total ?? 0;
   const totalPages = data ? Math.max(1, Math.ceil(data.comments.total / COMMENT_PAGE_SIZE)) : 1;
 
   return (
-    <div className="grid gap-4">
-      <section aria-busy={busy} className="grid gap-4">
-        <h3 className="font-mono text-xs text-ink-dim">评论历史</h3>
+    <section aria-busy={busy} className="grid gap-3.5">
+      <SectionHeader count={data ? totalComments : undefined} title="评论历史" />
 
-        {loading ? (
-          <div className="grid animate-content-in gap-4" key="skeleton">
-            {Array.from({ length: 4 }, (_, index) => (
-              <CommentRowSkeleton key={index} />
-            ))}
-          </div>
-        ) : error ? (
-          <EmptyState
-            action={
-              <Button onPress={() => void detailQuery.refetch()} size="sm">
-                重试
-              </Button>
-            }
-            icon={<CloudOff aria-hidden />}
-            title="没能连上评论历史"
-          >
-            {error}
-          </EmptyState>
-        ) : data && data.comments.items.length === 0 ? (
-          <EmptyState icon={<MessagesSquare aria-hidden />} title="还没有评论">
-            该用户发布评论后会显示在这里。
-          </EmptyState>
-        ) : (
-          <div className="grid animate-content-in gap-4" key="content">
-            {data?.comments.items.map((comment) => (
-              <CommentRow comment={comment} key={comment.id} />
-            ))}
-          </div>
-        )}
+      {loading ? (
+        <div className="grid revealing gap-3" key="skeleton">
+          {Array.from({ length: 3 }, (_, index) => (
+            <CommentRowSkeleton key={index} />
+          ))}
+        </div>
+      ) : error ? (
+        <StateBlock
+          action={
+            <Button onClick={() => void detailQuery.refetch()} size="sm" tone="outline">
+              重试
+            </Button>
+          }
+          description={error}
+          icon={<CloudOff aria-hidden />}
+          title="没能连上评论历史"
+          tone="error"
+        />
+      ) : data && data.comments.items.length === 0 ? (
+        <StateBlock
+          description="该用户发布评论后会显示在这里"
+          icon={<MessagesSquare aria-hidden />}
+          title="还没有评论"
+        />
+      ) : (
+        <div className="grid revealing gap-3" key="content">
+          {data?.comments.items.map((comment) => (
+            <CommentRow comment={comment} key={comment.id} />
+          ))}
+        </div>
+      )}
 
-        {data ? (
-          <Paginator
-            onChange={setCommentPage}
-            page={commentPage}
-            total={totalComments}
-            totalPages={totalPages}
-            unit="条"
-          />
-        ) : null}
-      </section>
-    </div>
+      {data ? (
+        <Paginator
+          onChange={setCommentPage}
+          page={commentPage}
+          total={totalComments}
+          totalPages={totalPages}
+          unit="条"
+        />
+      ) : null}
+    </section>
   );
 };
 
-/** 只读视图，编辑/删除走列表卡片操作 */
 export const UserDetailDialog = ({
   onClose,
   onExited,
@@ -143,43 +141,38 @@ export const UserDetailDialog = ({
   user: UserAdminSummary | null;
 }) => (
   <AppDialog
-    isOpen={open}
     onExited={onExited}
     onOpenChange={(nextOpen) => {
       if (!nextOpen) onClose();
     }}
-    size="lg"
+    open={open}
+    size="editor"
     title="用户详情"
   >
     {user ? (
-      <div className="grid gap-5">
+      <div className="grid gap-6">
         <div className="flex min-w-0 items-center gap-4">
-          <span className="grid size-16 shrink-0 overflow-hidden rounded-full bg-well">
+          <span className="grid size-14 shrink-0 overflow-hidden rounded-pill bg-surface-subtle">
             <AssetImage alt="" className="size-full object-cover" src={user.avatar} />
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="truncate text-base text-ink-strong">{user.username}</span>
+              <span className="truncate text-title-sm font-semibold text-ink">{user.username}</span>
               {user.role === 'ADMIN' ? (
-                <span
-                  className="
-                    shrink-0 rounded-sm border border-accent-rule px-1 font-mono text-2xs
-                    text-accent-text
-                  "
-                >
+                <Badge pill tone="accent">
                   ADMIN
-                </span>
+                </Badge>
               ) : null}
             </div>
             <MetaLine className="mt-1">
-              <span className="truncate font-mono text-2xs text-ink-dim">{user.email}</span>
+              <span className="truncate">{user.email}</span>
               {user.site ? (
                 <a
                   aria-label="访问用户主页"
                   className="
-                    inline-flex shrink-0 items-center gap-0.5 font-mono text-2xs text-ink-dim
-                    transition-colors
-                    hover:text-accent-text
+                    inline-flex shrink-0 items-center gap-0.5 text-ink-subtle transition-colors
+                    duration-feedback ease-out-soft
+                    mouse:hover:text-accent-solid
                   "
                   href={user.site}
                   rel="noreferrer noopener"
@@ -189,16 +182,8 @@ export const UserDetailDialog = ({
                   主页
                 </a>
               ) : null}
-              <span className="shrink-0 font-mono text-2xs text-ink-dim">
-                注册于 {formatDateTime(user.createdAt)}
-              </span>
-              <span
-                className="
-                  shrink-0 rounded-sm bg-well px-1.5 py-0.5 font-mono text-2xs text-ink-dim
-                "
-              >
-                共 {user.commentCount} 条评论
-              </span>
+              <span>注册于 {formatDateTime(user.createdAt)}</span>
+              <span>共 {user.commentCount} 条评论</span>
             </MetaLine>
           </div>
         </div>

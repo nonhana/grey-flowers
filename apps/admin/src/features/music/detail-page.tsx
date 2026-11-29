@@ -1,58 +1,59 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
-import { ArrowLeft, Disc3, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeft, CloudOff, Disc3, Pause, Pencil, Play, Trash2 } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { apiClient } from '@/app/api/index';
 import { invalidateMusicAfterMutation, musicDetailOptions } from '@/app/server-state/modules/music';
 import { formatDateTime, formatDuration } from '@/lib/format';
-import { toastError } from '@/lib/toast';
+import { toast, toastError } from '@/lib/toast';
 import { usePlayerStore } from '@/store/player';
-import { Button, buttonClass } from '@/ui/button';
-import { Skeleton, StatusReadout } from '@/ui/feedback';
 import { AssetImage } from '@/ui/image';
-import { ConfirmDialog } from '@/ui/overlay';
-import { MetaLine, PageBody, PageHeader, Panel, SectionLabel } from '@/ui/surface';
+import { Button } from '@/ui/primitives/button';
+import { ConfirmDialog } from '@/ui/primitives/dialog';
+import {
+  Badge,
+  Bone,
+  Card,
+  MetaLine,
+  PageHeader,
+  PageShell,
+  SectionHeader,
+  StateBlock,
+} from '@/ui/primitives/surface';
 
 import { EditMusicDialog } from './edit-dialog';
 
-const Row = ({ children, label }: { children: React.ReactNode; label: string }) => (
-  <div className="grid grid-cols-[6rem_1fr] items-baseline gap-3 py-2">
-    <dt className="font-mono text-2xs text-ink-dim">{label}</dt>
-    <dd className="m-0 text-base text-ink">{children}</dd>
+const Row = ({ children, label }: { children: ReactNode; label: string }) => (
+  <div className="grid grid-cols-[6rem_1fr] items-baseline gap-3 py-2.5">
+    <dt className="font-mono text-caption text-ink-subtle">{label}</dt>
+    <dd className="m-0 text-label text-ink">{children}</dd>
   </div>
 );
 
 const DetailSkeleton = () => (
-  <PageBody>
-    <div className="grid animate-content-in gap-4">
-      <div className="flex items-center gap-2">
-        <Skeleton className="size-10 shrink-0 rounded-control" />
-        <Skeleton className="h-7 w-40" />
-        <Skeleton className="ml-auto h-7 w-20 rounded-full" />
+  <PageShell>
+    <div className="grid revealing gap-5">
+      <div className="flex items-center gap-3">
+        <Bone className="size-9 rounded-pill" />
+        <Bone className="h-7 w-44" />
+        <Bone className="ml-auto h-6 w-24 rounded-pill" />
       </div>
-      <Skeleton className="mx-auto aspect-square w-full max-w-72 rounded-panel" />
-      <div className="grid gap-2 rounded-panel border border-rule bg-case-raised p-4">
-        <Skeleton className="h-[1.45em] w-12 text-2xs" />
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-10 w-24 rounded-control" />
-          <Skeleton className="h-[1.45em] w-20 text-2xs" />
-        </div>
-      </div>
-      <div className="grid gap-2 rounded-panel border border-rule bg-case-raised p-4">
-        <Skeleton className="h-[1.45em] w-16 text-2xs" />
-        <div className="divide-y divide-rule">
-          {Array.from({ length: 6 }, (_, index) => (
-            <div className="flex items-center justify-between gap-4 py-2.5" key={index}>
-              <Skeleton className="h-[1.45em] w-10 text-2xs" />
-              <Skeleton className="h-[1.55em] w-32 text-base" />
+      <Bone className="mx-auto aspect-square w-full max-w-72 rounded-panel" />
+      <Card className="grid gap-3 p-5">
+        <Bone className="h-4 w-16" />
+        <div className="grid gap-2.5">
+          {Array.from({ length: 5 }, (_, index) => (
+            <div className="flex items-center justify-between gap-4 py-1.5" key={index}>
+              <Bone className="h-3.5 w-14" />
+              <Bone className="h-4 w-40" />
             </div>
           ))}
         </div>
-      </div>
+      </Card>
     </div>
-  </PageBody>
+  </PageShell>
 );
 
 export const MusicDetailPage = () => {
@@ -73,15 +74,15 @@ export const MusicDetailPage = () => {
 
   const removeMutation = useMutation({
     mutationFn: () => apiClient.music.remove(id),
-    onSuccess: async () => {
-      removeTrack(id);
-      toast.success('已从音乐库删除。');
-      await invalidateMusicAfterMutation();
-      await navigate({ to: '/music' });
-    },
     onError: (removeError) => {
       toastError(removeError);
       setConfirmDelete(false);
+    },
+    onSuccess: async () => {
+      removeTrack(id);
+      toast.success('已从音乐库删除');
+      await invalidateMusicAfterMutation();
+      await navigate({ to: '/music' });
     },
   });
 
@@ -91,12 +92,19 @@ export const MusicDetailPage = () => {
 
   if (detailQuery.error) {
     return (
-      <PageBody>
-        <div className="grid justify-items-center gap-4 py-16 text-center">
-          <p className="text-md text-ink-dim">无法加载这首音乐。</p>
-          <Button onPress={() => void detailQuery.refetch()}>重试</Button>
-        </div>
-      </PageBody>
+      <PageShell>
+        <StateBlock
+          action={
+            <Button onClick={() => void detailQuery.refetch()} tone="outline">
+              重试
+            </Button>
+          }
+          description="请稍后再试或返回音乐库"
+          icon={<CloudOff aria-hidden />}
+          title="无法加载这首音乐"
+          tone="error"
+        />
+      </PageShell>
     );
   }
 
@@ -109,7 +117,6 @@ export const MusicDetailPage = () => {
       toggle();
       return;
     }
-    // 点播即播这首：队列里有就按原位播，没有就插到队首再播——不再让 findIndex=-1 被钳成 0 而播错歌
     const index = playlist.findIndex((track) => track.id === music.id);
     if (index === -1) {
       play([music, ...playlist], 0);
@@ -119,88 +126,88 @@ export const MusicDetailPage = () => {
   };
 
   return (
-    <PageBody>
-      <PageHeader
-        actions={
-          <StatusReadout
-            label={music.inActivity ? '已被动态引用' : '未进入动态'}
-            tone={music.inActivity ? 'busy' : 'ok'}
-          />
-        }
-        leading={
-          <Link
-            aria-label="返回音乐库"
-            className={buttonClass({
-              className: 'size-10 px-0',
-              tone: 'ghost',
-            })}
-            to="/music"
-          >
-            <ArrowLeft aria-hidden className="size-4" />
-          </Link>
-        }
-        title={music.title}
-      />
+    <PageShell>
+      <div className="grid gap-5">
+        <PageHeader
+          actions={
+            <Badge pill tone={music.inActivity ? 'accent' : 'neutral'}>
+              {music.inActivity ? '已被动态引用' : '未进入动态'}
+            </Badge>
+          }
+          leading={
+            <Link
+              aria-label="返回音乐库"
+              className="
+                grid size-9 press place-items-center rounded-pill text-ink-muted transition-colors
+                duration-feedback ease-out-soft
+                mouse:hover:bg-accent-wash mouse:hover:text-accent-solid
+              "
+              to="/music"
+            >
+              <ArrowLeft aria-hidden className="size-4.5" />
+            </Link>
+          }
+          title={music.title}
+        />
 
-      <div className="mt-5 grid gap-4">
         <div
           className="
             mx-auto grid aspect-square w-full max-w-72 place-items-center overflow-hidden
-            rounded-panel border border-rule bg-case-raised
+            rounded-panel bg-surface shadow-ambient
           "
         >
           {music.cover ? (
             <AssetImage alt="" className="size-full object-cover" src={music.cover} />
           ) : (
-            <Disc3 aria-hidden className="size-10 text-ink-dim" />
+            <Disc3 aria-hidden className="size-10 text-ink-subtle" />
           )}
         </div>
 
-        <Panel className="grid gap-2 p-4">
-          <SectionLabel>播放</SectionLabel>
-          <div className="flex items-center gap-2">
+        <Card className="grid gap-3 p-5">
+          <SectionHeader title="试听" />
+          <div className="flex items-center gap-3">
             <Button
-              icon={isPlaying ? <Disc3 aria-hidden /> : undefined}
-              onPress={togglePlayback}
-              tone="solid"
+              icon={isPlaying ? <Pause aria-hidden /> : <Play aria-hidden />}
+              onClick={togglePlayback}
+              tone="primary"
             >
               {isPlaying ? '暂停' : '播放'}
             </Button>
-            <span className="font-mono text-2xs text-ink-dim">
+            <span className="font-mono text-caption text-ink-subtle">
               {isCurrent ? (isPlaying ? '播放中' : '已暂停') : '尚未播放'}
             </span>
           </div>
-        </Panel>
+        </Card>
 
-        <Panel className="grid gap-2 p-4">
-          <SectionLabel>元数据</SectionLabel>
-          <dl className="m-0 divide-y divide-rule">
+        <Card className="grid gap-2 p-5">
+          <SectionHeader title="元数据" />
+          <dl className="m-0 divide-y divide-line-subtle">
             <Row label="标题">{music.title}</Row>
             <Row label="艺术家">{music.artist || '未知艺术家'}</Row>
             <Row label="专辑">{music.album || '未知专辑'}</Row>
             <Row label="时长">{formatDuration(music.seconds)}</Row>
             <Row label="上传于">{formatDateTime(music.createdAt)}</Row>
-            <Row label="被动态引用">
+            <Row label="动态引用">
               {music.inActivity ? `是（${String(music.activityCount)} 条动态）` : '否'}
             </Row>
           </dl>
-        </Panel>
+        </Card>
 
-        <Panel className="grid gap-2 p-4">
-          <SectionLabel>资产</SectionLabel>
-          <div className="m-0 divide-y divide-rule">
-            <div className="grid gap-1 py-2">
+        <Card className="grid gap-2 p-5">
+          <SectionHeader title="关联资产" />
+          <div className="divide-y divide-line-subtle">
+            <div className="grid gap-1.5 py-2.5">
               <MetaLine>
                 <span>音源</span>
-                <span className="ml-auto font-mono text-xs">
+                <span className="ml-auto max-w-full truncate">
                   {music.sourceAsset?.deliveryUrl ?? music.src}
                 </span>
               </MetaLine>
               {music.sourceAsset ? (
                 <Link
                   className="
-                    text-base text-accent-text
-                    hover:underline
+                    text-label font-medium text-accent-text
+                    mouse:hover:underline
                   "
                   params={{ assetId: String(music.sourceAsset.id) }}
                   to="/assets/$assetId"
@@ -209,16 +216,16 @@ export const MusicDetailPage = () => {
                 </Link>
               ) : null}
             </div>
-            <div className="grid gap-1 py-2">
+            <div className="grid gap-1.5 py-2.5">
               <MetaLine>
                 <span>封面</span>
-                <span className="ml-auto font-mono text-xs">{music.cover}</span>
+                <span className="ml-auto max-w-full truncate">{music.cover}</span>
               </MetaLine>
               {music.coverAsset ? (
                 <Link
                   className="
-                    text-base text-accent-text
-                    hover:underline
+                    text-label font-medium text-accent-text
+                    mouse:hover:underline
                   "
                   params={{ assetId: String(music.coverAsset.id) }}
                   to="/assets/$assetId"
@@ -228,45 +235,42 @@ export const MusicDetailPage = () => {
               ) : null}
             </div>
           </div>
-        </Panel>
+        </Card>
 
-        <Panel className="grid gap-3 p-4">
-          <SectionLabel>操作</SectionLabel>
+        <Card className="grid gap-3 p-5">
+          <SectionHeader title="操作" />
           <div className="flex flex-wrap items-center gap-2">
             <Button
               icon={<Pencil aria-hidden />}
-              onPress={() => {
-                setEditingOpen(true);
-              }}
-              tone="quiet"
+              onClick={() => setEditingOpen(true)}
+              tone="outline"
             >
-              编辑
+              编辑信息
             </Button>
             <Button
+              disabled={removeMutation.isPending}
               icon={<Trash2 aria-hidden />}
-              isDisabled={removeMutation.isPending}
-              onPress={() => {
-                setConfirmDelete(true);
-              }}
-              tone="warnish"
+              onClick={() => setConfirmDelete(true)}
+              tone="destructive"
             >
-              删除
+              删除音乐
             </Button>
           </div>
-        </Panel>
+        </Card>
       </div>
 
       <EditMusicDialog music={music} onClose={() => setEditingOpen(false)} open={editingOpen} />
 
       <ConfirmDialog
+        busy={removeMutation.isPending}
         confirmLabel="删除音乐"
-        isDestructive
-        isOpen={confirmDelete}
-        message={`「${music.title}」的记录会被删除；音源与封面资产会保留在资产库，可稍后到资产库清理。`}
-        onCancel={() => setConfirmDelete(false)}
+        description={`「${music.title}」的记录将被移除，音源与封面保留在资产库中`}
         onConfirm={() => removeMutation.mutate()}
+        onOpenChange={setConfirmDelete}
+        open={confirmDelete}
         title={`删除「${music.title}」？`}
+        tone="destructive"
       />
-    </PageBody>
+    </PageShell>
   );
 };

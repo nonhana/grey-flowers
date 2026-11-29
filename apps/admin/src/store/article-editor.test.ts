@@ -1,15 +1,16 @@
 import type { ArticleAdmin, ArticleSaveInput } from '@grey-flowers/contracts';
-import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiNetworkError, ApiRequestError } from '@/app/api/errors';
 import { queryClient } from '@/app/server-state/client';
 import { articlesKeys } from '@/app/server-state/modules/articles';
+import { toast, toastError } from '@/lib/toast';
 
 import type { RestoreCandidate } from './article-editor';
 import { createArticleEditorStore, toDraft } from './article-editor';
 
 const api = vi.hoisted(() => ({
+  create: vi.fn<(...args: Array<unknown>) => Promise<unknown>>(),
   detail: vi.fn<(...args: Array<unknown>) => Promise<unknown>>(),
   publish: vi.fn<(...args: Array<unknown>) => Promise<unknown>>(),
   requestPreviewToken: vi.fn<(...args: Array<unknown>) => Promise<unknown>>(),
@@ -25,13 +26,13 @@ const idb = vi.hoisted(() => ({
 }));
 
 vi.mock('idb-keyval', () => idb);
-vi.mock('sonner', () => ({
+vi.mock('@/lib/toast', () => ({
   toast: {
     error: vi.fn<(...args: Array<unknown>) => void>(),
     success: vi.fn<(...args: Array<unknown>) => void>(),
   },
+  toastError: vi.fn<(...args: Array<unknown>) => void>(),
 }));
-vi.mock('@/lib/toast', () => ({ toastError: vi.fn<(...args: Array<unknown>) => void>() }));
 // 只替换 apiClient，错误判定仍走真实实现：isApiRequestError/isApiNetworkError 依赖 instanceof，桩掉就测假了
 vi.mock('@/app/api/index', async () => {
   const errors = await import('@/app/api/errors');
@@ -378,7 +379,7 @@ describe('article-editor · 保存链与恢复', () => {
     const result = await store.getState().publish();
 
     expect(result).not.toBeNull();
-    expect(toast.error).toHaveBeenCalledWith('版本列表加载失败。');
+    expect(toast.error).toHaveBeenCalledWith('版本列表加载失败');
   });
 
   it('存在恢复槽且内容与当前稿不同时展示，时钟不再参与判定', async () => {
@@ -435,5 +436,183 @@ describe('article-editor · 保存链与恢复', () => {
 
     expect(store.getState().draft?.content).toBe('server');
     expect(idb.del).toHaveBeenCalledWith(`gf.article-draft.${ARTICLE_ID}`);
+  });
+});
+
+const DRAFT_SLUG_RE = /^draft-\d+$/;
+
+describe('article-editor · 新建文章零阻尼懒创建', () => {
+  it('空白未输入即 flushNow 零请求，不留空草稿', async () => {
+    const onCreated = vi.fn<(article: ArticleAdmin) => void>();
+    const store = createArticleEditorStore(null, { onCreated });
+
+    expect(store.getState().loading).toBe(false);
+    expect(store.getState().draft).not.toBeNull();
+
+    const ok = await store.getState().flushNow();
+
+    expect(ok).toBe(false);
+    expect(api.create).not.toHaveBeenCalled();
+    expect(onCreated).not.toHaveBeenCalled();
+  });
+
+  it('无标题只写正文时静默 POST /articles，补齐无题草稿与 draft- slug 并回调 onCreated', async () => {
+    const onCreated = vi.fn<(article: ArticleAdmin) => void>();
+    const created: ArticleAdmin = {
+      ...articleAt(1, '第一段正文'),
+      id: 99,
+      title: '无题草稿',
+      to: '/articles/draft-123',
+    };
+    api.create.mockResolvedValueOnce(created);
+
+    const store = createArticleEditorStore(null, { onCreated });
+    store.getState().updateDraft({ content: '第一段正文' });
+    const ok = await store.getState().flushNow();
+
+    expect(ok).toBe(true);
+    expect(api.create).toHaveBeenCalledTimes(1);
+    const payload = api.create.mock.calls[0]?.[0] as {
+      content?: string;
+      slug?: string;
+      title?: string;
+    };
+    expect(payload.title).toBe('无题草稿');
+    expect(payload.content).toBe('第一段正文');
+    expect(payload.slug).toMatch(DRAFT_SLUG_RE);
+    expect(onCreated).toHaveBeenCalledWith(created);
+    expect(store.getState().articleId).toBe(99);
+    expect(store.getState().phase).toBe('saved');
+  });
+
+  it('创建在途期间继续输入或并发 flushNow 保持单飞创建，落地后自动衔接 PATCH 修订号保存链', async () => {
+    const firstCreate = defer<ArticleAdmin>();
+    const created: ArticleAdmin = {
+      ...articleAt(1, 'v1'),
+      id: 77,
+      title: '晨光日记',
+    };
+    const updated: ArticleAdmin = {
+      ...created,
+      content: 'v2-after-create',
+      revision: 2,
+    };
+    api.create.mockReturnValueOnce(firstCreate.promise);
+    api.save.mockResolvedValueOnce(updated);
+
+    const store = createArticleEditorStore(null);
+    store.getState().updateDraft({ content: 'v1', title: '晨光日记' });
+
+    const flush1 = store.getState().flushNow();
+    store.getState().updateDraft({ content: 'v2-after-create' });
+    const flush2 = store.getState().flushNow();
+
+    expect(api.create).toHaveBeenCalledTimes(1);
+
+    firstCreate.resolve(created);
+    const [ok1, ok2] = await Promise.all([flush1, flush2]);
+
+    expect(ok1).toBe(true);
+    expect(ok2).toBe(true);
+    expect(api.create).toHaveBeenCalledTimes(1);
+    expect(api.save).toHaveBeenCalledTimes(1);
+    expect(api.save).toHaveBeenCalledWith(
+      77,
+      expect.objectContaining({
+        content: 'v2-after-create',
+        expectedRevision: 1,
+        title: '晨光日记',
+      }),
+    );
+    expect(store.getState().revision).toBe(2);
+    expect(store.getState().dirty).toBe(false);
+  });
+
+  it('800ms 懒创建防抖触发前卸载（dispose）取消请求，绝不发出孤儿 POST /articles', async () => {
+    vi.useFakeTimers();
+    try {
+      const onCreated = vi.fn<(article: ArticleAdmin) => void>();
+      const store = createArticleEditorStore(null, { onCreated });
+
+      store.getState().updateDraft({ content: '刚敲了一行就退出' });
+      store.getState().dispose();
+
+      await vi.advanceTimersByTimeAsync(1500);
+
+      expect(api.create).not.toHaveBeenCalled();
+      expect(onCreated).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('在途懒创建完成前卸载（dispose）不再回调 onCreated 劫持路由', async () => {
+    const firstCreate = defer<ArticleAdmin>();
+    const onCreated = vi.fn<(article: ArticleAdmin) => void>();
+    api.create.mockReturnValueOnce(firstCreate.promise);
+
+    const store = createArticleEditorStore(null, { onCreated });
+    store.getState().updateDraft({ content: '在途创建' });
+    const flushing = store.getState().flushNow();
+    store.getState().dispose();
+
+    firstCreate.resolve({ ...articleAt(1, '在途创建'), id: 88 });
+    await flushing;
+
+    expect(onCreated).not.toHaveBeenCalled();
+  });
+});
+
+describe('article-editor · 冲突覆盖与版本恢复缓存/错误兜底', () => {
+  it('resolveConflict(keep-mine) 与 restoreVersion 均标记文章列表缓存失效', async () => {
+    const listQuery = { page: 1, pageSize: 20, q: '', status: 'all' } as const;
+    const store = await createLoadedStore();
+
+    api.save.mockRejectedValueOnce(requestError('ARTICLE_STALE'));
+    api.detail.mockResolvedValueOnce(articleAt(9, 'server'));
+    store.getState().updateDraft({ content: 'mine' });
+    await store.getState().flushNow();
+
+    queryClient.setQueryData(articlesKeys.list(listQuery), []);
+    api.save.mockResolvedValueOnce(articleAt(10, 'mine'));
+    await store.getState().resolveConflict('keep-mine');
+    expect(queryClient.getQueryState(articlesKeys.list(listQuery))?.isInvalidated).toBe(true);
+
+    queryClient.setQueryData(articlesKeys.list(listQuery), []);
+    api.save.mockResolvedValueOnce(articleAt(11, 'restored'));
+    await store.getState().restoreVersion({
+      createdAt: '2026-08-01T00:00:00.000Z',
+      content: 'restored',
+      description: null,
+      id: 1,
+      revision: 1,
+      title: '旧版',
+      wordCount: 8,
+    });
+    expect(queryClient.getQueryState(articlesKeys.list(listQuery))?.isInvalidated).toBe(true);
+  });
+
+  it('restoreVersion 与 requestPreview 失败时捕获异常并触发 toastError', async () => {
+    const store = await createLoadedStore();
+    const saveError = new Error('restore failed');
+    api.save.mockRejectedValueOnce(saveError);
+
+    await expect(
+      store.getState().restoreVersion({
+        createdAt: '2026-08-01T00:00:00.000Z',
+        content: '旧正文',
+        description: null,
+        id: 1,
+        revision: 1,
+        title: '旧标题',
+        wordCount: 3,
+      }),
+    ).resolves.toBeUndefined();
+    expect(toastError).toHaveBeenCalledWith(saveError);
+
+    const previewError = new Error('preview failed');
+    api.requestPreviewToken.mockRejectedValueOnce(previewError);
+    await expect(store.getState().requestPreview()).resolves.toBeNull();
+    expect(toastError).toHaveBeenCalledWith(previewError);
   });
 });

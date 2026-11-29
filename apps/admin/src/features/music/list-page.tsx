@@ -1,10 +1,8 @@
 import type { MusicAdmin, MusicListQuery } from '@grey-flowers/contracts';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useNavigate, useSearch } from '@tanstack/react-router';
-import { cn } from 'cn';
+import { Link, useSearch } from '@tanstack/react-router';
 import { CloudOff, Disc3, Music2, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { toast } from 'sonner';
 
 import { apiClient } from '@/app/api/index';
 import { invalidateMusicAfterMutation, musicListOptions } from '@/app/server-state/modules/music';
@@ -13,43 +11,44 @@ import { useDialog } from '@/hooks/use-dialog';
 import { usePageClamp } from '@/hooks/use-page-clamp';
 import { useScrollReset } from '@/hooks/use-scroll-reset';
 import { useSearchNavigation } from '@/hooks/use-search-navigation';
-import { toastError } from '@/lib/toast';
+import { toast, toastError } from '@/lib/toast';
+import { cn } from '@/lib/tv';
 import { usePlayerStore } from '@/store/player';
-import { Button } from '@/ui/button';
-import { EmptyState, Skeleton } from '@/ui/feedback';
-import { FilterChip, SearchInput } from '@/ui/form';
-import { ConfirmDialog } from '@/ui/overlay';
-import { Paginator } from '@/ui/paginator';
-import { PageBody, PageHeader } from '@/ui/surface';
+import { Button, buttonClass } from '@/ui/primitives/button';
+import { ConfirmDialog } from '@/ui/primitives/dialog';
+import { SearchField } from '@/ui/primitives/field';
+import { Bone, PageHeader, PageShell, Paginator, StateBlock } from '@/ui/primitives/surface';
 
 import { EditMusicDialog } from './edit-dialog';
 import { MusicCard } from './music-card';
 
 const PAGE_SIZE = 12;
-const GRID_CLASS =
-  'grid h-full grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] auto-rows-[minmax(min-content,1fr)] gap-3';
+const GRID_CLASS = `
+  grid auto-rows-[minmax(min-content,1fr)] grid-cols-2 gap-3
+  sm:grid-cols-[repeat(auto-fill,minmax(13.5rem,1fr))] sm:gap-4
+`;
 
 const MusicCardSkeleton = () => (
   <div
     aria-hidden
-    className="flex h-full flex-col overflow-hidden rounded-panel border border-rule bg-case-raised"
+    className="flex h-full flex-col overflow-hidden rounded-panel bg-surface shadow-ambient"
   >
-    <Skeleton className="min-h-42 w-full flex-1 rounded-none" />
-    <div className="grid gap-1 px-3 py-2.5">
-      <Skeleton className="h-[1.6em] w-4/5 text-md" />
-      <Skeleton className="h-[1.45em] w-3/5 text-2xs" />
-      <Skeleton className="h-[1.45em] w-2/5 text-2xs" />
-    </div>
-    <div className="mt-auto flex gap-1.5 px-3 pb-2.5">
-      <Skeleton className="size-8 rounded-control" />
-      <Skeleton className="size-8 rounded-control" />
-      <Skeleton className="size-8 rounded-control" />
+    <Bone className="aspect-square w-full rounded-none" />
+    <div className="grid gap-1.5 p-3.5">
+      <Bone className="h-4.5 w-4/5" />
+      <Bone className="h-3.5 w-3/5" />
+      <div className="mt-2 flex items-center justify-between">
+        <Bone className="h-3.5 w-12" />
+        <div className="flex gap-1.5">
+          <Bone className="size-8 rounded-pill" />
+          <Bone className="size-8 rounded-pill" />
+        </div>
+      </div>
     </div>
   </div>
 );
 
 export const MusicLibraryPage = () => {
-  const navigate = useNavigate();
   const search = useSearch({ from: '/music/' });
   const incomplete = search.incomplete === true;
   const page = search.page ?? 1;
@@ -95,13 +94,13 @@ export const MusicLibraryPage = () => {
 
   const removeMutation = useMutation({
     mutationFn: (target: MusicAdmin) => apiClient.music.remove(target.id),
-    onSuccess: async (_data, target) => {
-      usePlayerStore.getState().removeTrack(target.id);
-      toast.success('已从音乐库删除。');
-      await invalidateMusicAfterMutation();
-    },
     onError: (removeError) => {
       toastError(removeError);
+    },
+    onSuccess: async (_data, target) => {
+      usePlayerStore.getState().removeTrack(target.id);
+      toast.success('已从音乐库删除');
+      await invalidateMusicAfterMutation();
     },
   });
 
@@ -123,50 +122,57 @@ export const MusicLibraryPage = () => {
   };
 
   return (
-    <PageBody scroll="child" width="wide">
+    <PageShell scroll="child" width="wide">
       <PageHeader
         actions={
-          <SearchInput
-            className="
-              hidden w-64
-              md:block
-            "
-            label="搜索音乐"
-            onChange={(value) => {
-              setDraft(value);
-              commitQuery(value);
-            }}
-            placeholder="搜索标题、艺术家、专辑…"
-            value={draft}
-          />
+          <Link className={buttonClass({ tone: 'primary' })} to="/music/upload">
+            <Upload aria-hidden className="size-4" />
+            上传音乐
+          </Link>
         }
-        description="音源与封面都是受管资产；删除音乐不会删除它们。"
+        count={data ? total : undefined}
+        description="音源与封面都是受管资产，删除音乐不会删除它们"
         title="音乐库"
       />
 
-      <div className="mt-5 flex items-center gap-2">
-        <Button
-          icon={<Upload aria-hidden />}
-          onPress={() => void navigate({ to: '/music/upload' })}
-          tone="solid"
-        >
-          上传音乐
-        </Button>
-        <FilterChip
-          isSelected={incomplete}
-          onPress={() => {
-            navigateSearch({
-              incomplete: incomplete ? undefined : true,
-              page: undefined,
-            });
-          }}
-        >
-          缺元数据
-        </FilterChip>
-        <SearchInput
+      <div
+        className="
+          mt-5 flex flex-col gap-3
+          sm:flex-row sm:items-center sm:justify-between
+        "
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            aria-pressed={incomplete}
+            className={cn(
+              `
+                inline-flex h-10 press items-center gap-1.5 rounded-pill border px-4 text-label
+                font-medium transition-colors duration-feedback ease-out-soft
+              `,
+              incomplete
+                ? 'border-local-line bg-local-surface text-local-ink'
+                : `
+                  border-line bg-surface text-ink-muted shadow-ambient
+                  mouse:hover:border-accent-line mouse:hover:bg-accent-wash
+                  mouse:hover:text-accent-solid
+                `,
+            )}
+            onClick={() => {
+              navigateSearch({
+                incomplete: incomplete ? undefined : true,
+                page: undefined,
+              });
+            }}
+            type="button"
+          >
+            缺元数据
+          </button>
+        </div>
+
+        <SearchField
           className="
-            min-w-0 flex-1
-            md:hidden
+            w-full
+            sm:w-72
           "
           label="搜索音乐"
           onChange={(value) => {
@@ -180,42 +186,47 @@ export const MusicLibraryPage = () => {
 
       <section
         aria-busy={busy}
-        inert={placeholder}
-        ref={listRef}
         className={cn(
-          `mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain transition-opacity`,
+          'mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain transition-opacity duration-state',
           placeholder && 'opacity-60',
         )}
+        inert={placeholder}
+        ref={listRef}
       >
         {loading || clamping ? (
-          <div className={cn(GRID_CLASS, 'animate-content-in')} key="skeleton">
+          <div className={cn(GRID_CLASS, 'revealing')} key="skeleton">
             {Array.from({ length: PAGE_SIZE }, (_, index) => (
               <MusicCardSkeleton key={index} />
             ))}
           </div>
         ) : error ? (
-          <EmptyState
-            action={<Button onPress={() => void musicQuery.refetch()}>重试</Button>}
+          <StateBlock
+            action={
+              <Button onClick={() => void musicQuery.refetch()} tone="outline">
+                重试
+              </Button>
+            }
+            description="无法加载音乐库，请稍后重试"
             icon={<CloudOff aria-hidden />}
             title="没能连上音乐库"
-          >
-            无法加载音乐库，请稍后重试。
-          </EmptyState>
+            tone="error"
+          />
         ) : data && data.items.length === 0 ? (
-          <EmptyState
+          <StateBlock
             action={
               hasQuery ? (
                 <Button
-                  onPress={() => {
+                  onClick={() => {
                     setDraft('');
                     navigateSearch({ page: undefined, search: undefined }, true);
                   }}
+                  tone="outline"
                 >
                   清除搜索
                 </Button>
               ) : incomplete ? (
                 <Button
-                  onPress={() =>
+                  onClick={() =>
                     navigateSearch(
                       {
                         incomplete: undefined,
@@ -225,30 +236,29 @@ export const MusicLibraryPage = () => {
                       true,
                     )
                   }
+                  tone="outline"
                 >
                   查看全部
                 </Button>
               ) : (
-                <Button
-                  icon={<Upload aria-hidden />}
-                  onPress={() => void navigate({ to: '/music/upload' })}
-                  tone="solid"
-                >
+                <Link className={buttonClass({ tone: 'primary' })} to="/music/upload">
+                  <Upload aria-hidden className="size-4" />
                   上传第一首音乐
-                </Button>
+                </Link>
               )
+            }
+            description={
+              hasQuery
+                ? '换一个关键词，或者清除搜索查看全部'
+                : incomplete
+                  ? '所有曲目都有艺术家与专辑信息'
+                  : '上传音频时会自动解析标题、艺术家、专辑与内嵌封面'
             }
             icon={hasQuery || incomplete ? <Music2 aria-hidden /> : <Disc3 aria-hidden />}
             title={hasQuery ? '没有匹配的音乐' : incomplete ? '没有缺元数据的音乐' : '音乐库是空的'}
-          >
-            {hasQuery
-              ? '换一个关键词，或清除搜索看看全部。'
-              : incomplete
-                ? '所有曲目都有艺术家与专辑信息。'
-                : '上传音频时会自动解析标题、艺术家、专辑与内嵌封面。'}
-          </EmptyState>
+          />
         ) : (
-          <div className={cn(GRID_CLASS, 'animate-content-in')} key="content">
+          <div className={cn(GRID_CLASS, 'revealing')} key="content">
             {data?.items.map((music, index) => (
               <MusicCard
                 isCurrent={currentTrack?.id === music.id}
@@ -284,19 +294,22 @@ export const MusicLibraryPage = () => {
       />
 
       <ConfirmDialog
+        busy={removeMutation.isPending}
         confirmLabel="删除音乐"
-        isDestructive
-        isOpen={deleteDialog.isOpen}
-        message={
+        description={
           deleteDialog.data
-            ? `「${deleteDialog.data.title}」的记录会被删除；音源与封面资产会保留在资产库，可稍后到资产库清理。`
+            ? `「${deleteDialog.data.title}」的记录将被移除，音源与封面保留在资产库中`
             : ''
         }
-        onCancel={deleteDialog.dismiss}
-        onConfirm={() => remove()}
+        onConfirm={remove}
         onExited={deleteDialog.clear}
+        onOpenChange={(open) => {
+          if (!open) deleteDialog.dismiss();
+        }}
+        open={deleteDialog.isOpen}
         title={deleteDialog.data ? `删除「${deleteDialog.data.title}」？` : ''}
+        tone="destructive"
       />
-    </PageBody>
+    </PageShell>
   );
 };

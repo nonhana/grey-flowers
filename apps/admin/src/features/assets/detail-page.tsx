@@ -1,9 +1,8 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
-import { cn } from 'cn';
-import { ArrowLeft, Check, Copy, Music2, Trash2 } from 'lucide-react';
+import { ArrowLeft, Check, CloudOff, Copy, Music2, Trash2 } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { apiClient } from '@/app/api/index';
 import {
@@ -12,60 +11,59 @@ import {
 } from '@/app/server-state/modules/assets';
 import { useDialog } from '@/hooks/use-dialog';
 import { formatBytes, formatDateTime, formatDurationMs } from '@/lib/format';
-import { Button, buttonClass, IconButton } from '@/ui/button';
-import { Skeleton, StatusReadout } from '@/ui/feedback';
+import { toast } from '@/lib/toast';
+import { cn } from '@/lib/tv';
 import { AssetImage } from '@/ui/image';
-import { ConfirmDialog } from '@/ui/overlay';
-import { PageBody, PageHeader, Panel, SectionLabel } from '@/ui/surface';
+import { Button, IconButton } from '@/ui/primitives/button';
+import { ConfirmDialog } from '@/ui/primitives/dialog';
+import {
+  Badge,
+  Bone,
+  Card,
+  PageHeader,
+  PageShell,
+  SectionHeader,
+  StateBlock,
+} from '@/ui/primitives/surface';
 
-import { assetErrorMessage, mediaTypeLabels, statusLabels } from './display';
+import { assetErrorMessage, mediaTypeLabels, statusBadgeTone, statusLabels } from './display';
 
-const Row = ({ children, label }: { children: React.ReactNode; label: string }) => (
-  <div className="grid grid-cols-[6rem_1fr] items-baseline gap-3 py-2">
-    <dt className="font-mono text-2xs text-ink-dim">{label}</dt>
-    <dd className="m-0 text-base text-ink">{children}</dd>
+const Row = ({ children, label }: { children: ReactNode; label: string }) => (
+  <div className="grid grid-cols-[6rem_1fr] items-baseline gap-3 py-2.5">
+    <dt className="font-mono text-caption text-ink-subtle">{label}</dt>
+    <dd className="m-0 text-label text-ink">{children}</dd>
   </div>
 );
 
 const ReferenceRow = ({ count, label }: { count: number; label: string }) => (
-  <div className="flex items-center justify-between py-1.5">
-    <span className="text-base text-ink-dim">{label}</span>
-    <span className={cn('font-mono text-2xs', count > 0 ? 'text-accent-text' : 'text-ink-dim')}>
+  <div className="flex items-center justify-between py-2">
+    <span className="text-label text-ink-muted">{label}</span>
+    <span
+      className={cn(
+        'font-mono text-caption font-medium',
+        count > 0 ? 'text-accent-solid' : 'text-ink-subtle',
+      )}
+    >
       {String(count)}
     </span>
   </div>
 );
 
 const DetailSkeleton = () => (
-  <PageBody>
-    {/* 与真实详情同构：页头位（返回/标题/状态读数）+ 图区 + 地址面板 + 元数据面板 */}
-    <div className="grid animate-content-in gap-4">
-      <div className="flex items-center gap-2">
-        <Skeleton className="size-10 shrink-0 rounded-control" />
-        <Skeleton className="h-7 w-32" />
-        <Skeleton className="ml-auto h-7 w-20 rounded-full" />
+  <PageShell>
+    <div className="grid revealing gap-5">
+      <div className="flex items-center gap-3">
+        <Bone className="size-9 rounded-pill" />
+        <Bone className="h-7 w-32" />
+        <Bone className="ml-auto h-6 w-16 rounded-pill" />
       </div>
-      <Skeleton className="h-96 w-full rounded-panel" />
-      <div className="grid gap-2 rounded-panel border border-rule bg-case-raised p-4">
-        <Skeleton className="h-[1.45em] w-16 text-2xs" />
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-10 flex-1 rounded-control" />
-          <Skeleton className="size-10 rounded-control" />
-        </div>
-      </div>
-      <div className="grid gap-2 rounded-panel border border-rule bg-case-raised p-4">
-        <Skeleton className="h-[1.45em] w-16 text-2xs" />
-        <div className="divide-y divide-rule">
-          {Array.from({ length: 7 }, (_, index) => (
-            <div className="flex items-center justify-between gap-4 py-2.5" key={index}>
-              <Skeleton className="h-[1.45em] w-10 text-2xs" />
-              <Skeleton className="h-[1.55em] w-32 text-base" />
-            </div>
-          ))}
-        </div>
-      </div>
+      <Bone className="h-88 w-full rounded-panel" />
+      <Card className="grid gap-3 p-5">
+        <Bone className="h-4 w-16" />
+        <Bone className="h-10 w-full" />
+      </Card>
     </div>
-  </PageBody>
+  </PageShell>
 );
 
 export const AssetsDetailPage = () => {
@@ -82,27 +80,27 @@ export const AssetsDetailPage = () => {
 
   const statusMutation = useMutation({
     mutationFn: (status: 'AVAILABLE' | 'PENDING_CLEANUP') => apiClient.assets.setStatus(id, status),
-    onSuccess: async (_data, status) => {
-      cleanupDialog.dismiss();
-      toast.success(status === 'PENDING_CLEANUP' ? '已标记为待清理。' : '已恢复为可用。');
-      await invalidateAssetsAfterMutation();
-    },
     onError: (cause) => {
       toast.error(assetErrorMessage(cause));
       cleanupDialog.dismiss();
+    },
+    onSuccess: async (_data, status) => {
+      cleanupDialog.dismiss();
+      toast.success(status === 'PENDING_CLEANUP' ? '已标记为待清理' : '已恢复为可用');
+      await invalidateAssetsAfterMutation();
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: () => apiClient.assets.remove(id),
-    onSuccess: async () => {
-      deleteDialog.dismiss();
-      toast.success('资产已删除。');
-      await invalidateAssetsAfterMutation();
-    },
     onError: (cause) => {
       toast.error(assetErrorMessage(cause));
       deleteDialog.dismiss();
+    },
+    onSuccess: async () => {
+      deleteDialog.dismiss();
+      toast.success('资产已删除');
+      await invalidateAssetsAfterMutation();
     },
   });
 
@@ -112,7 +110,7 @@ export const AssetsDetailPage = () => {
     if (!detailQuery.data) return;
     await navigator.clipboard.writeText(detailQuery.data.asset.deliveryUrl);
     setCopied(true);
-    setTimeout(setCopied, 1600, false);
+    window.setTimeout(setCopied, 1600, false);
   };
 
   if (!enabled || detailQuery.isPending) {
@@ -121,12 +119,19 @@ export const AssetsDetailPage = () => {
 
   if (detailQuery.error) {
     return (
-      <PageBody>
-        <div className="grid justify-items-center gap-4 py-16 text-center">
-          <p className="text-md text-ink-dim">无法加载该资产。</p>
-          <Button onPress={() => void detailQuery.refetch()}>重试</Button>
-        </div>
-      </PageBody>
+      <PageShell>
+        <StateBlock
+          action={
+            <Button onClick={() => void detailQuery.refetch()} tone="outline">
+              重试
+            </Button>
+          }
+          description="请稍后再试或返回资产库"
+          icon={<CloudOff aria-hidden />}
+          title="无法加载该资产"
+          tone="error"
+        />
+      </PageShell>
     );
   }
 
@@ -135,86 +140,78 @@ export const AssetsDetailPage = () => {
   const referenced = references.total > 0;
 
   return (
-    <PageBody>
-      <PageHeader
-        actions={
-          <StatusReadout
-            label={statusLabels[asset.status]}
-            tone={
-              asset.status === 'AVAILABLE'
-                ? 'ok'
-                : asset.status === 'PENDING_CLEANUP'
-                  ? 'warn'
-                  : 'err'
-            }
-          />
-        }
-        leading={
-          <Link
-            aria-label="返回资产库"
-            className={buttonClass({
-              className: 'size-10 px-0',
-              tone: 'ghost',
-            })}
-            to="/assets"
-          >
-            <ArrowLeft aria-hidden className="size-4" />
-          </Link>
-        }
-        title={mediaTypeLabels[asset.mediaType]}
-      />
+    <PageShell>
+      <div className="grid gap-5">
+        <PageHeader
+          actions={
+            <Badge pill tone={statusBadgeTone(asset.status)}>
+              {statusLabels[asset.status]}
+            </Badge>
+          }
+          leading={
+            <Link
+              aria-label="返回资产库"
+              className="
+                grid size-9 press place-items-center rounded-pill text-ink-muted transition-colors
+                duration-feedback ease-out-soft
+                mouse:hover:bg-accent-wash mouse:hover:text-accent-solid
+              "
+              to="/assets"
+            >
+              <ArrowLeft aria-hidden className="size-4.5" />
+            </Link>
+          }
+          title={mediaTypeLabels[asset.mediaType]}
+        />
 
-      <div className="mt-5 grid gap-4">
-        <div
-          className="
-            grid place-items-center overflow-hidden rounded-panel border border-rule bg-case-raised
-          "
-        >
+        <Card className="grid place-items-center overflow-hidden p-4">
           {isAudio ? (
-            <div className="grid w-full gap-3 p-5">
-              <div className="grid h-32 place-items-center">
-                <Music2 aria-hidden className="size-9 text-ink-dim" />
+            <div className="grid w-full gap-4 p-2">
+              <div className="grid h-28 place-items-center rounded-control bg-surface-subtle">
+                <Music2 aria-hidden className="size-9 text-accent-solid" />
               </div>
               {/* 资产库原始音频试听，用户上传文件不附带字幕轨 */}
               {/* oxlint-disable-next-line jsx-a11y/media-has-caption */}
               <audio className="w-full" controls preload="metadata" src={asset.deliveryUrl} />
             </div>
           ) : (
-            <AssetImage
-              alt={mediaTypeLabels[asset.mediaType]}
-              className="max-h-104 w-full object-contain"
-              src={asset.deliveryUrl}
-            />
+            <div className="grid place-items-center overflow-hidden rounded-control bg-surface-subtle">
+              <AssetImage
+                alt={mediaTypeLabels[asset.mediaType]}
+                className="max-h-104 w-full object-contain"
+                src={asset.deliveryUrl}
+              />
+            </div>
           )}
-        </div>
+        </Card>
 
-        <Panel className="grid gap-2 p-4">
-          <SectionLabel>公开地址</SectionLabel>
+        <Card className="grid gap-3 p-5">
+          <SectionHeader title="公开地址" />
           <div className="flex min-w-0 items-center gap-2">
             <code
               className="
-                min-w-0 flex-1 truncate rounded-control bg-well px-3 py-2.5 font-mono text-xs
-                text-ink
+                min-w-0 flex-1 truncate rounded-control bg-surface-subtle px-3.5 py-2.5 font-mono
+                text-caption text-ink
               "
             >
               {asset.deliveryUrl}
             </code>
             <IconButton
               label={copied ? '已复制' : '复制公开地址'}
-              onPress={() => void copyDeliveryUrl()}
-              tone="quiet"
+              onClick={() => void copyDeliveryUrl()}
+              tone="outline"
             >
-              {copied ? <Check aria-hidden className="text-accent-text" /> : <Copy aria-hidden />}
+              {copied ? <Check aria-hidden className="text-accent-solid" /> : <Copy aria-hidden />}
             </IconButton>
           </div>
-        </Panel>
+        </Card>
 
-        <Panel className="grid gap-2 p-4">
-          <SectionLabel>元数据</SectionLabel>
-          <dl className="m-0 divide-y divide-rule">
+        <Card className="grid gap-2 p-5">
+          <SectionHeader title="元数据" />
+          <dl className="m-0 divide-y divide-line-subtle">
             <Row label="类型">{mediaTypeLabels[asset.mediaType]}</Row>
             <Row label="MIME">
-              <span className="font-mono text-xs">{asset.mimeType}</span>
+              <span className="font-mono text-caption">{asset.mimeType}</span>
             </Row>
             <Row label="大小">{formatBytes(asset.byteSize)}</Row>
             {!isAudio && asset.width && asset.height ? (
@@ -228,11 +225,11 @@ export const AssetsDetailPage = () => {
             <Row label="保存于">{formatDateTime(asset.createdAt)}</Row>
             <Row label="更新于">{formatDateTime(asset.updatedAt)}</Row>
           </dl>
-        </Panel>
+        </Card>
 
-        <Panel className="grid gap-2 p-4">
-          <SectionLabel>引用</SectionLabel>
-          <div className="m-0 divide-y divide-rule">
+        <Card className="grid gap-2 p-5">
+          <SectionHeader title="引用明细" />
+          <div className="divide-y divide-line-subtle">
             <ReferenceRow count={references.articleCovers} label="文章封面" />
             <ReferenceRow count={references.articleInlineAssets} label="正文插图" />
             <ReferenceRow count={references.categoryCovers} label="分类封面" />
@@ -240,68 +237,79 @@ export const AssetsDetailPage = () => {
             <ReferenceRow count={references.musicCovers} label="音乐封面" />
             <ReferenceRow count={references.activityImages} label="动态图片" />
           </div>
-          <p className="text-base/relaxed text-ink-dim">
+          <p className="mt-1 text-caption text-ink-muted">
             {referenced
-              ? `还有 ${String(references.total)} 处在用这个资产，所以不能标记清理或删除。`
-              : '没有任何地方在引用它，可以安全地标记清理或删除。'}
+              ? `还有 ${String(references.total)} 处正在使用此资产，暂不可标记清理或删除`
+              : '当前零引用，可以安全标记待清理或彻底删除'}
           </p>
-        </Panel>
+        </Card>
 
         {asset.status === 'DELETED' ? (
-          <Panel className="p-4">
-            <p className="text-base text-ink-dim">这个资产已经删除，R2 上的对象也已移除。</p>
-          </Panel>
+          <Card className="p-5">
+            <p className="text-label text-ink-muted">这个资产已删除，R2 上的对象也已移除</p>
+          </Card>
         ) : (
-          <Panel className="grid gap-3 p-4">
-            <SectionLabel>危险操作</SectionLabel>
+          <Card className="grid gap-3 p-5">
+            <SectionHeader title="管理操作" />
             <div className="flex flex-wrap items-center gap-2">
               {asset.status === 'AVAILABLE' ? (
                 <Button
-                  isDisabled={referenced || busy}
-                  onPress={() => cleanupDialog.open()}
-                  tone="warnish"
+                  disabled={referenced || busy}
+                  onClick={() => cleanupDialog.open()}
+                  tone="outline"
                 >
                   标记为待清理
                 </Button>
               ) : (
                 <>
-                  <Button isDisabled={busy} onPress={() => statusMutation.mutate('AVAILABLE')}>
+                  <Button
+                    disabled={busy}
+                    onClick={() => statusMutation.mutate('AVAILABLE')}
+                    tone="outline"
+                  >
                     恢复为可用
                   </Button>
                   <Button
+                    disabled={referenced || busy}
                     icon={<Trash2 aria-hidden />}
-                    isDisabled={referenced || busy}
-                    onPress={() => deleteDialog.open()}
-                    tone="warnish"
+                    onClick={() => deleteDialog.open()}
+                    tone="destructive"
                   >
                     彻底删除
                   </Button>
                 </>
               )}
             </div>
-          </Panel>
+          </Card>
         )}
       </div>
 
       <ConfirmDialog
+        busy={statusMutation.isPending}
         confirmLabel="标记为待清理"
-        isOpen={cleanupDialog.isOpen}
-        message="待清理的资产不能再被新的内容引用，但已有引用不受影响。随时可以恢复。"
-        onCancel={cleanupDialog.dismiss}
+        description="待清理的资产不能再被新内容引用，已有引用不受影响，随时可以恢复"
         onConfirm={() => statusMutation.mutate('PENDING_CLEANUP')}
         onExited={cleanupDialog.clear}
+        onOpenChange={(open) => {
+          if (!open) cleanupDialog.dismiss();
+        }}
+        open={cleanupDialog.isOpen}
         title="标记为待清理？"
+        tone="primary"
       />
       <ConfirmDialog
+        busy={deleteMutation.isPending}
         confirmLabel="彻底删除"
-        isDestructive
-        isOpen={deleteDialog.isOpen}
-        message="R2 上的文件会立即移除，记录标记为已删除。此操作不可撤销。"
-        onCancel={deleteDialog.dismiss}
+        description="R2 上的文件会立即移除，记录标记为已删除，此操作不可撤销"
         onConfirm={() => deleteMutation.mutate()}
         onExited={deleteDialog.clear}
+        onOpenChange={(open) => {
+          if (!open) deleteDialog.dismiss();
+        }}
+        open={deleteDialog.isOpen}
         title="彻底删除这个资产？"
+        tone="destructive"
       />
-    </PageBody>
+    </PageShell>
   );
 };

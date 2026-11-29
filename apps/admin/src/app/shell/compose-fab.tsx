@@ -1,28 +1,34 @@
-import { cn } from 'cn';
 import { Plus } from 'lucide-react';
+import type { ComponentProps } from 'react';
 
-export const ComposeFab = ({ onToggle, open }: { onToggle: () => void; open: boolean }) => (
+import { cn } from '@/lib/tv';
+
+export interface ComposeFabProps extends ComponentProps<'button'> {
+  open: boolean;
+}
+
+export const ComposeFab = ({ className, open, ...rest }: ComposeFabProps) => (
   <button
-    aria-expanded={open}
-    aria-haspopup="menu"
-    aria-label={open ? '收起发布菜单' : '发布新内容'}
+    aria-label={open ? '收起新建菜单' : '新建内容'}
     className={cn(
       `
-        fixed right-[max(1rem,env(safe-area-inset-right))]
-        bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 grid size-12 place-items-center
-        rounded-full bg-accent text-accent-on shadow-float transition-colors duration-150
-        hover:bg-accent-hover
-        active:scale-[0.92]
+        grid size-13 press place-items-center rounded-pill bg-accent-solid text-ink-on-solid
+        shadow-float transition-[background-color,scale] duration-feedback ease-out-soft
+        md:hidden
+        mouse:hover:bg-accent-solid-hover
       `,
-      open && 'bg-accent-hover',
-      'md:hidden',
+      open && 'bg-accent-solid-hover',
+      className,
     )}
-    onClick={onToggle}
     type="button"
+    {...rest}
   >
     <Plus
       aria-hidden
-      className={cn('size-5 transition-transform duration-200 ease-out', open && 'rotate-45')}
+      className={cn(
+        'size-5 transition-transform duration-move-state ease-out-soft',
+        open && 'rotate-45',
+      )}
     />
   </button>
 );

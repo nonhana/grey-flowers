@@ -1,31 +1,32 @@
 import { FileUp, Upload } from 'lucide-react';
-import type { RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { ProgressBar } from 'react-aria-components';
-import { toast } from 'sonner';
 
 import { apiClient, isAbortError } from '@/app/api';
 import { invalidateAssetsAfterMutation } from '@/app/server-state/modules/assets';
+import { useOpenSession } from '@/hooks/use-open-session';
 import { usePasteFiles } from '@/hooks/use-paste-files';
 import { ANY_ACCEPT_MAP, fileMatchesAccept, mediaTypeOfFile } from '@/lib/media-accept';
+import { toast } from '@/lib/toast';
 import { maxUploadMb, uploadSizeError } from '@/lib/upload-limits';
-import { Button } from '@/ui/button';
-import { Alert } from '@/ui/feedback';
 import { FileDrop } from '@/ui/file-drop';
-import { FieldLabel } from '@/ui/form';
-import { AppDialog } from '@/ui/overlay';
+import { Button } from '@/ui/primitives/button';
+import { AppDialog } from '@/ui/primitives/dialog';
+import { FieldLabel } from '@/ui/primitives/field';
+import { ProgressBar } from '@/ui/primitives/progress';
+import { AlertBanner } from '@/ui/primitives/surface';
 
 import { assetErrorMessage } from './display';
 
-type Phase = 'idle' | 'uploading' | 'error';
+type Phase = 'error' | 'idle' | 'uploading';
 
-/** 单次打开会话内的表单：挂载即全新，关闭重开由外壳的 session key 重建 */
 const UploadForm = ({
-  abortRef,
+  onClearAbort,
+  onRegisterAbort,
   onUploaded,
   setOpen,
 }: {
-  abortRef: RefObject<AbortController | null>;
+  onClearAbort: (controller: AbortController) => void;
+  onRegisterAbort: (controller: AbortController) => void;
   onUploaded: () => void;
   setOpen: (value: boolean) => void;
 }) => {
@@ -38,13 +39,12 @@ const UploadForm = ({
   usePasteFiles({
     enabled: true,
     onFiles: (files) => {
-      // 上传中粘贴闸门：不打断在途上传，也不悄悄换掉正在上传的文件
       if (phase === 'uploading') return;
       setPhase('idle');
       const accepted = files.filter((item) => fileMatchesAccept(ANY_ACCEPT_MAP, item));
       if (accepted.length === 0) {
         setFile(null);
-        setError(`剪贴板里没有可上传的${acceptLabel}文件。`);
+        setError(`剪贴板里没有可上传的${acceptLabel}文件`);
         return;
       }
       const sizeError = uploadSizeError(accepted[0], mediaTypeOfFile(accepted[0]));
@@ -57,12 +57,13 @@ const UploadForm = ({
       setError('');
     },
   });
+
   const canSubmit = file !== null && phase !== 'uploading';
   const submit = async () => {
     if (file === null) return;
 
     const controller = new AbortController();
-    abortRef.current = controller;
+    onRegisterAbort(controller);
     setPhase('uploading');
     setProgress(0);
     setError('');
@@ -70,12 +71,11 @@ const UploadForm = ({
     try {
       await apiClient.assets.upload({ file }, setProgress, undefined, controller.signal);
       await invalidateAssetsAfterMutation();
-      toast.success(mediaTypeOfFile(file) === 'AUDIO' ? '音频已上传。' : '图片已上传。');
+      toast.success(mediaTypeOfFile(file) === 'AUDIO' ? '音频已上传' : '图片已上传');
       onUploaded();
       setOpen(false);
     } catch (cause) {
       if (isAbortError(cause)) {
-        // 取消不是错误：无成功反馈、无回调、无导航，只留一条 info 管理预期
         toast.info('已取消上传');
         setPhase('idle');
         setProgress(0);
@@ -84,8 +84,7 @@ const UploadForm = ({
         setPhase('error');
       }
     }
-    // 不用 try/finally：React Compiler 尚不支持带 finally 的 try 语句
-    if (abortRef.current === controller) abortRef.current = null;
+    onClearAbort(controller);
   };
 
   return (
@@ -97,7 +96,6 @@ const UploadForm = ({
           busy={phase === 'uploading'}
           noPaste
           onFile={(target) => {
-            // 上传中 FileDrop 已 busy 失效，此处只处理非上传中的选入
             const sizeError = uploadSizeError(target, mediaTypeOfFile(target));
             if (sizeError !== null) {
               setFile(null);
@@ -112,50 +110,36 @@ const UploadForm = ({
           onRejected={() => {
             setFile(null);
             setPhase('idle');
-            setError('文件类型不支持。');
+            setError('文件类型不支持');
           }}
         >
-          <FileUp aria-hidden className="size-4 shrink-0 text-accent-text" />
+          <FileUp aria-hidden className="size-4 shrink-0 text-accent-solid" />
           <span className="truncate">{file ? file.name : '选择要上传的文件或直接粘贴'}</span>
-          <span className="ml-auto shrink-0 font-mono text-2xs">
+          <span className="ml-auto shrink-0 font-mono text-caption text-ink-subtle">
             {file ? `${(file.size / 1024 / 1024).toFixed(1)} MB` : acceptLabel}
           </span>
         </FileDrop>
-        <p className="text-xs/relaxed text-ink-dim">
-          {`图片上限 ${maxUploadMb('IMAGE')} MB & 音频上限 ${maxUploadMb('AUDIO')} MB`}
+        <p className="text-caption text-ink-subtle">
+          {`图片上限 ${maxUploadMb('IMAGE')} MB · 音频上限 ${maxUploadMb('AUDIO')} MB`}
         </p>
       </div>
 
       {phase === 'uploading' ? (
-        <ProgressBar aria-label="上传进度" className="grid gap-1.5" value={progress * 100}>
-          {({ percentage }) => (
-            <>
-              <div className="h-1.5 overflow-hidden rounded-full bg-rule">
-                <div
-                  className="h-full rounded-full bg-accent transition-[width] duration-150"
-                  style={{ width: `${String(percentage ?? 0)}%` }}
-                />
-              </div>
-              <span className="font-mono text-2xs text-ink-dim">
-                {Math.round(percentage ?? 0)}%
-              </span>
-            </>
-          )}
-        </ProgressBar>
+        <ProgressBar label="上传进度" value={Math.round(progress * 100)} />
       ) : null}
 
-      {error ? <Alert>{error}</Alert> : null}
+      {error ? <AlertBanner tone="danger">{error}</AlertBanner> : null}
 
       <div className="flex items-center justify-end gap-2">
-        <Button isDisabled={phase === 'uploading'} onPress={() => setOpen(false)}>
+        <Button onClick={() => setOpen(false)} tone="outline">
           取消
         </Button>
         <Button
+          busy={phase === 'uploading'}
+          disabled={!canSubmit}
           icon={<Upload aria-hidden />}
-          isDisabled={!canSubmit}
-          isLoading={phase === 'uploading'}
-          onPress={() => void submit()}
-          tone="solid"
+          onClick={() => void submit()}
+          tone="primary"
         >
           {phase === 'error' ? '重试' : '上传'}
         </Button>
@@ -173,21 +157,13 @@ export const UploadDialog = ({
   open: boolean;
   setOpen: (value: boolean) => void;
 }) => {
-  // 在途上传的取消柄：任何关闭路径与外壳卸载都掐断上传
   const abortRef = useRef<AbortController | null>(null);
+
+  // 外部系统同步：弹窗卸载时中断仍在途的文件上传请求
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  // 每次 open 产生新的 session identity：keyed inner form 据此重建，快速重开拿到全新表单（退出动画期间数据不复用）
-  const [session, setSession] = useState(0);
-  const [wasOpen, setWasOpen] = useState(open);
-  if (open && !wasOpen) {
-    setWasOpen(true);
-    setSession((current) => current + 1);
-  } else if (!open && wasOpen) {
-    setWasOpen(false);
-  }
+  const session = useOpenSession(open);
 
-  // 关闭即取消：取消按钮、Esc、遮罩、标题关闭钮全部经由这里
   const close = () => {
     abortRef.current?.abort();
     setOpen(false);
@@ -195,12 +171,22 @@ export const UploadDialog = ({
 
   return (
     <AppDialog
-      isOpen={open}
       onOpenChange={(value) => (value ? setOpen(true) : close())}
-      size="md"
+      open={open}
+      size="form"
       title="上传资产"
     >
-      <UploadForm abortRef={abortRef} key={session} onUploaded={onUploaded} setOpen={close} />
+      <UploadForm
+        key={session}
+        onClearAbort={(controller) => {
+          if (abortRef.current === controller) abortRef.current = null;
+        }}
+        onRegisterAbort={(controller) => {
+          abortRef.current = controller;
+        }}
+        onUploaded={onUploaded}
+        setOpen={close}
+      />
     </AppDialog>
   );
 };

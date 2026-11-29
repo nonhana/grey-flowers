@@ -1,5 +1,4 @@
 import type { Principal } from '@grey-flowers/contracts';
-import { toast } from 'sonner';
 import { create } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -11,6 +10,8 @@ import {
   setAccessToken,
 } from '@/app/api/index';
 import { queryClient } from '@/app/server-state/client';
+import { apiErrorMessage } from '@/lib/error-message';
+import { toast } from '@/lib/toast';
 
 type AuthenticationState =
   | { status: 'checking' }
@@ -38,14 +39,16 @@ interface AuthState {
 
 const messageFor = (error: unknown) => {
   if (isApiRequestError(error)) {
-    return error.message;
+    return apiErrorMessage(error, {
+      AUTH_INVALID_CREDENTIALS: '账号或密码不正确',
+    });
   }
 
   if (isApiNetworkError(error)) {
     return error.message;
   }
 
-  return '暂时无法完成此操作。';
+  return '暂时无法完成此操作';
 };
 
 export const useAuthStore = create<AuthState>()((set, get) => {
@@ -64,7 +67,7 @@ export const useAuthStore = create<AuthState>()((set, get) => {
     setAccessToken(null);
     queryClient.clear();
     set({ state: { status: 'unauthenticated' } });
-    toast.error('登录已过期，请重新登录。');
+    toast.error('登录已过期，请重新登录');
   };
   const restoreSession = async () => {
     try {

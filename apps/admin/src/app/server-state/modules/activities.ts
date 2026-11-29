@@ -24,12 +24,10 @@ export const activityDetailOptions = (id: number | null) =>
     queryKey: activityKeys.detail(id ?? 0),
     queryFn: id === null ? skipToken : ({ signal }) => apiClient.activities.detail(id, signal),
   });
-/** 动态增删改后的规定失效：activities 全家族、overview 计数/趋势/节奏；删除级联评论的失效待接入 comments/users */
+/** 动态增删改后的规定失效：activities 全家族与 overview 计数 */
 export const invalidateActivitiesAfterMutation = async () => {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: activitiesRoot }),
     queryClient.invalidateQueries({ queryKey: overviewKeys.counts }),
-    queryClient.invalidateQueries({ queryKey: overviewKeys.trendRoot }),
-    queryClient.invalidateQueries({ queryKey: overviewKeys.calendar }),
   ]);
 };

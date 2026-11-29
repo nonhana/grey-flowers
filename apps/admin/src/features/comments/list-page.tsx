@@ -1,10 +1,8 @@
 import type { CommentAdmin, CommentAdminTree, CommentListQuery } from '@grey-flowers/contracts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useSearch } from '@tanstack/react-router';
-import { cn } from 'cn';
-import { CloudOff, Filter, MessagesSquare } from 'lucide-react';
+import { CloudOff, MessagesSquare } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { toast } from 'sonner';
 
 import { apiClient } from '@/app/api/index';
 import {
@@ -16,13 +14,11 @@ import { useDialog } from '@/hooks/use-dialog';
 import { usePageClamp } from '@/hooks/use-page-clamp';
 import { useScrollReset } from '@/hooks/use-scroll-reset';
 import { useSearchNavigation } from '@/hooks/use-search-navigation';
-import { toastError } from '@/lib/toast';
-import { Button, IconButton } from '@/ui/button';
-import { EmptyState } from '@/ui/feedback';
-import { SearchInput } from '@/ui/form';
-import { BottomSheet, ConfirmDialog } from '@/ui/overlay';
-import { Paginator } from '@/ui/paginator';
-import { MetaLine, PageBody, PageHeader } from '@/ui/surface';
+import { toast, toastError } from '@/lib/toast';
+import { cn } from '@/lib/tv';
+import { Button } from '@/ui/primitives/button';
+import { ConfirmDialog } from '@/ui/primitives/dialog';
+import { PageHeader, PageShell, Paginator, StateBlock } from '@/ui/primitives/surface';
 
 import { CommentCard, CommentCardSkeleton } from './comment-card';
 import type { CommentFilterDraft } from './filter-controls';
@@ -32,9 +28,6 @@ import { ReplyDialog } from './reply-dialog';
 import { SessionDialog } from './session-dialog';
 
 const PAGE_SIZE = 20;
-
-const desktopFilterControlsClass = 'mt-5 hidden md:block';
-const mobileFilterControlsClass = 'mt-5 md:hidden';
 
 const toReplyTarget = (comment: CommentAdmin): ReplyTarget => ({
   content: comment.content,
@@ -65,7 +58,6 @@ export const CommentsPage = () => {
     startDate: search.startDate ?? '',
   }));
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
-  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
 
   const sessionDialog = useDialog<CommentAdminTree>();
   const replyDialog = useDialog<ReplyTarget>();
@@ -84,7 +76,7 @@ export const CommentsPage = () => {
     commitFilters(next);
   };
 
-  // 筛选提交即清空选择集：跨筛选的选择没有意义还会误删
+  // 筛选提交或翻页即清空选择集，防止跨页误删
   const filterKey = [
     search.authorId ?? '',
     search.endDate ?? '',
@@ -100,7 +92,6 @@ export const CommentsPage = () => {
   const [prevPage, setPrevPage] = useState(page);
   if (prevPage !== page) {
     setPrevPage(page);
-    // 翻页同样清空选择集
     setSelectedIds(new Set());
   }
 
@@ -128,33 +119,33 @@ export const CommentsPage = () => {
   const loading = commentsQuery.isPending;
   const busy = commentsQuery.isFetching;
   const placeholder = commentsQuery.isPlaceholderData;
-  const error = commentsQuery.error ? '无法加载评论，请稍后重试。' : '';
+  const error = commentsQuery.error ? '无法加载评论，请稍后再试' : '';
 
   const removeMutation = useMutation({
     mutationFn: (id: number) => apiClient.comments.remove(id),
+    onError: (cause) => {
+      toastError(cause);
+    },
     onSuccess: async (result) => {
       toast.success(
         `已删除 ${result.deleted} 条评论${
           result.cascade > 0 ? `（含 ${result.cascade} 条回复）` : ''
-        }。`,
+        }`,
       );
       await invalidateCommentsAfterMutation();
-    },
-    onError: (cause) => {
-      toastError(cause);
     },
   });
 
   const removeBatchMutation = useMutation({
     mutationFn: (ids: Array<number>) => apiClient.comments.removeBatch(ids),
-    onSuccess: async (result) => {
-      toast.success(`已删除 ${result.deleted} 条评论。`);
-      // 批删成功后才清空选择集：mutation 失败时选择保留可重试
-      setSelectedIds(new Set());
-      await invalidateCommentsAfterMutation();
-    },
     onError: (cause) => {
       toastError(cause);
+    },
+    onSuccess: async (result) => {
+      toast.success(`已删除 ${result.deleted} 条评论`);
+      // 批删成功后才清空选择集，失败时保留以便重试
+      setSelectedIds(new Set());
+      await invalidateCommentsAfterMutation();
     },
   });
 
@@ -190,55 +181,37 @@ export const CommentsPage = () => {
     const ids = batchDialog.data;
     if (!ids || ids.length === 0) return;
     batchDialog.dismiss();
-    // 不在此处清空选择集：清空移入 removeBatchMutation.onSuccess
     removeBatchMutation.mutate(ids);
   };
 
   return (
-    <PageBody scroll="child" width="wide">
+    <PageShell scroll="child" width="wide">
       <PageHeader
-        actions={<MetaLine>{data ? <span>共 {data.total} 条</span> : null}</MetaLine>}
-        description="评论与人互动都在这里；回复会通知作者，删除前请确认级联影响。"
+        count={data ? data.total : undefined}
+        description="评论与访客互动都在这里，回复会通知作者，删除前请确认级联影响"
         title="评论"
       />
 
-      <div className={desktopFilterControlsClass}>
+      <div className="mt-5">
         <FilterControls onChange={handleFilterChange} value={draft} />
       </div>
-      <div className={mobileFilterControlsClass}>
-        <span className="mb-1.5 block font-mono text-xs text-ink-dim">评论内容</span>
-        <div className="flex items-center gap-2">
-          <SearchInput
-            className="min-w-0 flex-1"
-            label="搜索评论内容"
-            onChange={(value) => handleFilterChange({ ...draft, search: value })}
-            placeholder="搜索内容…"
-            value={draft.search}
-          />
-          <IconButton
-            aria-label="更多筛选条件"
-            label="更多筛选条件"
-            onPress={() => setFilterSheetOpen(true)}
-            tone="quiet"
-          >
-            <Filter aria-hidden />
-          </IconButton>
-        </div>
-      </div>
 
+      {/* 薄荷雾批量操作条 */}
       {selectedIds.size > 0 ? (
         <div
           className="
-            mt-3 flex items-center justify-between gap-3 rounded-control border border-accent-rule
-            bg-accent-wash px-3 py-2
+            mt-3 flex items-center justify-between gap-3 rounded-panel border border-accent-line
+            bg-accent-wash px-4 py-2.5
           "
         >
-          <span className="font-mono text-xs text-accent-text">已选 {selectedIds.size} 条评论</span>
-          <div className="flex gap-2">
-            <Button onPress={() => setSelectedIds(new Set())} size="sm" tone="ghost">
+          <span className="font-mono text-caption font-medium text-accent-solid">
+            已选 {selectedIds.size} 条评论
+          </span>
+          <div className="flex items-center gap-2">
+            <Button onClick={() => setSelectedIds(new Set())} size="sm" tone="ghost">
               取消选择
             </Button>
-            <Button onPress={() => batchDialog.open([...selectedIds])} size="sm" tone="warnish">
+            <Button onClick={() => batchDialog.open([...selectedIds])} size="sm" tone="destructive">
               删除所选
             </Button>
           </div>
@@ -247,33 +220,37 @@ export const CommentsPage = () => {
 
       <section
         aria-busy={busy}
-        inert={placeholder}
-        ref={listRef}
         className={cn(
-          `mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain transition-opacity`,
+          'mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain transition-opacity duration-state',
           placeholder && 'opacity-60',
         )}
+        inert={placeholder}
+        ref={listRef}
       >
         {loading || clamping ? (
-          <div className="grid animate-content-in gap-3" key="skeleton">
-            {Array.from({ length: PAGE_SIZE }, (_, index) => (
+          <div className="grid revealing gap-3.5" key="skeleton">
+            {Array.from({ length: 6 }, (_, index) => (
               <CommentCardSkeleton key={index} />
             ))}
           </div>
         ) : error ? (
-          <EmptyState
-            action={<Button onPress={() => void commentsQuery.refetch()}>重试</Button>}
+          <StateBlock
+            action={
+              <Button onClick={() => void commentsQuery.refetch()} tone="outline">
+                重试
+              </Button>
+            }
+            description={error}
             icon={<CloudOff aria-hidden />}
             title="没能连上评论"
-          >
-            {error}
-          </EmptyState>
+            tone="error"
+          />
         ) : data && data.items.length === 0 ? (
-          <EmptyState
+          <StateBlock
             action={
               hasFilter ? (
                 <Button
-                  onPress={() => {
+                  onClick={() => {
                     setDraft(EMPTY_FILTER);
                     navigateSearch(
                       {
@@ -287,20 +264,22 @@ export const CommentsPage = () => {
                       true,
                     );
                   }}
+                  tone="outline"
                 >
                   清除筛选
                 </Button>
               ) : undefined
             }
+            description={
+              hasFilter
+                ? '换一组条件，或者清除筛选查看全部'
+                : '访客在文章或动态下发布评论后会显示在这里'
+            }
             icon={<MessagesSquare aria-hidden />}
-            title={hasFilter ? '没有符合这组筛选的评论' : '还没有评论'}
-          >
-            {hasFilter
-              ? '换一组条件，或者清除筛选看看全部。'
-              : '访客在文章或动态下发布评论后会显示在这里。'}
-          </EmptyState>
+            title={hasFilter ? '没有符合筛选条件的评论' : '还没有评论'}
+          />
         ) : (
-          <div className="grid animate-content-in gap-3" key="content">
+          <div className="grid revealing gap-3.5" key="content">
             {data?.items.map((comment) => (
               <CommentCard
                 actions={{
@@ -334,20 +313,9 @@ export const CommentsPage = () => {
         />
       ) : null}
 
-      <BottomSheet isOpen={filterSheetOpen} onOpenChange={setFilterSheetOpen} title="筛选评论">
-        <div className="grid gap-4 px-4 pt-1 pb-4">
-          <FilterControls onChange={handleFilterChange} value={draft} />
-          <Button onPress={() => setFilterSheetOpen(false)} tone="solid">
-            完成
-          </Button>
-        </div>
-      </BottomSheet>
-
       <SessionDialog
         comment={sessionDialog.data}
         onClose={sessionDialog.dismiss}
-        open={sessionDialog.isOpen}
-        session={sessionDialog.session}
         onDelete={(target) =>
           deleteDialog.open({
             childrenCount:
@@ -357,6 +325,8 @@ export const CommentsPage = () => {
         }
         onExited={sessionDialog.clear}
         onReply={(target) => replyDialog.open(toReplyTarget(target))}
+        open={sessionDialog.isOpen}
+        session={sessionDialog.session}
       />
 
       <ReplyDialog
@@ -368,38 +338,44 @@ export const CommentsPage = () => {
       />
 
       <ConfirmDialog
+        busy={removeMutation.isPending}
         confirmLabel="删除评论"
-        isDestructive
-        isOpen={deleteDialog.isOpen}
-        message={
+        description={
           deleteDialog.data
             ? `将删除该评论${
                 deleteDialog.data.childrenCount > 0
                   ? `及其 ${deleteDialog.data.childrenCount} 条回复`
                   : ''
-              }（作者：${deleteDialog.data.comment.author.username}），不可恢复。`
+              }（作者：${deleteDialog.data.comment.author.username}），不可恢复`
             : ''
         }
-        onCancel={deleteDialog.dismiss}
-        onConfirm={() => removeSingle()}
+        onConfirm={removeSingle}
         onExited={deleteDialog.clear}
+        onOpenChange={(open) => {
+          if (!open) deleteDialog.dismiss();
+        }}
+        open={deleteDialog.isOpen}
         title={deleteDialog.data ? `删除评论 #${String(deleteDialog.data.comment.id)}？` : ''}
+        tone="destructive"
       />
 
       <ConfirmDialog
+        busy={removeBatchMutation.isPending}
         confirmLabel="删除所选"
-        isDestructive
-        isOpen={batchDialog.isOpen}
-        message={
+        description={
           batchDialog.data
-            ? `将删除所选的 ${batchDialog.data.length} 条评论及其全部回复，不可恢复。`
+            ? `将删除所选的 ${batchDialog.data.length} 条评论及其全部回复，不可恢复`
             : ''
         }
-        onCancel={batchDialog.dismiss}
-        onConfirm={() => removeBatch()}
+        onConfirm={removeBatch}
         onExited={batchDialog.clear}
+        onOpenChange={(open) => {
+          if (!open) batchDialog.dismiss();
+        }}
+        open={batchDialog.isOpen}
         title="批量删除评论？"
+        tone="destructive"
       />
-    </PageBody>
+    </PageShell>
   );
 };

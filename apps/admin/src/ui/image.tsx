@@ -1,6 +1,7 @@
-import { cn } from 'cn';
 import { ImageOff } from 'lucide-react';
 import { useState } from 'react';
+
+import { cn } from '@/lib/tv';
 
 export const AssetImage = ({
   alt,
@@ -22,8 +23,10 @@ export const AssetImage = ({
   if (failed || src.trim() === '') {
     return (
       <span
-        className={cn('grid size-full place-items-center gap-1 bg-well text-ink-dim', className)}
-        title={src.trim() === '' ? '未设置图片' : '读不到这张图'}
+        className={cn(
+          'grid size-full place-items-center gap-1 bg-surface-muted text-ink-subtle',
+          className,
+        )}
       >
         <ImageOff aria-hidden className="size-5" />
         <span className="sr-only">{alt || '图片加载失败'}</span>

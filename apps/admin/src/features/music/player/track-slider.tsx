@@ -1,52 +1,38 @@
-import { cn } from 'cn';
-import { Slider, SliderThumb, SliderTrack } from 'react-aria-components';
+import { Slider } from '@/ui/primitives/slider';
 
-/** 可拖拽进度/音量条 */
+export interface TrackSliderProps {
+  className?: string;
+  label: string;
+  maxValue: number;
+  onChange: (value: number) => void;
+  step?: number;
+  value: number;
+  variant?: 'bar' | 'progress';
+}
+
 export const TrackSlider = ({
   className,
   label,
   maxValue,
   onChange,
+  step = 0.1,
   value,
-}: {
-  className?: string;
-  label: string;
-  maxValue: number;
-  onChange: (value: number) => void;
-  value: number;
-}) => (
-  <Slider
-    aria-label={label}
-    className={cn('group/slider min-w-0 touch-none', className)}
-    maxValue={Math.max(maxValue, 0)}
-    minValue={0}
-    onChange={(next: number | Array<number>) => {
-      const resolved = Array.isArray(next) ? (next[0] ?? 0) : next;
-      onChange(Math.max(0, Math.min(Math.max(maxValue, 0), resolved)));
-    }}
-    step={0.1}
-    value={value}
-  >
-    <SliderTrack className="relative h-1.5 w-full cursor-pointer rounded-full bg-rule">
-      {({ state }) => (
-        <>
-          <span
-            aria-hidden
-            className="absolute inset-y-0 left-0 rounded-full bg-accent"
-            style={{ width: `${state.getThumbPercent(0) * 100}%` }}
-          />
-          <SliderThumb
-            className="
-              top-1/2 size-3 rounded-full bg-accent opacity-0 shadow-sm transition-opacity
-              outline-none
-              group-hover/slider:opacity-100
-              data-dragging:opacity-100
-              data-focus-visible:opacity-100
-            "
-            style={{ transform: 'translateY(-50%)' }}
-          />
-        </>
-      )}
-    </SliderTrack>
-  </Slider>
-);
+  variant = 'bar',
+}: TrackSliderProps) => {
+  const safeMax = maxValue > 0 ? maxValue : 1;
+  const safeValue = Math.max(0, Math.min(safeMax, value));
+
+  return (
+    <Slider
+      aria-label={label}
+      className={className}
+      disabled={maxValue <= 0}
+      max={safeMax}
+      min={0}
+      onChange={(next) => onChange(Math.max(0, Math.min(maxValue, next)))}
+      step={step}
+      value={safeValue}
+      variant={variant}
+    />
+  );
+};

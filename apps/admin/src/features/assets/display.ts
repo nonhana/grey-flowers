@@ -1,6 +1,7 @@
 import type { AssetMediaType, AssetStatus } from '@grey-flowers/contracts';
 
 import { apiErrorMessage } from '@/lib/error-message';
+import type { BadgeProps } from '@/ui/primitives/surface';
 
 export const mediaTypeLabels: Record<AssetMediaType, string> = {
   AUDIO: '音频',
@@ -11,6 +12,19 @@ export const statusLabels: Record<AssetStatus, string> = {
   AVAILABLE: '可用',
   DELETED: '已删除',
   PENDING_CLEANUP: '待清理',
+};
+
+export const statusBadgeTone = (status: AssetStatus): NonNullable<BadgeProps['tone']> => {
+  switch (status) {
+    case 'AVAILABLE':
+      return 'accent';
+    case 'PENDING_CLEANUP':
+      return 'local';
+    case 'DELETED':
+      return 'danger';
+    default:
+      return status satisfies never;
+  }
 };
 
 export const assetErrorMessage = (error: unknown) =>

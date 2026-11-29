@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { OverviewPage } from '@/features/overview/overview-page';
+import { DeskPage } from '@/features/desk/desk-page';
 import { RoutePending } from '@/ui/route-pending';
 
 export const Route = createFileRoute('/')({
-  component: OverviewPage,
+  component: DeskPage,
   pendingComponent: RoutePending,
 });

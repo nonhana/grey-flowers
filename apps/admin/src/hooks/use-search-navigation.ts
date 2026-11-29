@@ -9,9 +9,10 @@ export const useSearchNavigation = <TSearch extends object>(
   const navigate = useNavigate();
   return (patch: Partial<TSearch>, replace = false) => {
     void navigate({
-      to,
       replace,
       search: { ...search, ...patch },
+      to,
+      viewTransition: false,
     });
   };
 };

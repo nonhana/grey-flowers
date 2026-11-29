@@ -1,109 +1,57 @@
 import { Link } from '@tanstack/react-router';
-import { cn } from 'cn';
-import type { LucideIcon } from 'lucide-react';
 import { PenLine, SquarePen } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
-import type { ComponentProps } from 'react';
-import { useEffect } from 'react';
 
-const MENU_ITEMS = [
-  { icon: PenLine, label: '发布动态', to: '/activities/new' },
-  { icon: SquarePen, label: '发布文章', to: '/articles/new' },
-] as const satisfies ReadonlyArray<{
-  icon: LucideIcon;
-  label: string;
-  to: ComponentProps<typeof Link>['to'];
-}>;
+import { usePlayerStore } from '@/store/player';
+import { Menu } from '@/ui/primitives/menu';
 
-// 子按钮从主按钮往上叠：FAB(56) + 间距(12) + 子按钮(48)
-const CHILD_GAP = 12;
-const CHILD_SIZE = 48;
-const nearestBottom = 56 + CHILD_GAP;
-const stackStep = CHILD_SIZE + CHILD_GAP;
+import { ComposeFab } from './compose-fab';
 
-/** 用「常驻 DOM + animate」而非 AnimatePresence：Compiler 下挂载动画被跳过（实测卡 initial）；展开态由 ConsoleShell 持有，供音乐按钮让位共享 */
 export interface ComposeMenuProps {
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }
 
+/** 移动端悬浮新建菜单：基于 Base UI Menu，展示带清晰文字标签的胶囊入口 */
 export const ComposeMenu = ({ onOpenChange, open }: ComposeMenuProps) => {
-  const prefersReducedMotion = useReducedMotion();
-
-  // 外部系统同步：菜单开着时在 window 上监听 Escape 关闭（全局键盘监听）
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onOpenChange(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onOpenChange, open]);
-
-  const spring = prefersReducedMotion
-    ? { duration: 0 }
-    : { type: 'spring' as const, stiffness: 460, damping: 32, mass: 0.65 };
+  const hasTrack = usePlayerStore((s) => s.currentTrack !== null);
 
   return (
-    <>
-      <motion.button
-        aria-label="收起发布菜单"
-        className={cn(
-          `
-            fixed inset-0 z-40
+    <div
+      className={
+        hasTrack
+          ? `
+            fixed right-[max(1rem,env(safe-area-inset-right))]
+            bottom-[calc(8.75rem+env(safe-area-inset-bottom))] z-50
             md:hidden
-          `,
-          open ? '' : 'pointer-events-none',
-        )}
-        animate={{ opacity: open ? 1 : 0 }}
-        initial={false}
-        onClick={() => onOpenChange(false)}
-        tabIndex={open ? 0 : -1}
-        transition={spring}
-        type="button"
-      />
-
-      <div
-        aria-hidden={!open}
-        className="
-          pointer-events-none fixed right-[max(1rem,env(safe-area-inset-right))]
-          bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 w-12
-          md:hidden
-        "
-      >
-        {MENU_ITEMS.map((item, index) => (
-          <motion.span
-            animate={open ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.5, y: 14 }}
-            className={cn(
-              'absolute inset-x-0 grid size-12 place-items-center',
-              open ? 'pointer-events-auto' : 'pointer-events-none',
-            )}
-            initial={false}
-            key={item.label}
-            style={{
-              bottom: nearestBottom + (MENU_ITEMS.length - 1 - index) * stackStep,
-            }}
-            transition={{
-              ...spring,
-              delay: open ? index * 0.045 : (MENU_ITEMS.length - 1 - index) * 0.03,
-            }}
-          >
-            <Link
-              aria-label={item.label}
-              className="
-                grid size-12 place-items-center rounded-full border border-rule bg-case-raised
-                text-ink-strong shadow-float transition-colors duration-150
-                hover:bg-accent-wash hover:text-accent-text
-              "
-              onClick={() => onOpenChange(false)}
-              tabIndex={open ? 0 : -1}
-              to={item.to}
-            >
-              <item.icon aria-hidden className="size-5" />
-            </Link>
-          </motion.span>
-        ))}
-      </div>
-    </>
+          `
+          : `
+            fixed right-[max(1rem,env(safe-area-inset-right))]
+            bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50
+            md:hidden
+          `
+      }
+    >
+      <Menu.Root onOpenChange={onOpenChange} open={open}>
+        <Menu.Trigger render={<ComposeFab open={open} />} />
+        <Menu.Content align="end" className="min-w-44 p-1.5" side="top" sideOffset={10}>
+          <Menu.LinkItem
+            render={
+              <Link onClick={() => onOpenChange(false)} to="/activities/new">
+                <PenLine aria-hidden className="text-accent-text" />
+                <span>记一条动态</span>
+              </Link>
+            }
+          />
+          <Menu.LinkItem
+            render={
+              <Link onClick={() => onOpenChange(false)} to="/articles/new">
+                <SquarePen aria-hidden className="text-accent-text" />
+                <span>写新文章</span>
+              </Link>
+            }
+          />
+        </Menu.Content>
+      </Menu.Root>
+    </div>
   );
 };

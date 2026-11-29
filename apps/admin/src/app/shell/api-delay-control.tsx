@@ -1,10 +1,11 @@
 import { Gauge } from 'lucide-react';
 import { useState } from 'react';
-import { DialogTrigger, Popover } from 'react-aria-components';
 
 import { readApiDelayMs, writeApiDelayMs } from '@/app/api/delay';
-import { Button, buttonClass, IconButton } from '@/ui/button';
-import { controlClass } from '@/ui/form';
+import { Button, IconButton } from '@/ui/primitives/button';
+import { controlClass } from '@/ui/primitives/field';
+import { Popover } from '@/ui/primitives/popover';
+import { Hint } from '@/ui/primitives/tooltip';
 
 const PRESETS = [0, 300, 1000, 3000] as const;
 
@@ -25,32 +26,37 @@ export const ApiDelayControl = () => {
     if (Number.isFinite(ms) && ms >= 0) apply(ms);
   };
 
+  const label = value > 0 ? `接口延迟 ${value} ms` : '接口延迟（调试）';
+
   return (
-    <DialogTrigger isOpen={open} onOpenChange={setOpen}>
-      <IconButton label={value > 0 ? `接口延迟 ${value} ms` : '接口延迟（调试）'} size="sm">
-        <Gauge aria-hidden />
-      </IconButton>
-      <Popover
-        className="grid w-64 gap-2.5 rounded-panel bg-case-raised p-3 shadow-float"
-        placement="top"
-      >
+    <Popover.Root onOpenChange={setOpen} open={open}>
+      <Hint label={label} side="bottom">
+        <Popover.Trigger
+          render={
+            <IconButton label={label} size="sm" tone={value > 0 ? 'local' : 'ghost'}>
+              <Gauge aria-hidden />
+            </IconButton>
+          }
+        />
+      </Hint>
+      <Popover.Content align="end" className="grid w-64 gap-3 p-3.5">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="font-mono text-xs text-ink-dim">接口延迟</span>
-          <span className="font-mono text-2xs text-ink-dim">
+          <span className="text-caption font-medium text-ink">接口延迟</span>
+          <span className="font-mono text-caption text-ink-subtle">
             {value > 0 ? `${value} ms` : '关闭'}
           </span>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
           {PRESETS.map((ms) => (
-            <button
-              className={buttonClass({ size: 'sm', tone: 'quiet' })}
+            <Button
               key={ms}
               onClick={() => apply(ms)}
-              type="button"
+              size="sm"
+              tone={value === ms ? 'local' : 'outline'}
             >
               {ms === 0 ? '关闭' : `${ms}ms`}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -69,19 +75,19 @@ export const ApiDelayControl = () => {
             value={draft}
           />
           <Button
-            isDisabled={!Number.isFinite(Number(draft)) || Number(draft) < 0}
-            onPress={applyDraft}
+            disabled={!draft.trim() || !Number.isFinite(Number(draft)) || Number(draft) < 0}
+            onClick={applyDraft}
             size="sm"
-            tone="quiet"
+            tone="outline"
           >
             应用
           </Button>
         </div>
 
-        <p className="font-mono text-2xs text-ink-dim">
-          仅开发模式；localStorage 保存，刷新保留。URL ?apiDelay=3000 可临时覆盖。
+        <p className="text-micro text-ink-subtle">
+          仅开发模式生效，localStorage 持久化，可用 ?apiDelay=3000 临时覆盖
         </p>
-      </Popover>
-    </DialogTrigger>
+      </Popover.Content>
+    </Popover.Root>
   );
 };

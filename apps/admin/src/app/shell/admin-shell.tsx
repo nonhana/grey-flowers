@@ -1,30 +1,19 @@
 import { authLoginInputSchema } from '@grey-flowers/contracts';
 import { RouterProvider } from '@tanstack/react-router';
-import { cn } from 'cn';
 import { CloudOff, Flower2, LockKeyhole, RefreshCw, ShieldX } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { Form } from 'react-aria-components';
 
+import { cn } from '@/lib/tv';
 import { router } from '@/routes/router';
 import { useAuth } from '@/store/auth';
-import { Button } from '@/ui/button';
-import { Alert } from '@/ui/feedback';
-import { TextField } from '@/ui/form';
+import { Button } from '@/ui/primitives/button';
+import { Form, TextField } from '@/ui/primitives/field';
+import { AlertBanner } from '@/ui/primitives/surface';
 
-const Stage = ({ children }: { children: ReactNode }) => (
-  <section
-    className="
-      grid min-h-full place-items-center gf-stage-grid px-4 py-10
-      max-stage:items-start max-stage:pt-[12vh]
-    "
-  >
-    <div
-      className="
-        grid w-full max-w-104 gap-6 rounded-sheet bg-case-raised p-7 shadow-float
-        max-stage:p-6
-      "
-    >
+const AuthStage = ({ children }: { children: ReactNode }) => (
+  <section className="grid min-h-full place-items-center bg-ground px-4 py-10">
+    <div className="grid w-full max-w-104 gap-6 rounded-sheet bg-surface p-7 shadow-float">
       {children}
     </div>
   </section>
@@ -35,53 +24,43 @@ const StatusMark = ({
   tone,
 }: {
   children: ReactNode;
-  tone: 'waiting' | 'warning' | 'error';
+  tone: 'error' | 'waiting' | 'warning';
 }) => (
   <span
     className={cn(
       `
-        inline-grid size-11 place-items-center justify-self-center rounded-full border
-        border-current
+        inline-grid size-12 place-items-center justify-self-center rounded-pill
         [&_svg]:size-5
       `,
       tone === 'waiting' &&
         `
-          text-accent-text
-          [&_svg]:animate-spin [&_svg]:[animation-duration:1.4s]
+          bg-accent-wash text-accent-solid
+          [&_svg]:spin-loop
         `,
-      tone === 'warning' && 'text-warn-text',
-      tone === 'error' && 'text-danger-text',
+      tone === 'warning' && 'bg-warn-wash text-warn-ink',
+      tone === 'error' && 'bg-danger-wash text-danger-ink',
     )}
   >
     {children}
   </span>
 );
 
-const BrandLine = () => (
-  <span className="flex items-center gap-2 font-mono text-base text-accent-text">
-    <Flower2 aria-hidden className="size-5" />
-    Grey Flowers
-    <span className="text-2xs text-ink-dim">Admin</span>
-  </span>
-);
-
-const Headline = ({ children }: { children: string }) => (
-  <h1 className="text-2xl/tight font-bold text-ink-strong">{children}</h1>
-);
-
-const Muted = ({ children }: { children: ReactNode }) => (
-  <p className="text-md/relaxed text-ink-dim">{children}</p>
+const BrandHeader = () => (
+  <div className="flex items-center gap-2.5">
+    <Flower2 aria-hidden className="size-6 shrink-0 text-accent-brand" />
+    <span className="text-title-sm font-medium text-accent-solid">Grey Flowers</span>
+  </div>
 );
 
 const LoadingScreen = () => (
-  <Stage>
-    <div className="grid gap-4 text-center" aria-live="polite">
+  <AuthStage>
+    <div aria-live="polite" className="grid gap-4 py-4 text-center">
       <StatusMark tone="waiting">
         <RefreshCw aria-hidden />
       </StatusMark>
-      <Headline>正在确认管理权限</Headline>
+      <h1 className="text-title-sm font-semibold text-ink">正在确认身份</h1>
     </div>
-  </Stage>
+  </AuthStage>
 );
 
 const LoginScreen = ({ error, isSubmitting }: { error?: string; isSubmitting: boolean }) => {
@@ -91,19 +70,18 @@ const LoginScreen = ({ error, isSubmitting }: { error?: string; isSubmitting: bo
   const [invalid, setInvalid] = useState<string | null>(null);
 
   return (
-    <Stage>
-      <BrandLine />
-      <div className="grid gap-2">
-        <Headline>管理后台</Headline>
-        <Muted>欢迎回来 Hana 酱！</Muted>
+    <AuthStage>
+      <BrandHeader />
+      <div className="grid gap-1.5">
+        <h1 className="text-headline font-semibold text-ink">创作书桌</h1>
+        <p className="text-body text-ink-muted">欢迎回来 Hana 酱</p>
       </div>
       <Form
-        className="grid gap-4"
-        onSubmit={(e) => {
-          e.preventDefault();
+        onSubmit={(event) => {
+          event.preventDefault();
           const parsed = authLoginInputSchema.safeParse({ account, password });
           if (!parsed.success) {
-            setInvalid(parsed.error.issues[0]?.message ?? '登录失败。');
+            setInvalid(parsed.error.issues[0]?.message ?? '请检查账号与密码');
             return;
           }
           setInvalid(null);
@@ -112,39 +90,37 @@ const LoginScreen = ({ error, isSubmitting }: { error?: string; isSubmitting: bo
       >
         <TextField
           autoComplete="username"
-          errorMessage="请输入邮箱或用户名。"
-          isRequired
           label="邮箱或用户名"
           name="account"
           onChange={setAccount}
           placeholder="name@example.com"
+          required
           type="text"
           value={account}
         />
         <TextField
           autoComplete="current-password"
-          errorMessage="请输入密码。"
-          isRequired
           label="密码"
           name="password"
           onChange={setPassword}
+          required
           type="password"
           value={password}
         />
-        {error ? <Alert tone="danger">{error}</Alert> : null}
-        {invalid ? <Alert tone="danger">{invalid}</Alert> : null}
+        {error ? <AlertBanner tone="danger">{error}</AlertBanner> : null}
+        {invalid ? <AlertBanner tone="danger">{invalid}</AlertBanner> : null}
         <Button
+          busy={isSubmitting}
           className="mt-1 w-full"
           icon={<LockKeyhole aria-hidden />}
-          isLoading={isSubmitting}
           size="lg"
-          tone="solid"
+          tone="primary"
           type="submit"
         >
-          {isSubmitting ? '正在登录' : '登录'}
+          登录
         </Button>
       </Form>
-    </Stage>
+    </AuthStage>
   );
 };
 
@@ -152,18 +128,18 @@ const ForbiddenScreen = () => {
   const { useAnotherAccount } = useAuth();
 
   return (
-    <Stage>
-      <div className="grid gap-4 text-center" role="alert">
+    <AuthStage>
+      <div className="grid gap-4 py-2 text-center" role="alert">
         <StatusMark tone="warning">
           <ShieldX aria-hidden />
         </StatusMark>
-        <Headline>此账户没有后台权限</Headline>
-        <Muted>Hana 酱输入你自己的管理账户哦</Muted>
-        <Button className="mt-1 justify-self-center" onPress={useAnotherAccount}>
+        <h1 className="text-title-sm font-semibold text-ink">此账户没有后台权限</h1>
+        <p className="text-body text-ink-muted">请切换为管理员账户</p>
+        <Button className="mt-1 justify-self-center" onClick={useAnotherAccount} tone="primary">
           使用其他账户
         </Button>
       </div>
-    </Stage>
+    </AuthStage>
   );
 };
 
@@ -171,22 +147,23 @@ const NetworkErrorScreen = ({ error }: { error: string }) => {
   const { retry } = useAuth();
 
   return (
-    <Stage>
-      <div className="grid gap-4 text-center" role="alert">
+    <AuthStage>
+      <div className="grid gap-4 py-2 text-center" role="alert">
         <StatusMark tone="error">
           <CloudOff aria-hidden />
         </StatusMark>
-        <Headline>暂时无法连接身份服务</Headline>
-        <Muted>{error}</Muted>
+        <h1 className="text-title-sm font-semibold text-ink">暂时无法连接服务</h1>
+        <p className="text-body text-ink-muted">{error}</p>
         <Button
           className="mt-1 justify-self-center"
           icon={<RefreshCw aria-hidden />}
-          onPress={() => void retry()}
+          onClick={() => void retry()}
+          tone="primary"
         >
           重试
         </Button>
       </div>
-    </Stage>
+    </AuthStage>
   );
 };
 

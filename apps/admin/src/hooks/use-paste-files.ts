@@ -14,6 +14,7 @@ export const usePasteFiles = ({
   useEffect(() => {
     if (!enabled) return undefined;
     const onPaste = (event: ClipboardEvent) => {
+      if (event.defaultPrevented) return;
       const files = [...(event.clipboardData?.files ?? [])];
       if (files.length === 0) return;
       event.preventDefault();

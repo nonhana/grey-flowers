@@ -1,10 +1,8 @@
 import type { AssetDto, CategoryAdmin, CategorySaveInput } from '@grey-flowers/contracts';
 import { categorySaveInputSchema } from '@grey-flowers/contracts';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { cn } from 'cn';
 import { FolderTree, ImagePlus, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { apiClient, isApiRequestError } from '@/app/api/index';
 import {
@@ -12,26 +10,32 @@ import {
   taxonomyCategoriesOptions,
 } from '@/app/server-state/modules/taxonomy';
 import { useDialog } from '@/hooks/use-dialog';
-import { toastError } from '@/lib/toast';
-import { Button, IconButton } from '@/ui/button';
-import { Alert, EmptyState, Skeleton } from '@/ui/feedback';
-import { controlClass, FieldLabel, TextField } from '@/ui/form';
+import { toast, toastError } from '@/lib/toast';
+import { cn } from '@/lib/tv';
 import { AssetImage } from '@/ui/image';
-import { AppDialog, ConfirmDialog } from '@/ui/overlay';
-import { PageBody, PageHeader, RowStack } from '@/ui/surface';
+import { Button, IconButton } from '@/ui/primitives/button';
+import { AppDialog, ConfirmDialog } from '@/ui/primitives/dialog';
+import { controlClass, FieldLabel, TextField } from '@/ui/primitives/field';
+import {
+  AlertBanner,
+  Bone,
+  PageHeader,
+  PageShell,
+  RowStack,
+  StateBlock,
+} from '@/ui/primitives/surface';
 import { AssetPickerDialog } from '@/widgets/asset-picker';
 
-/** 与真实分类行同构：封面位 48px 主导行高 + 名称/计数 + 编辑删除位 */
 const CategoryRowSkeleton = () => (
-  <div aria-hidden className="flex items-center gap-4 px-4 py-3">
-    <Skeleton className="size-12 shrink-0 rounded-control" />
-    <div className="min-w-0 flex-1">
-      <Skeleton className="h-[1.6em] w-40 text-md" />
-      <Skeleton className="h-[1.45em] w-20 text-2xs" />
+  <div aria-hidden className="flex items-center gap-4 px-5 py-3.5">
+    <Bone className="size-12 shrink-0 rounded-thumb" />
+    <div className="grid min-w-0 flex-1 gap-1.5">
+      <Bone className="h-4.5 w-40" />
+      <Bone className="h-3.5 w-20" />
     </div>
     <div className="flex shrink-0 gap-1.5">
-      <Skeleton className="size-8 rounded-control" />
-      <Skeleton className="size-8 rounded-control" />
+      <Bone className="size-8 rounded-pill" />
+      <Bone className="size-8 rounded-pill" />
     </div>
   </div>
 );
@@ -56,36 +60,36 @@ export const CategoriesPage = () => {
   const deleteDialog = useDialog<CategoryAdmin>();
 
   const saveMutation = useMutation({
-    mutationFn: ({ target, input }: { target: CategoryAdmin | null; input: CategorySaveInput }) =>
+    mutationFn: ({ input, target }: { input: CategorySaveInput; target: CategoryAdmin | null }) =>
       target
         ? apiClient.taxonomy.updateCategory(target.id, input)
         : apiClient.taxonomy.createCategory(input),
-    onSuccess: async (_data, { target }) => {
-      setDialogOpen(false);
-      await invalidateTaxonomyAfterMutation();
-      toast.success(target ? '已保存修改。' : '分类已创建。');
-    },
     onError: (saveError, { input }) => {
       setError(
         isApiRequestError(saveError, 'CONFLICT')
-          ? `已经有一个叫「${input.name}」的分类了。`
+          ? `已经有一个叫「${input.name}」的分类了`
           : isApiRequestError(saveError)
             ? saveError.message
-            : '保存失败，请重试。',
+            : '保存失败，请重试',
       );
+    },
+    onSuccess: async (_data, { target }) => {
+      setDialogOpen(false);
+      await invalidateTaxonomyAfterMutation();
+      toast.success(target ? '已保存修改' : '分类已创建');
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (target: CategoryAdmin) => apiClient.taxonomy.deleteCategory(target.id),
-    onSuccess: async (_data, target) => {
-      await invalidateTaxonomyAfterMutation();
-      toast.success(`已删除分类「${target.name}」。`);
-    },
     onError: (deleteError, target) => {
       toastError(deleteError, {
-        CONFLICT: `分类「${target.name}」下还有文章，先把它们移到别处再删。`,
+        CONFLICT: `分类「${target.name}」下还有文章，先把它们移到别处再删`,
       });
+    },
+    onSuccess: async (_data, target) => {
+      await invalidateTaxonomyAfterMutation();
+      toast.success(`已删除分类「${target.name}」`);
     },
   });
 
@@ -109,16 +113,16 @@ export const CategoriesPage = () => {
 
   const save = () => {
     const parsed = categorySaveInputSchema.safeParse({
-      name: form.name,
       cover: form.cover,
       coverAssetId: form.coverAssetId,
+      name: form.name,
     });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? '保存失败。');
+      setError(parsed.error.issues[0]?.message ?? '保存失败');
       return;
     }
     setError(null);
-    saveMutation.mutate({ target: editing, input: parsed.data });
+    saveMutation.mutate({ input: parsed.data, target: editing });
   };
 
   const remove = () => {
@@ -129,69 +133,76 @@ export const CategoriesPage = () => {
   };
 
   return (
-    <PageBody scroll="child" width="narrow">
+    <PageShell scroll="child" width="narrow">
       <PageHeader
         actions={
-          <Button icon={<Plus aria-hidden />} onPress={openCreate} tone="solid">
+          <Button icon={<Plus aria-hidden />} onClick={openCreate} tone="primary">
             新建分类
           </Button>
         }
-        description="一篇文章只属于一个分类。分类下还有文章时不能删除。"
+        count={categoriesQuery.data ? items.length : undefined}
+        description="一篇文章只属于一个分类，分类下还有文章时不能删除"
         title="分类"
       />
 
       <div className="mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {loading ? (
-          <RowStack className="animate-content-in" key="skeleton">
-            {Array.from({ length: 3 }, (_, index) => (
+          <RowStack className="revealing" key="skeleton">
+            {Array.from({ length: 4 }, (_, index) => (
               <CategoryRowSkeleton key={index} />
             ))}
           </RowStack>
         ) : items.length === 0 ? (
-          <EmptyState
+          <StateBlock
             action={
-              <Button icon={<Plus aria-hidden />} onPress={openCreate} tone="solid">
+              <Button icon={<Plus aria-hidden />} onClick={openCreate} tone="primary">
                 新建分类
               </Button>
             }
+            description="分类是文章的主干目录，会显示在主站导航中"
             icon={<FolderTree aria-hidden />}
             title="还没有分类"
-          >
-            分类是文章的主干目录，会显示在主站的导航里。没有分类的文章会归入「未分类」。
-          </EmptyState>
+          />
         ) : (
-          <RowStack className="animate-content-in" key="content">
+          <RowStack className="revealing" key="content">
             {items.map((category) => (
-              <div className="flex items-center gap-4 px-4 py-3" key={category.id}>
+              <div className="flex items-center gap-4 px-5 py-3.5" key={category.id}>
                 <div
                   className="
-                    grid size-12 shrink-0 place-items-center overflow-hidden rounded-control bg-well
+                    grid size-12 shrink-0 place-items-center overflow-hidden rounded-thumb
+                    bg-surface-subtle
                   "
                 >
                   {category.cover ? (
                     <AssetImage alt="" className="size-full object-cover" src={category.cover} />
                   ) : (
-                    <ImagePlus aria-hidden className="size-4 text-ink-dim" />
+                    <ImagePlus aria-hidden className="size-4 text-ink-subtle" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-md text-ink-strong">{category.name}</p>
-                  <p className="font-mono text-2xs text-ink-dim">{category.articleCount} 篇文章</p>
+                  <p className="truncate text-body font-semibold text-ink">{category.name}</p>
+                  <p className="font-mono text-caption text-ink-subtle">
+                    {category.articleCount} 篇文章
+                  </p>
                 </div>
-                <div className="flex shrink-0 gap-1.5">
+                <div className="flex shrink-0 items-center gap-1">
                   <IconButton
                     label={`编辑分类 ${category.name}`}
-                    onPress={() => openEdit(category)}
+                    onClick={() => openEdit(category)}
                     size="sm"
-                    tone="quiet"
+                    tone="ghost"
                   >
                     <Pencil aria-hidden />
                   </IconButton>
                   <IconButton
+                    className="
+                      text-ink-subtle
+                      mouse:hover:bg-danger-wash mouse:hover:text-danger-ink
+                    "
                     label={`删除分类 ${category.name}`}
-                    onPress={() => deleteDialog.open(category)}
+                    onClick={() => deleteDialog.open(category)}
                     size="sm"
-                    tone="warnish"
+                    tone="ghost"
                   >
                     <Trash2 aria-hidden />
                   </IconButton>
@@ -203,23 +214,23 @@ export const CategoriesPage = () => {
       </div>
 
       <AppDialog
-        isOpen={dialogOpen}
         onOpenChange={setDialogOpen}
-        size="md"
+        open={dialogOpen}
+        size="form"
         title={editing ? `编辑「${editing.name}」` : '新建分类'}
       >
         <div className="grid gap-5">
           <TextField
-            isRequired
             label="分类名"
             onChange={(value) => setForm((current) => ({ ...current, name: value }))}
+            required
             value={form.name}
           />
 
           <div className="grid gap-2">
             <FieldLabel>封面</FieldLabel>
             {form.cover ? (
-              <div className="overflow-hidden rounded-control border border-rule bg-well">
+              <div className="overflow-hidden rounded-control bg-surface-subtle shadow-ambient">
                 <AssetImage
                   alt="分类封面预览"
                   className="aspect-video w-full object-cover"
@@ -230,15 +241,16 @@ export const CategoriesPage = () => {
             <div className="flex items-center gap-2">
               <Button
                 icon={<ImagePlus aria-hidden />}
-                onPress={() => setPickerOpen(true)}
+                onClick={() => setPickerOpen(true)}
                 size="sm"
+                tone="outline"
               >
                 {form.cover ? '更换封面' : '选择封面'}
               </Button>
               {form.cover ? (
                 <IconButton
                   label="移除封面"
-                  onPress={() =>
+                  onClick={() =>
                     setForm((current) => ({
                       ...current,
                       cover: '',
@@ -246,6 +258,7 @@ export const CategoriesPage = () => {
                     }))
                   }
                   size="sm"
+                  tone="ghost"
                 >
                   <X aria-hidden />
                 </IconButton>
@@ -253,7 +266,7 @@ export const CategoriesPage = () => {
             </div>
             <input
               aria-label="分类封面外部 URL"
-              className={cn(controlClass, 'font-mono text-base')}
+              className={cn(controlClass, 'font-mono text-caption')}
               onChange={(event) =>
                 setForm((current) => ({
                   ...current,
@@ -266,11 +279,13 @@ export const CategoriesPage = () => {
             />
           </div>
 
-          {error ? <Alert>{error}</Alert> : null}
+          {error ? <AlertBanner tone="danger">{error}</AlertBanner> : null}
 
           <div className="flex justify-end gap-2">
-            <Button onPress={() => setDialogOpen(false)}>取消</Button>
-            <Button isLoading={saveMutation.isPending} onPress={() => save()} tone="solid">
+            <Button onClick={() => setDialogOpen(false)} tone="outline">
+              取消
+            </Button>
+            <Button busy={saveMutation.isPending} onClick={save} tone="primary">
               {editing ? '保存修改' : '创建'}
             </Button>
           </div>
@@ -278,20 +293,23 @@ export const CategoriesPage = () => {
       </AppDialog>
 
       <ConfirmDialog
+        busy={deleteMutation.isPending}
         confirmLabel="删除分类"
-        isDestructive
-        isOpen={deleteDialog.isOpen}
-        message={
+        description={
           deleteDialog.data
             ? deleteDialog.data.articleCount > 0
-              ? `「${deleteDialog.data.name}」下还有 ${String(deleteDialog.data.articleCount)} 篇文章，需要先把它们移到别的分类。`
-              : `「${deleteDialog.data.name}」下没有文章，可以安全删除。`
+              ? `「${deleteDialog.data.name}」下还有 ${String(deleteDialog.data.articleCount)} 篇文章，需要先移到别的分类`
+              : `「${deleteDialog.data.name}」下没有文章，可以安全删除`
             : ''
         }
-        onCancel={deleteDialog.dismiss}
-        onConfirm={() => remove()}
+        onConfirm={remove}
         onExited={deleteDialog.clear}
+        onOpenChange={(open) => {
+          if (!open) deleteDialog.dismiss();
+        }}
+        open={deleteDialog.isOpen}
         title={deleteDialog.data ? `删除分类「${deleteDialog.data.name}」？` : ''}
+        tone="destructive"
       />
 
       <AssetPickerDialog
@@ -308,6 +326,6 @@ export const CategoriesPage = () => {
         open={pickerOpen}
         title="选择分类封面"
       />
-    </PageBody>
+    </PageShell>
   );
 };

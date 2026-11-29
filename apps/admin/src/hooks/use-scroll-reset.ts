@@ -1,17 +1,16 @@
-import type { DependencyList, RefObject } from 'react';
-import { useEffect, useEffectEvent } from 'react';
+import type { RefObject } from 'react';
+import { useEffect } from 'react';
 
-/** 重置某 DOM 滚动状态 */
+/** 列表筛选或分页参数变化时将滚动容器复位到顶部 */
 export const useScrollReset = <T extends HTMLElement>(
   container: RefObject<T | null>,
-  deps: DependencyList,
+  deps: ReadonlyArray<unknown>,
 ) => {
-  const scrollToTop = useEffectEvent(() =>
-    container.current?.scrollTo({ top: 0, behavior: 'instant' }),
-  );
+  const resetKey = JSON.stringify(deps);
 
+  // 外部系统同步：列表筛选或分页键变化时把滚动容器复位至顶部
   useEffect(() => {
-    scrollToTop();
-    // 外部系统同步：deps 由调用方按列表路由参数显式给出
-  }, deps);
+    if (!resetKey) return;
+    container.current?.scrollTo({ behavior: 'instant', top: 0 });
+  }, [container, resetKey]);
 };

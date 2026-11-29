@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { toast } from 'sonner';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+
+import { toast } from '@/lib/toast';
 
 export const PwaBridge = () => {
   const {

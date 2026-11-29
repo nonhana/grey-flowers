@@ -18,12 +18,11 @@ export const commentsListOptions = (query: CommentListQuery) =>
     placeholderData: keepPreviousData,
   });
 
-/** 评论回复/删除（含批量）后的规定失效：comments、users（评论计数）、overview counts/trends。 */
+/** 评论回复/删除（含批量）后的规定失效：comments、users（评论计数）、overview 计数 */
 export const invalidateCommentsAfterMutation = async () => {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: commentsRoot }),
     queryClient.invalidateQueries({ queryKey: usersRoot }),
     queryClient.invalidateQueries({ queryKey: overviewKeys.counts }),
-    queryClient.invalidateQueries({ queryKey: overviewKeys.trendRoot }),
   ]);
 };

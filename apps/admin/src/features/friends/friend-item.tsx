@@ -1,9 +1,9 @@
 import type { FriendAdmin } from '@grey-flowers/contracts';
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react';
 
-import { IconButton } from '@/ui/button';
-import { Skeleton } from '@/ui/feedback';
 import { AssetImage } from '@/ui/image';
+import { IconButton } from '@/ui/primitives/button';
+import { Bone } from '@/ui/primitives/surface';
 
 export const FriendItem = ({
   busy,
@@ -24,8 +24,12 @@ export const FriendItem = ({
   onMoveDown: () => void;
   onMoveUp: () => void;
 }) => (
-  <div className="flex items-center gap-4 px-4 py-3">
-    <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-control bg-well">
+  <div className="flex items-center gap-4 px-5 py-3.5">
+    <div
+      className="
+        grid size-12 shrink-0 place-items-center overflow-hidden rounded-thumb bg-surface-subtle
+      "
+    >
       <AssetImage
         alt={`${friend.site} 头像`}
         className="size-full object-cover"
@@ -33,35 +37,44 @@ export const FriendItem = ({
       />
     </div>
     <div className="min-w-0 flex-1">
-      <p className="truncate text-md text-ink-strong">
+      <p className="truncate text-body font-semibold text-ink">
         {friend.site}
-        <span className="ml-2 text-2xs text-ink-dim">{friend.owner}</span>
+        <span className="ml-2 text-caption font-normal text-ink-subtle">{friend.owner}</span>
       </p>
-      <p className="truncate font-mono text-2xs text-ink-dim">{friend.url}</p>
+      <p className="truncate font-mono text-caption text-ink-subtle">{friend.url}</p>
     </div>
-    <div className="flex shrink-0 gap-1.5">
+    <div className="flex shrink-0 items-center gap-0.5">
       <IconButton
-        isDisabled={busy || isTop}
+        disabled={busy || isTop}
         label={`上移友链 ${friend.site}`}
-        onPress={onMoveUp}
+        onClick={onMoveUp}
         size="sm"
-        tone="quiet"
+        tone="ghost"
       >
         <ArrowUp aria-hidden />
       </IconButton>
       <IconButton
-        isDisabled={busy || isBottom}
+        disabled={busy || isBottom}
         label={`下移友链 ${friend.site}`}
-        onPress={onMoveDown}
+        onClick={onMoveDown}
         size="sm"
-        tone="quiet"
+        tone="ghost"
       >
         <ArrowDown aria-hidden />
       </IconButton>
-      <IconButton label={`编辑友链 ${friend.site}`} onPress={onEdit} size="sm" tone="quiet">
+      <IconButton label={`编辑友链 ${friend.site}`} onClick={onEdit} size="sm" tone="ghost">
         <Pencil aria-hidden />
       </IconButton>
-      <IconButton label={`删除友链 ${friend.site}`} onPress={onDelete} size="sm" tone="warnish">
+      <IconButton
+        className="
+          text-ink-subtle
+          mouse:hover:bg-danger-wash mouse:hover:text-danger-ink
+        "
+        label={`删除友链 ${friend.site}`}
+        onClick={onDelete}
+        size="sm"
+        tone="ghost"
+      >
         <Trash2 aria-hidden />
       </IconButton>
     </div>
@@ -69,15 +82,15 @@ export const FriendItem = ({
 );
 
 export const FriendItemSkeleton = () => (
-  <div aria-hidden className="flex items-center gap-4 px-4 py-3">
-    <Skeleton className="size-12 shrink-0 rounded-control" />
-    <div className="min-w-0 flex-1">
-      <Skeleton className="h-[1.6em] w-40 text-md" />
-      <Skeleton className="h-[1.45em] w-52 text-2xs" />
+  <div aria-hidden className="flex items-center gap-4 px-5 py-3.5">
+    <Bone className="size-12 shrink-0 rounded-thumb" />
+    <div className="grid min-w-0 flex-1 gap-1.5">
+      <Bone className="h-4.5 w-40" />
+      <Bone className="h-3.5 w-52" />
     </div>
     <div className="flex shrink-0 gap-1.5">
-      <Skeleton className="size-8 rounded-control" />
-      <Skeleton className="size-8 rounded-control" />
+      <Bone className="size-8 rounded-pill" />
+      <Bone className="size-8 rounded-pill" />
     </div>
   </div>
 );

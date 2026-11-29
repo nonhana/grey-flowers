@@ -2,33 +2,30 @@ import type { CommentAdmin, CommentAdminTree } from '@grey-flowers/contracts';
 import { useMutation } from '@tanstack/react-query';
 import { ExternalLink } from 'lucide-react';
 import { useState } from 'react';
-import { Form } from 'react-aria-components';
-import { toast } from 'sonner';
 
 import { apiClient } from '@/app/api/index';
 import { invalidateCommentsAfterMutation } from '@/app/server-state/modules/comments';
-import { toastError } from '@/lib/toast';
-import { Button } from '@/ui/button';
-import { TextAreaField } from '@/ui/form';
-import { AppDialog } from '@/ui/overlay';
-import { MetaLine } from '@/ui/surface';
+import { useIsDesktop } from '@/hooks/use-media-query';
+import { toast, toastError } from '@/lib/toast';
+import { Button } from '@/ui/primitives/button';
+import { AppDrawer } from '@/ui/primitives/drawer';
+import { Form, TextAreaField } from '@/ui/primitives/field';
 
 import { CommentBody } from './comment-card';
 import { commentPageUrl } from './display';
 
-/** session-keyed 快捷回复表单：quickContent 住在会话组件里，重开也得到全新输入，不残留上次未发送的内容 */
 const QuickReplyForm = ({ comment }: { comment: CommentAdminTree }) => {
   const [quickContent, setQuickContent] = useState('');
 
   const replyMutation = useMutation({
     mutationFn: (body: string) => apiClient.comments.reply(comment.id, { content: body }),
+    onError: (error) => {
+      toastError(error);
+    },
     onSuccess: async () => {
       setQuickContent('');
       toast.success(`已回复，将通知 ${comment.author.username}`);
       await invalidateCommentsAfterMutation();
-    },
-    onError: (error) => {
-      toastError(error);
     },
   });
 
@@ -40,35 +37,34 @@ const QuickReplyForm = ({ comment }: { comment: CommentAdminTree }) => {
 
   return (
     <Form
-      className="grid w-full gap-2"
+      className="grid w-full gap-2.5"
       onSubmit={(event) => {
         event.preventDefault();
         sendQuickReply();
       }}
     >
       <TextAreaField
-        label="向这条评论回复"
+        label="快捷回复"
         onChange={setQuickContent}
-        placeholder="向这条评论回复…"
+        placeholder={`向 ${comment.author.username} 回复…`}
         rows={2}
         value={quickContent}
       />
       <div className="flex justify-end">
         <Button
-          isDisabled={!quickContent.trim()}
-          isLoading={replyMutation.isPending}
+          busy={replyMutation.isPending}
+          disabled={!quickContent.trim()}
           size="sm"
-          tone="solid"
+          tone="primary"
           type="submit"
         >
-          发送
+          发送回复
         </Button>
       </div>
     </Form>
   );
 };
 
-/** 每行复用 CommentBody 的行内操作（回复/删除），由调用方挂接共享弹窗 */
 export const SessionDialog = ({
   comment,
   onClose,
@@ -86,33 +82,32 @@ export const SessionDialog = ({
   open: boolean;
   session: number;
 }) => {
+  const isDesktop = useIsDesktop();
   const sessionCount = comment ? 1 + comment.childrenCount : 0;
 
   return (
-    <AppDialog
+    <AppDrawer
       footer={comment ? <QuickReplyForm comment={comment} key={session} /> : undefined}
-      isOpen={open}
       onExited={onExited}
       onOpenChange={(nextOpen) => {
         if (!nextOpen) onClose();
       }}
-      size="lg"
+      open={open}
+      side={isDesktop ? 'right' : 'bottom'}
       title="评论会话"
     >
       {comment ? (
         <div className="grid gap-5">
-          <MetaLine>
-            <span
-              className="max-w-64 truncate font-mono text-2xs text-ink-dim"
-              title={comment.path}
-            >
+          <div className="flex min-w-0 items-center gap-2 font-mono text-caption text-ink-subtle">
+            <span className="min-w-0 truncate" title={comment.path}>
               {comment.path}
             </span>
             <a
               aria-label="在访客页打开"
               className="
-                inline-flex items-center gap-0.5 font-mono text-2xs text-ink-dim transition-colors
-                hover:text-accent-text
+                inline-flex shrink-0 items-center text-ink-subtle transition-colors
+                duration-feedback ease-out-soft
+                mouse:hover:text-accent-solid
               "
               href={commentPageUrl(comment.path)}
               rel="noreferrer noopener"
@@ -120,8 +115,8 @@ export const SessionDialog = ({
             >
               <ExternalLink aria-hidden className="size-3" />
             </a>
-            <span className="ml-auto font-mono text-2xs text-ink-dim">共 {sessionCount} 条</span>
-          </MetaLine>
+            <span className="ml-auto shrink-0">共 {sessionCount} 条</span>
+          </div>
 
           <CommentBody
             actions={{
@@ -130,10 +125,11 @@ export const SessionDialog = ({
             }}
             author={comment.author}
             comment={comment}
+            hidePath
           />
 
           {comment.children.length > 0 ? (
-            <div className="grid gap-3 border-l border-rule pl-4">
+            <div className="grid gap-3.5 border-l-2 border-line-subtle pl-4">
               {comment.children.map((child) => (
                 <CommentBody
                   actions={{
@@ -142,6 +138,7 @@ export const SessionDialog = ({
                   }}
                   author={child.author}
                   comment={child}
+                  hidePath
                   isChild
                   key={child.id}
                 />
@@ -150,6 +147,6 @@ export const SessionDialog = ({
           ) : null}
         </div>
       ) : null}
-    </AppDialog>
+    </AppDrawer>
   );
 };

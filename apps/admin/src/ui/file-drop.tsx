@@ -1,9 +1,10 @@
-import { cn } from 'cn';
 import type { ReactNode } from 'react';
 import { useId } from 'react';
 import { useDropzone } from 'react-dropzone';
 
-/** 文件选择器，支持拖放 */
+import { cn } from '@/lib/tv';
+
+/** 文件选择器，支持点击与拖放上传 */
 export const FileDrop = ({
   accept,
   busy = false,
@@ -38,13 +39,14 @@ export const FileDrop = ({
     <label
       className={cn(
         `
-          flex min-h-16 cursor-pointer items-center gap-3 rounded-control border border-dashed
-          border-edge bg-well px-3 text-base text-ink-dim transition-colors
-          focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus
-          hover:border-edge-hover
+          flex min-h-18 cursor-pointer items-center gap-3 rounded-control border border-dashed
+          border-line-strong bg-surface px-4 py-3 text-label text-ink-muted
+          transition-[border-color,background-color,color] duration-feedback ease-out-soft
+          focus-within:border-accent-focus focus-within:shadow-field-focus
+          mouse:hover:border-accent-line mouse:hover:bg-accent-wash/40
         `,
-        isDragActive && 'border-accent-rule bg-accent-wash text-accent-text',
-        isDragReject && 'border-danger-rule bg-danger-wash text-danger-text',
+        isDragActive && 'border-accent-focus bg-accent-wash text-accent-solid',
+        isDragReject && 'border-danger-line bg-danger-wash text-danger-ink',
         busy && 'pointer-events-none opacity-60',
         className,
       )}
