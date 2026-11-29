@@ -58,6 +58,7 @@
   "js/ts.experimental.useTsgo": true,
   "js/ts.contentMappers.enabled": true,
   "js/ts.tsdk.path": "node_modules/typescript",
+  "vue.server.includeLanguages": [],
   "css.customData": [".vscode/tailwind.json"],
   "tailwindCSS.classFunctions": ["cn", "cva"],
   "tailwindCSS.lint.suggestCanonicalClasses": "ignore"

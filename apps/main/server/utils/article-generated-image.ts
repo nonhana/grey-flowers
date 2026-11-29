@@ -30,13 +30,16 @@ export const getCanonicalGeneratedArticleImagePath = (article: ArticleOgImageInp
     ogImageDefault.extension && ogImageDefault.extension.length > 0
       ? ogImageDefault.extension
       : 'png';
+  // nuxt-og-image v7 直接对传入 options 做静态哈希且 dev 运行时拒绝 o_<hash>；
+  // 先合入 ogImageDefault 与 defineOgImage 保持同哈希，dev 走动态编码、非 dev 走静态文件以适配 zeroRuntime。
   const { url } = buildOgImageUrl(
     {
+      ...ogImageDefault,
       ...getArticleOgImageDefinition(article),
       _path: getArticlePagePath(article),
     },
     extension,
-    true,
+    !import.meta.dev,
     ogImageDefault,
   );
 

@@ -62,6 +62,7 @@ trgm
 tsdown
 tsgolint
 typora
+ubugeeei
 unhead
 unpublishing
 unscanned
